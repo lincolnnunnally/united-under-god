@@ -54,7 +54,12 @@ export type MemberAccess = {
   userId: string | null;
   member: boolean;
   staff: boolean;
-  /** Member content may be sent to this viewer. */
+  /**
+   * How-to-order details (vendor contacts, program references, files) may be
+   * sent to this viewer: any signed-in account, of any kind (owner decision
+   * 2026-12-02: catalogs are for every church, association, organization and
+   * person, free or paid). Member-church benefits use `member`, not this.
+   */
   canView: boolean;
 };
 
@@ -77,7 +82,7 @@ export async function memberAccess(
   } catch (err) {
     if (!quiet(err)) console.error("[membership] staff check failed:", err);
   }
-  return { userId: user.id, member, staff, canView: member || staff };
+  return { userId: user.id, member, staff, canView: true };
 }
 
 /** True only for a signed-in account whose church membership is active (or past due, retrying). */

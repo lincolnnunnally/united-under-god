@@ -113,7 +113,7 @@ test("a desk quote is refused without the authorized price contact and the attes
   );
   await assert.rejects(
     () => addQuote(sql, { ...base, priceContact: ATTESTED.priceContact, attested: false }, "lincoln"),
-    /Tick “I am authorized to commit Alpha Supply to these prices for member churches of United Under God for the price term\.”/,
+    /Tick “I am authorized to commit Alpha Supply to these prices for churches, ministries, and others who buy through United Under God, for the price term\.”/,
   );
   assert.equal((await sql`select count(*)::int as n from source_quotes`)[0]!.n, 0, "nothing saved");
 
@@ -165,7 +165,7 @@ test("an online quote is refused without the contact and attestation, and stores
   assert.equal(row.price_contact_email, "pat@coastal.example");
   assert.equal(row.price_attested_ip, "203.0.113.9");
   assert.ok(row.price_attested_at, "timestamp");
-  assert.match(String(row.price_attestation), /for member churches of United Under God for the price term/);
+  assert.match(String(row.price_attestation), /for churches, ministries, and others who buy through United Under God, for the price term/);
 });
 
 test("price contact rules", () => {
@@ -232,7 +232,7 @@ test("the owner sets the term per bid: 12 months by default, 6, or custom", asyn
   assert.equal((await readDesk(six.sql)).bids[0]!.book[0]!.expiresOn, "2027-04-23");
 });
 
-test("members see the reference, the term, and the price contact; non-members the locked line only", async () => {
+test("signed in sees the reference and the price contact; signed out sees the price, vendor, and term only", async () => {
   const { sql } = await published();
   const [entry] = await listBook(sql, { today: "2026-11-01" });
   assert.equal(entry!.priceStatus, "current");
@@ -242,8 +242,13 @@ test("members see the reference, the term, and the price contact; non-members th
   assert.equal(entry!.vendorEmail, "dana@coastal.example");
   const [locked] = entriesForViewer([entry!], false);
   const wire = JSON.stringify(locked);
-  for (const secret of ["UUG-2026", "2027-10-23", "Pat Owner", "pat@vendor", "dana@coastal", "61.00", "Coastal"]) {
-    assert.ok(!wire.includes(secret), `non-member sees ${secret}`);
+  // How to order stays behind a free account (owner, 2026-12-02).
+  for (const secret of ["UUG-2026", "Pat Owner", "pat@vendor", "dana@coastal"]) {
+    assert.ok(!wire.includes(secret), `signed out sees ${secret}`);
+  }
+  // The price, who offers it, and how long it is good are public.
+  for (const open of ["61.00", "Coastal", "2027-10-23"]) {
+    assert.ok(wire.includes(open), `signed out misses ${open}`);
   }
   assert.equal((locked as { locked?: boolean }).locked, true);
   const text = orderDetailsText(entry!);
@@ -484,7 +489,7 @@ test("member orders: logged per vendor for the owner, compared with vendor repor
   const today = "2026-11-20";
   await assert.rejects(
     () => recordMemberOrder(sql, { bookId, quantity: "4", orderedOn: today }, { userId: "", churchName: "", today }),
-    /Sign in as a member church/,
+    /Sign in to tell us you ordered/,
   );
   await assert.rejects(
     () => recordMemberOrder(sql, { bookId, quantity: "", orderedOn: today }, { userId: "u1", churchName: "A", today }),

@@ -4,6 +4,7 @@ import {
   TOKEN_SHAPE,
   cleanPlaces,
   cleanStates,
+  cleanTraits,
   cleanVendorCategories,
   cleanWebsite,
   describeCategories,
@@ -221,6 +222,8 @@ export async function endSession(sql: Sql, sessionToken: string) {
 
 export type ProfileInput = {
   description: string;
+  /** Keys of VENDOR_TRAITS. Omitted means unchanged. */
+  traits?: string[];
   website: string;
   phone: string;
   nationwide: boolean;
@@ -243,6 +246,7 @@ export async function saveProfile(
   const current = rows[0];
   if (!current) throw new Error("Your vendor record was not found.");
   const description = input.description.trim().slice(0, 2000);
+  const traits = input.traits === undefined ? list(current.traits) : cleanTraits(input.traits);
   const website = cleanWebsite(input.website);
   const phone = input.phone.trim();
   if (!phone) throw new Error("Enter a phone number.");
@@ -259,7 +263,8 @@ export async function saveProfile(
   const changed = categories.join("|") !== approved.join("|");
   await sql`
     update source_vendors set
-      description = ${description}, website = ${website}, phone = ${phone},
+      description = ${description}, traits = ${JSON.stringify(traits)}::jsonb,
+      website = ${website}, phone = ${phone},
       nationwide = ${nationwide}, states = ${JSON.stringify(states)}::jsonb,
       places = ${JSON.stringify(places)}::jsonb,
       requested_categories = ${JSON.stringify(changed ? categories : [])}::jsonb,
@@ -645,6 +650,7 @@ export type PortalView = {
     phone: string;
     website: string;
     description: string;
+    traits: string[];
     categories: string[];
     categoryNames: string[];
     requestedCategories: string[];
@@ -712,6 +718,7 @@ export async function readPortal(sql: Sql, vendorId: string, now = new Date()): 
       phone: text(row.phone),
       website: text(row.website),
       description: text(row.description),
+      traits: cleanTraits(list(row.traits)),
       categories,
       categoryNames: describeCategories(categories),
       requestedCategories: list(row.requested_categories),

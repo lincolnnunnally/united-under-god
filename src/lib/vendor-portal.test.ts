@@ -186,12 +186,12 @@ test("offers: per catalog, at or above the floor, only where the vendor serves",
   const vendorId = await approved(sql);
   const offers = await listOffers(sql, vendorId, (await readPortal(sql, vendorId, NOW)).vendor.categories);
   assert.deepEqual(offers.map((row) => row.category), ["printing-copiers", "janitorial-supplies"]);
-  assert.deepEqual(offers[0]!.floors, { rebate: 2, referral: 10 }, "toner and copiers: catalog and project items");
-  assert.deepEqual(offers[1]!.floors, { rebate: 2 }, "janitorial supplies: catalog and contract only");
+  assert.deepEqual(offers[0]!.floors, { rebate: 10, referral: 10 }, "toner and copiers: catalog and project items");
+  assert.deepEqual(offers[1]!.floors, { rebate: 10 }, "janitorial supplies: catalog and contract only");
   assert.equal(offers[0]!.rebate, null, "nothing saved yet means the floor");
 
-  await assert.rejects(setOffer(sql, vendorId, { category: "printing-copiers", rebate: "1.5" }), /at least 2%/);
-  await assert.rejects(setOffer(sql, vendorId, { category: "printing-copiers", rebate: "0" }), /at least 2%/);
+  await assert.rejects(setOffer(sql, vendorId, { category: "printing-copiers", rebate: "9.5" }), /at least 10%/);
+  await assert.rejects(setOffer(sql, vendorId, { category: "printing-copiers", rebate: "0" }), /at least 10%/);
   await assert.rejects(
     setOffer(sql, vendorId, { category: "printing-copiers", rebate: String(FEE_OFFER_MAX + 5) }),
     /or less/,
@@ -200,19 +200,19 @@ test("offers: per catalog, at or above the floor, only where the vendor serves",
   await assert.rejects(setOffer(sql, vendorId, { category: "insurance", rebate: "3" }), /no program fee/);
 
   await assert.rejects(
-    setOffer(sql, vendorId, { category: "printing-copiers", rebate: "3", referral: "9" }),
+    setOffer(sql, vendorId, { category: "printing-copiers", rebate: "11", referral: "9" }),
     /at least 10%/,
   );
-  const saved = await setOffer(sql, vendorId, { category: "printing-copiers", rebate: "3.5", referral: "12" });
-  assert.deepEqual(saved, { rebate: 3.5, referral: 12 });
+  const saved = await setOffer(sql, vendorId, { category: "printing-copiers", rebate: "11.5", referral: "12" });
+  assert.deepEqual(saved, { rebate: 11.5, referral: 12 });
   const rows = await sql`select rebate_percent, referral_percent from source_vendor_offers where vendor_id = ${vendorId}`;
-  assert.equal(Number(rows[0]!.rebate_percent), 3.5);
+  assert.equal(Number(rows[0]!.rebate_percent), 11.5);
   assert.equal(Number(rows[0]!.referral_percent), 12);
-  const janitorial = await setOffer(sql, vendorId, { category: "janitorial-supplies", rebate: "4", referral: "30" });
-  assert.deepEqual(janitorial, { rebate: 4, referral: null }, "a fee kind the catalog does not carry is ignored");
+  const janitorial = await setOffer(sql, vendorId, { category: "janitorial-supplies", rebate: "14", referral: "30" });
+  assert.deepEqual(janitorial, { rebate: 14, referral: null }, "a fee kind the catalog does not carry is ignored");
   // Blank goes back to the floor.
   assert.deepEqual(await setOffer(sql, vendorId, { category: "printing-copiers", rebate: "", referral: "" }), {
-    rebate: 2,
+    rebate: 10,
     referral: 10,
   });
 
@@ -224,7 +224,7 @@ test("offers: per catalog, at or above the floor, only where the vendor serves",
     /Tick/,
   );
   await acceptTermsInPortal(sql, vendorId, { agreed: true, termsVersion: VENDOR_TERMS_VERSION, ip: "203.0.113.9" });
-  assert.deepEqual(await setOffer(sql, vendorId, { category: "janitorial-supplies", rebate: "3" }), { rebate: 3, referral: null });
+  assert.deepEqual(await setOffer(sql, vendorId, { category: "janitorial-supplies", rebate: "13" }), { rebate: 13, referral: null });
 });
 
 // --- monthly reports and the review request -----------------------------------------

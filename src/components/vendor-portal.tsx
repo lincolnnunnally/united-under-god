@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { VendorTraitsFieldset } from "@/components/vendor-traits";
 import { Textarea } from "@/components/ui/textarea";
 import { PreferredBadge, RankingDisclosure } from "@/components/vendor-ranking";
 import { PriceContactFields } from "@/components/price-contact-fields";
@@ -813,6 +814,7 @@ function Profile({ read, run }: { read: Ok; run: (work: () => Write) => Promise<
       savePortalProfileFn({
         data: {
           description: value("description"),
+          traits: form.getAll("traits").map(String),
           website: value("website"),
           phone: value("phone"),
           nationwide,
@@ -839,9 +841,10 @@ function Profile({ read, run }: { read: Ok; run: (work: () => Write) => Promise<
     <Card title="Your profile" id="profile">
       <form className="mt-4 grid gap-5" onSubmit={(event) => void onSubmit(event)}>
         <div className="grid gap-1.5">
-          <Label htmlFor="profile-description">Description churches see</Label>
+          <Label htmlFor="profile-description">About your company (buyers see this on the catalogs)</Label>
           <Textarea id="profile-description" name="description" rows={4} maxLength={2000} defaultValue={vendor.description} />
         </div>
+        <VendorTraitsFieldset defaultValue={vendor.traits} />
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="profile-website">Website</Label>

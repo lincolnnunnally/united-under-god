@@ -22,12 +22,14 @@ import {
   readInvitedBid,
   sendInvites,
   submitOnlineQuote,
+  traitLabels,
   updateVendor,
   vendorCategoryOptions,
   type SendMail,
   type VendorSignupInput,
 } from "./vendor-store.ts";
 import { VENDOR_TERMS_VERSION } from "./vendor-terms.ts";
+import { freshProgramDb } from "./program-test-db.ts";
 import { ATTESTED } from "./program-test-db.ts";
 
 const SITE = "https://www.unitedundergod.org";
@@ -535,7 +537,7 @@ test("invitation email: link, terms, fees from config, and the owner's copy rule
   });
   assert.match(email.text, /\/buying\/bids\/b1\?t=TOKEN/);
   assert.match(email.text, /\/buying\/vendor-terms/);
-  assert.match(email.text, /rebate of at least 2%/);
+  assert.match(email.text, /rebate of at least 10%/);
   assert.match(email.text, /referral fee of at least 10%/);
   assert.match(email.text, /These are minimums; you may offer more by category/);
   assert.match(email.text, /https:\/\/www\.unitedundergod\.org\/buying\/portal/);
@@ -543,4 +545,29 @@ test("invitation email: link, terms, fees from config, and the owner's copy rule
   assert.ok(!/\bAI\b/.test(email.text));
   assert.ok(!/lowest|cheapest|best price|guarantee/i.test(email.text));
   assert.ok(!/\bmembers?(hip)?\b/i.test(email.text));
+});
+
+test("about and traits (owner, 2026-12-02): kept with the sign-up, unknown traits dropped", async () => {
+  const sql = await freshProgramDb();
+  const clean = cleanVendorSignup({
+    company: "Hartwell & Sons Supply",
+    contactName: "Ann Hartwell",
+    email: "ann@hartwell.example",
+    phone: "912-555-0100",
+    categories: ["office-supplies"],
+    states: ["GA"],
+    nationwide: false,
+    insured: "yes",
+    about: "  Three generations serving churches in south Georgia.  ",
+    traits: ["christian-owned", "family-owned", "made-up", "family-owned"],
+    agreed: true,
+    termsVersion: VENDOR_TERMS_VERSION,
+  });
+  assert.equal(clean.about, "Three generations serving churches in south Georgia.");
+  assert.deepEqual(clean.traits, ["family-owned", "christian-owned"], "list order, no repeats, known keys only");
+  const { id } = await createVendor(sql, clean, { ip: "" });
+  const rows = await sql<{ description: string; traits: string[] }>`select description, traits from source_vendors where id = ${id}`;
+  assert.equal(rows[0]!.description, "Three generations serving churches in south Georgia.");
+  assert.deepEqual(rows[0]!.traits, ["family-owned", "christian-owned"]);
+  assert.deepEqual(traitLabels(["christian-owned", "family-owned"]), ["Family-owned", "Christian-owned"]);
 });

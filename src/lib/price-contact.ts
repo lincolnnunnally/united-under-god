@@ -20,7 +20,7 @@ export const EMPTY_PRICE_CONTACT: PriceContact = { name: "", title: "", email: "
 /** The words on the attestation checkbox, with the company named. */
 export function attestationText(company: string): string {
   const name = company.trim() || "my company";
-  return `I am authorized to commit ${name} to these prices for member churches of United Under God for the price term.`;
+  return `I am authorized to commit ${name} to these prices for churches, ministries, and others who buy through United Under God, for the price term.`;
 }
 
 /** Who this contact is, in one line, for the desk and the copied order details. */
@@ -87,7 +87,7 @@ export function orderDetailsText(entry: {
     entry.goodThrough ? `Good through: ${longDate(entry.goodThrough)}` : "",
     `Price contact: ${describePriceContact(entry.priceContact)}`,
     entry.vendorEmail ? `Vendor email: ${entry.vendorEmail}` : "",
-    `We are a United Under God member church ordering at the program price, reference ${entry.referenceCode}.`,
+    `We found this program price through United Under God, reference ${entry.referenceCode}.`,
   ]
     .filter(Boolean)
     .join("\n");

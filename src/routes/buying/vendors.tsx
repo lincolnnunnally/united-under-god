@@ -8,6 +8,7 @@ import { VendorPromise } from "@/components/vendor-promise";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { VendorTraitsFieldset } from "@/components/vendor-traits";
 import { Textarea } from "@/components/ui/textarea";
 import { INQUIRY_UNREACHABLE } from "@/lib/desk";
 import { pageHead } from "@/lib/seo";
@@ -162,6 +163,8 @@ function VendorSignupForm() {
           nationwide,
           insured: value("insured"),
           notes: value("notes"),
+          about: value("about"),
+          traits: data.getAll("traits").map(String),
           heardFrom: value("heardFrom"),
           heardDetail: value("heardDetail"),
           cameFrom: readFirstVisit(),
@@ -351,7 +354,19 @@ function VendorSignupForm() {
         </div>
       </fieldset>
 
-      <Field label="Notes (optional)" htmlFor="vendor-notes">
+      <Field label="Tell buyers about your company (optional)" htmlFor="vendor-about">
+        <Textarea
+          id="vendor-about"
+          name="about"
+          rows={4}
+          maxLength={2000}
+          placeholder="Who you are, how long you have served churches and ministries, what you are known for."
+        />
+      </Field>
+
+      <VendorTraitsFieldset />
+
+      <Field label="Notes for United Under God (optional)" htmlFor="vendor-notes">
         <Textarea id="vendor-notes" name="notes" rows={4} />
       </Field>
 

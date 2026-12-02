@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BecomeMemberCta } from "@/components/member-gate";
+import { BecomeMemberCta, MemberLockedLine } from "@/components/member-gate";
+import { VendorTraitTags } from "@/components/vendor-traits";
 import { CovenantBadge, ReportProblemLink } from "@/components/report-problem";
 import { SiteShell } from "@/components/site-shell";
 import {
@@ -43,11 +44,7 @@ function VendorProfilePage() {
             <span aria-current="page">Program vendor</span>
           </nav>
           {read.state === "ok" ? (
-            read.profile.locked ? (
-              <LockedHeader company={read.profile.company} />
-            ) : (
-              <Header profile={read.profile} />
-            )
+            <Header profile={read.profile} />
           ) : (
             <>
               <h1 className="mt-6 text-3xl">
@@ -65,43 +62,15 @@ function VendorProfilePage() {
           )}
         </div>
       </section>
-      {read.state === "ok" ? (
-        read.profile.locked ? (
-          <LockedBody profile={read.profile} />
-        ) : (
-          <Body profile={read.profile} />
-        )
-      ) : null}
+      {read.state === "ok" ? <Body profile={read.profile} /> : null}
     </SiteShell>
   );
 }
 
 type ViewerProfile = Extract<Awaited<ReturnType<typeof readVendorProfileFn>>, { state: "ok" }>["profile"];
 type Profile = Exclude<ViewerProfile, { locked: true }>;
-type Locked = Extract<ViewerProfile, { locked: true }>;
 
-function LockedHeader({ company }: { company: string }) {
-  return (
-    <>
-      <p className="mt-6 text-xs font-semibold tracking-[0.18em] text-forest uppercase">
-        Program vendor
-      </p>
-      <h1 className="mt-3 text-4xl">{company}</h1>
-    </>
-  );
-}
-
-/** A viewer who is not a member church: the name, its catalogs and standing, and the invitation. */
-function LockedBody({ profile }: { profile: Locked }) {
-  return (
-    <section className="mx-auto max-w-4xl px-5 py-12 md:px-8">
-      <Catalogs catalogs={profile.catalogs} />
-      <BecomeMemberCta what={`${profile.company}'s contacts, brochures, and reviews`} className="mt-12" />
-    </section>
-  );
-}
-
-function Catalogs({ catalogs }: { catalogs: Profile["catalogs"] }) {
+function Catalogs({ catalogs }: { catalogs: ViewerProfile["catalogs"] }) {
   return (
     <>
       <h2 className="text-2xl">In the catalogs</h2>
@@ -126,7 +95,11 @@ function Catalogs({ catalogs }: { catalogs: Profile["catalogs"] }) {
   );
 }
 
-function Header({ profile }: { profile: Profile }) {
+/**
+ * Who the vendor is, its story, and where it serves are public (owner,
+ * 2026-12-02). Its contacts come only for a signed-in account.
+ */
+function Header({ profile }: { profile: ViewerProfile }) {
   return (
     <>
       <p className="mt-6 text-xs font-semibold tracking-[0.18em] text-forest uppercase">
@@ -137,33 +110,44 @@ function Header({ profile }: { profile: Profile }) {
         <ReviewLine count={profile.reviewCount} average={profile.reviewAverage} />
         {profile.covenant ? <CovenantBadge /> : null}
       </div>
+      <VendorTraitTags traits={profile.traits ?? []} className="mt-4" />
       {profile.description ? <p className="mt-5 max-w-2xl text-ink">{profile.description}</p> : null}
       <p className="mt-4 text-sm text-muted">Area: {profile.area}</p>
-      <p className="mt-1 text-sm text-muted">
-        {profile.phone ? <a href={`tel:${profile.phone.replace(/[^\d+]/g, "")}`}>{profile.phone}</a> : null}
-        {profile.phone && (profile.email || profile.website) ? " · " : null}
-        {profile.email ? (
-          <a href={`mailto:${profile.email}`} className="text-forest underline-offset-4 hover:underline">
-            {profile.email}
-          </a>
-        ) : null}
-        {profile.email && profile.website ? " · " : null}
-        {profile.website ? (
-          <a
-            href={profile.website}
-            target="_blank"
-            rel="noreferrer nofollow"
-            className="text-forest underline-offset-4 hover:underline"
-          >
-            {profile.website.replace(/^https?:\/\//, "")}
-          </a>
-        ) : null}
-      </p>
+      {profile.locked ? (
+        <MemberLockedLine what="how to reach this vendor" className="mt-1" />
+      ) : (
+        <Contacts profile={profile} />
+      )}
     </>
   );
 }
 
-function Body({ profile }: { profile: Profile }) {
+function Contacts({ profile }: { profile: Profile }) {
+  return (
+    <p className="mt-1 text-sm text-muted">
+      {profile.phone ? <a href={`tel:${profile.phone.replace(/[^\d+]/g, "")}`}>{profile.phone}</a> : null}
+      {profile.phone && (profile.email || profile.website) ? " · " : null}
+      {profile.email ? (
+        <a href={`mailto:${profile.email}`} className="text-forest underline-offset-4 hover:underline">
+          {profile.email}
+        </a>
+      ) : null}
+      {profile.email && profile.website ? " · " : null}
+      {profile.website ? (
+        <a
+          href={profile.website}
+          target="_blank"
+          rel="noreferrer nofollow"
+          className="text-forest underline-offset-4 hover:underline"
+        >
+          {profile.website.replace(/^https?:\/\//, "")}
+        </a>
+      ) : null}
+    </p>
+  );
+}
+
+function Body({ profile }: { profile: ViewerProfile }) {
   return (
     <section className="mx-auto max-w-4xl px-5 py-12 md:px-8">
       <Catalogs catalogs={profile.catalogs} />
@@ -183,7 +167,7 @@ function Body({ profile }: { profile: Profile }) {
         </ul>
       )}
 
-      {profile.filesVisible && profile.files.length ? (
+      {!profile.locked && profile.filesVisible && profile.files.length ? (
         <>
           <h2 className="mt-12 text-2xl">Brochures and price sheets</h2>
           <ul className="mt-4 grid gap-2 text-sm">
@@ -205,6 +189,10 @@ function Body({ profile }: { profile: Profile }) {
             ))}
           </ul>
         </>
+      ) : null}
+
+      {profile.locked ? (
+        <BecomeMemberCta what={`how to reach and order from ${profile.company}`} className="mt-12" />
       ) : null}
 
       <ReportProblemLink className="mt-12" />

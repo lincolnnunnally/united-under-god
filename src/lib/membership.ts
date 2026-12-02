@@ -100,8 +100,7 @@ export function stripeConfig(env: StripeEnv = process.env as StripeEnv): StripeC
 
 /**
  * A published buying-book entry, as the catalog pages read it. `locked` marks
- * an entry whose vendor and price were withheld because the viewer is not a
- * member church.
+ * an entry whose ordering details were withheld because the viewer is signed out.
  */
 export type GateableEntry = {
   id: string;
@@ -119,30 +118,49 @@ export type GateableEntry = {
 };
 
 /**
- * Fields a non-member may receive: what was priced, never by whom or for how
- * much. priceStatus ('current' | 'ended') says only whether a price term is
- * running, so an ended price is not shown as a current one.
+ * Fields anyone may receive (owner decision 2026-12-02: "have the prices and
+ * products fully public to everyone, but to see how to order these or to be
+ * able to order, they must sign up"). What was priced, by whom, for how much,
+ * and the vendor's product notes are public. How to order (the program
+ * reference, the price contact, the vendor's email) is not.
+ * priceStatus ('current' | 'ended') says whether a price term is running, so an
+ * ended price is not shown as a current one.
  */
-const OPEN_FIELDS = ["id", "title", "unit", "quantity", "category", "catalogItem", "publishedAt", "priceStatus"];
+const OPEN_FIELDS = [
+  "id",
+  "title",
+  "unit",
+  "quantity",
+  "category",
+  "catalogItem",
+  "publishedAt",
+  "priceStatus",
+  "vendorName",
+  "vendorId",
+  "unitPrice",
+  "notes",
+  "covenant",
+  "goodThrough",
+];
 
 /**
- * Strip vendor, price, notes, and vendor standing from one entry. Built from
- * an allow-list, so a field added to the book later is withheld by default.
+ * Strip the ordering details from one entry. Built from an allow-list, so a
+ * field added to the book later is withheld by default.
  */
 export function lockEntry<T extends GateableEntry>(entry: T): T {
   const open: Record<string, unknown> = {};
   for (const key of OPEN_FIELDS) if (key in entry) open[key] = entry[key];
   return {
-    ...open,
     vendorName: "",
     unitPrice: "",
     notes: "",
     covenant: false,
+    ...open,
     locked: true,
   } as unknown as T;
 }
 
-/** Entries for a viewer: untouched for a member church, locked otherwise. */
+/** Entries for a viewer: untouched for a signed-in account, ordering details withheld otherwise. */
 export function entriesForViewer<T extends GateableEntry>(entries: T[], member: boolean): T[] {
   return member ? entries : entries.map(lockEntry);
 }
