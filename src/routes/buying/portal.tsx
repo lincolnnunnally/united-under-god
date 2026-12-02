@@ -6,13 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readPortalFn, redeemPortalLinkFn, requestPortalLinkFn } from "@/lib/portal-actions";
+import { safePortalNext } from "@/lib/portal-next";
 import { pageHead } from "@/lib/seo";
 
 /** The vendor portal: sign in by an emailed link, then manage the vendor's own record. */
 export const Route = createFileRoute("/buying/portal")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    t: typeof search.t === "string" ? search.t : "",
-  }),
+  validateSearch: (search: Record<string, unknown>): { t: string; next?: string } => {
+    const next = typeof search.next === "string" ? safePortalNext(search.next) : "";
+    return { t: typeof search.t === "string" ? search.t : "", ...(next ? { next } : {}) };
+  },
   loader: () => readPortalFn(),
   component: PortalPage,
   head: () => {
@@ -28,7 +30,7 @@ export const Route = createFileRoute("/buying/portal")({
 
 function PortalPage() {
   const read = Route.useLoaderData();
-  const { t } = Route.useSearch();
+  const { t, next } = Route.useSearch();
   return (
     <SiteShell>
       <section className="mx-auto max-w-5xl px-5 py-16 md:px-8">
@@ -38,7 +40,7 @@ function PortalPage() {
         ) : read.state === "ok" ? (
           <VendorPortal initial={read} />
         ) : t ? (
-          <Redeem token={t} />
+          <Redeem token={t} next={next ?? ""} />
         ) : (
           <SignIn />
         )}
@@ -48,7 +50,7 @@ function PortalPage() {
 }
 
 /** The emailed link lands here; one press trades it for a session (a mail scanner's visit does not). */
-function Redeem({ token }: { token: string }) {
+function Redeem({ token, next }: { token: string; next: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -60,6 +62,11 @@ function Redeem({ token }: { token: string }) {
       const result = await redeemPortalLinkFn({ data: { token } });
       if (!result.ok) {
         setError(result.error);
+        return;
+      }
+      if (next) {
+        // Signed in from an open price call (or another buying page): go back there.
+        window.location.replace(next);
         return;
       }
       await router.navigate({ to: "/buying/portal", search: { t: "" }, replace: true });

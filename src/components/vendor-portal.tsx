@@ -92,6 +92,11 @@ export function VendorPortal({ initial }: { initial: Ok }) {
           <p className="mt-2 text-sm text-muted">
             Signed in as {view.vendor.email} · {view.vendor.status}
           </p>
+          <p className="mt-2 text-sm">
+            <Link to="/buying/prices" className="text-forest underline-offset-4 hover:underline">
+              Enter or update your catalog prices
+            </Link>
+          </p>
         </div>
         <Button type="button" variant="ghost" onClick={() => void signOut()}>
           Sign out

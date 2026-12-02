@@ -106,7 +106,14 @@ async function readAll(vendorId: string): Promise<PortalRead> {
 
 /** Public. The same answer whether or not the email is on the vendor list. */
 export const requestPortalLinkFn = createServerFn({ method: "POST" })
-  .validator(z.object({ email: z.string().max(400), hp: z.string().optional().default("") }))
+  .validator(
+    z.object({
+      email: z.string().max(400),
+      hp: z.string().optional().default(""),
+      /** A buying page to return to after signing in (checked by safePortalNext). */
+      next: z.string().max(200).optional().default(""),
+    }),
+  )
   .handler(async ({ data }): Promise<{ ok: true } | { ok: false; error: string }> => {
     if (data.hp) return { ok: true };
     try {
@@ -115,6 +122,7 @@ export const requestPortalLinkFn = createServerFn({ method: "POST" })
         ip: await callerIp(),
         siteUrl: SITE_URL,
         send: mail,
+        next: data.next,
       });
       if (out.reason === "failed") console.error("[portal] sign-in email failed");
       return { ok: true };

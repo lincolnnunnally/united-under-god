@@ -19,10 +19,13 @@ export function CatalogVendors({
   categoryId,
   categoryName,
   read,
+  serves = () => true,
 }: {
   categoryId: string;
   categoryName: string;
   read: CatalogVendorsView;
+  /** The buyer's "where are you?" filter on the catalog page. */
+  serves?: (vendorId: string) => boolean;
 }) {
   // Licensed catalogs (insurance, benefits, banking, payroll and tax, audit) are not ranked.
   if (!isRankedCategory(getSpendCategory(categoryId))) return null;
@@ -50,7 +53,7 @@ export function CatalogVendors({
         ) : (
           <>
             <ol className="mt-8 grid gap-4">
-              {read.vendors.map((vendor) => (
+              {read.vendors.filter((vendor) => serves(vendor.id)).map((vendor) => (
                 <VendorCard key={vendor.id} vendor={vendor} filesVisible={read.filesVisible} />
               ))}
             </ol>
