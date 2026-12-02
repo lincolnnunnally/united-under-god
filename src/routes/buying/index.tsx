@@ -36,7 +36,7 @@ const CATALOGS = [
   {
     title: "Software you don’t pay for twice",
     body: "Church management, websites, and outreach tools built to work together, so you aren’t paying for five systems that each do a piece of the job.",
-    href: "/apps",
+    href: "/resources",
     cta: "See the tools",
     internal: true,
   },
@@ -120,7 +120,7 @@ function BuyingPage() {
             item.internal ? (
               <Link
                 key={item.title}
-                to={item.href as "/apps" | "/donate"}
+                to={item.href as "/resources" | "/donate"}
                 className="flex flex-col rounded-xl bg-cream p-6 shadow-[var(--shadow-border)] transition-[box-shadow] duration-[var(--motion-quick)] hover:shadow-[var(--shadow-border-hover)]"
               >
                 <h2 className="font-display text-xl">{item.title}</h2>

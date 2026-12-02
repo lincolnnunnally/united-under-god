@@ -80,8 +80,8 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link to="/apps" className="text-muted hover:text-ink">
-                Apps & services
+              <Link to="/resources" className="text-muted hover:text-ink">
+                Resources
               </Link>
             </li>
             <li>
@@ -119,8 +119,8 @@ export function SiteFooter() {
               Church sound & video
             </a>
             {" · "}
-            <Link to="/apps" className="text-forest underline-offset-4 hover:underline">
-              All apps & services
+            <Link to="/resources" className="text-forest underline-offset-4 hover:underline">
+              All resources
             </Link>
           </p>
         </div>
