@@ -211,11 +211,13 @@ function CategoryPage() {
             </div>
           ))}
         </div>
-        {view.otherPrices.length ? (
+        {view.otherPrices.some((entry) => serves(String((entry as ViewerBookEntry).vendorId ?? ""))) ? (
           <div className="mt-12">
             <h3 className="font-display text-xl">Other group prices in this catalog</h3>
             <ul className="mt-4 divide-y divide-rule rounded-xl bg-cream shadow-[var(--shadow-border)]">
-              {view.otherPrices.map((entry) => (
+              {view.otherPrices
+                .filter((entry) => serves(String((entry as ViewerBookEntry).vendorId ?? "")))
+                .map((entry) => (
                 <li key={entry.id} className="px-5 py-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="font-medium">{entry.title}</p>

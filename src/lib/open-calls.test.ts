@@ -14,6 +14,7 @@ import {
   submitOpenCallPrices,
 } from "./open-calls.ts";
 import { listBook } from "./source-store.ts";
+import { acceptTermsInPortal } from "./vendor-portal-store.ts";
 import { cleanVendorSignup, createVendor, updateVendor } from "./vendor-store.ts";
 import { VENDOR_TERMS_VERSION } from "./vendor-terms.ts";
 
@@ -177,4 +178,44 @@ test("prices need a price and an attested price contact", async () => {
     /Tick/,
   );
   assert.equal(lineNotes({ product: "", sku: "", minOrder: "", notes: "" }), "");
+});
+
+test("a price priced again after its term ended starts a new term with a new reference; the old term is kept", async () => {
+  const sql = await freshProgramDb();
+  const id = await vendor(sql, "Hartwell & Sons", "ann@hartwell.example");
+  const paper = await itemId(sql, "copy-paper-letter");
+  const save = (price: string) =>
+    submitOpenCallPrices(sql, id, { categoryId: "office-supplies", lines: [{ itemId: paper, unitPrice: price }], ...ATTESTED });
+  await save("42.50");
+  const first = (await listBook(sql))[0]!;
+  await sql`update source_buying_book set effective_on = '2024-01-01', expires_on = '2025-01-01'`;
+  assert.equal((await listBook(sql))[0]!.priceStatus, "ended");
+  await save("44.00"); // after the term, a new price may be higher
+  const [again] = await listBook(sql);
+  assert.equal(again!.priceStatus, "current");
+  assert.equal(again!.unitPrice, "44.00");
+  assert.notEqual(again!.referenceCode, first.referenceCode, "a new term has a new reference");
+  assert.ok(again!.goodThrough > new Date().toISOString().slice(0, 10));
+  const history = await sql`select reference_code, expires_on, reason from source_book_history`;
+  assert.deepEqual(
+    history.map((row) => [row.reference_code, row.expires_on, row.reason]),
+    [[first.referenceCode, "2025-01-01", "updated"]],
+  );
+});
+
+test("an approved vendor still on older terms waits; accepting the current terms lists its prices", async () => {
+  const sql = await freshProgramDb();
+  const id = await vendor(sql, "Hartwell & Sons", "ann@hartwell.example");
+  await sql`update source_vendors set terms_version = '2026-10-27' where id = ${id}`;
+  const paper = await itemId(sql, "copy-paper-letter");
+  const out = await submitOpenCallPrices(sql, id, {
+    categoryId: "office-supplies",
+    lines: [{ itemId: paper, unitPrice: "42.50" }],
+    ...ATTESTED,
+  });
+  assert.equal(out.waiting, true);
+  assert.equal((await listBook(sql)).length, 0);
+  await acceptTermsInPortal(sql, id, { agreed: true, termsVersion: VENDOR_TERMS_VERSION, ip: "" });
+  assert.equal(await publishVendorOpenCalls(sql, id), 1, "what the portal's accept-terms action now calls");
+  assert.equal((await listBook(sql))[0]!.unitPrice, "42.50");
 });

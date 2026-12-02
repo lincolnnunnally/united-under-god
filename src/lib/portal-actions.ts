@@ -206,9 +206,15 @@ export const setPortalOfferFn = createServerFn({ method: "POST" })
 export const acceptPortalTermsFn = createServerFn({ method: "POST" })
   .validator(z.object({ agreed: z.boolean(), termsVersion: z.string().max(20) }))
   .handler(async ({ data }) =>
-    portalWrite(async (vendorId) =>
-      acceptTermsInPortal(await portalSql(), vendorId, { ...data, ip: await callerIp() }),
-    ),
+    portalWrite(async (vendorId) => {
+      const sql = await portalSql();
+      await acceptTermsInPortal(sql, vendorId, { ...data, ip: await callerIp() });
+      // Open-call prices that waited for the current terms are listed now.
+      const { publishVendorOpenCalls } = await import("@/lib/open-calls");
+      await publishVendorOpenCalls(sql, vendorId).catch((err) => {
+        console.error("[portal] open-call publish failed:", err instanceof Error ? err.message : err);
+      });
+    }),
   );
 
 export const submitPortalReportFn = createServerFn({ method: "POST" })

@@ -1305,7 +1305,7 @@ export async function readCovenantLink(sql: Sql, token: string): Promise<Covenan
 export async function acceptCovenant(
   sql: Sql,
   input: { token: string; agreed: boolean; termsVersion: string; ip: string; now?: Date },
-): Promise<{ company: string; version: string }> {
+): Promise<{ vendorId: string; company: string; version: string }> {
   const found = await findCovenantLink(sql, input.token);
   if (!found) throw new Error("This link is not valid.");
   const { link, vendor } = found;
@@ -1322,5 +1322,5 @@ export async function acceptCovenant(
     where id = ${vendor.id}
   `;
   await sql`update source_covenant_links set used_at = ${at} where id = ${link.id}`;
-  return { company: vendor.company, version: VENDOR_TERMS_VERSION };
+  return { vendorId: vendor.id, company: vendor.company, version: VENDOR_TERMS_VERSION };
 }

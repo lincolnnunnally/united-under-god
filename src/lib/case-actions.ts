@@ -208,7 +208,13 @@ export const acceptCovenantFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     try {
-      const accepted = await acceptCovenant(await publicSql(), { ...data, ip: await callerIp() });
+      const sql = await publicSql();
+      const accepted = await acceptCovenant(sql, { ...data, ip: await callerIp() });
+      // Open-call prices that waited for the current terms are listed now.
+      const { publishVendorOpenCalls } = await import("@/lib/open-calls");
+      await publishVendorOpenCalls(sql, accepted.vendorId).catch((err) => {
+        console.error("[covenant] open-call publish failed:", err instanceof Error ? err.message : err);
+      });
       await ownerMail({
         subject: `Vendor Covenant accepted: ${accepted.company}`,
         text: `${accepted.company} accepted the Vendor Covenant and Vendor Terms version ${accepted.version}.`,

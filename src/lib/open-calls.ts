@@ -3,6 +3,7 @@ import { getSpendCategory } from "./church-spend.ts";
 import { callItems } from "./open-call-catalog.ts";
 import { requireAttestedContact, type PriceContact } from "./price-contact.ts";
 import { cleanPrice, createBid, publishAward } from "./source-store.ts";
+import { DEFAULT_TERM_MONTHS, isoDay, nextReference, termDates } from "./price-term.ts";
 import { defaultPriceContact, itemSpecs } from "./vendor-store.ts";
 import { needsCovenant } from "./vendor-terms.ts";
 
@@ -389,6 +390,7 @@ export async function publishQuote(sql: Sql, quoteId: string): Promise<number> {
       `;
     }
     const bookId = await publishAward(sql, awardId, OPEN_CALL_USER);
+    await renewIfEnded(sql, bookId, quoteId);
     const notes = lineNotes({
       product: text(row.product),
       sku: text(row.sku),
@@ -408,8 +410,49 @@ export async function publishQuote(sql: Sql, quoteId: string): Promise<number> {
 }
 
 /**
+ * A listed price whose term has ended, priced again by the vendor: start a new
+ * term with a new reference and the quote's current price contact, and keep
+ * the ended term in source_book_history (as publishUpdatedPrices does).
+ */
+async function renewIfEnded(sql: Sql, bookId: string, quoteId: string, today = isoDay()) {
+  const rows = await sql`
+    select b.*, coalesce(r.price_term_months, ${DEFAULT_TERM_MONTHS}) as bid_term
+    from source_buying_book b left join source_bid_requests r on r.id = b.bid_id
+    where b.id = ${bookId}
+  `;
+  const book = rows[0];
+  const ends = text(book?.expires_on);
+  if (!book || !ends || ends >= today) return;
+  await sql`
+    insert into source_book_history (
+      id, book_id, reference_code, unit_price, effective_on, expires_on,
+      price_contact_name, price_contact_title, price_contact_email, price_contact_phone,
+      reason, changed_by
+    ) values (
+      ${crypto.randomUUID()}, ${bookId}, ${text(book.reference_code)}, ${text(book.unit_price)},
+      ${text(book.effective_on)}, ${ends}, ${text(book.price_contact_name)}, ${text(book.price_contact_title)},
+      ${text(book.price_contact_email)}, ${text(book.price_contact_phone)}, ${"updated"}, ${OPEN_CALL_USER}
+    )
+  `;
+  const months = Number(book.bid_term) || DEFAULT_TERM_MONTHS;
+  const term = termDates(today, months);
+  const code = await nextReference(sql, Number(term.effectiveOn.slice(0, 4)));
+  const quotes = await sql`select * from source_quotes where id = ${quoteId}`;
+  const quote = quotes[0];
+  await sql`
+    update source_buying_book set
+      reference_code = ${code}, effective_on = ${term.effectiveOn}, expires_on = ${term.expiresOn},
+      term_months = ${months},
+      price_contact_name = ${text(quote?.price_contact_name)}, price_contact_title = ${text(quote?.price_contact_title)},
+      price_contact_email = ${text(quote?.price_contact_email)}, price_contact_phone = ${text(quote?.price_contact_phone)}
+    where id = ${bookId}
+  `;
+}
+
+/**
  * Publish everything a vendor priced in open calls. Called when the owner
- * approves the vendor (and safe to call again): until then its prices wait.
+ * approves the vendor and when the vendor accepts the current terms (and safe
+ * to call again): until both are true its prices wait.
  */
 export async function publishVendorOpenCalls(sql: Sql, vendorId: string): Promise<number> {
   const standing = await vendorStanding(sql, vendorId);
