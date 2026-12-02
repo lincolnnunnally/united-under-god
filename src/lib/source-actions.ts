@@ -324,6 +324,13 @@ export const updateSourceVendor = createServerFn({ method: "POST" })
     const sql = await deskSql();
     const { vendorId, ...patch } = data;
     await updateVendor(sql, vendorId, patch, context.userId);
+    // Approving a vendor lists the prices it already gave in open price calls.
+    if (patch.status === "approved") {
+      const { publishVendorOpenCalls } = await import("@/lib/open-calls");
+      await publishVendorOpenCalls(sql, vendorId).catch((err) => {
+        console.error("[desk] open-call publish after approval failed:", err instanceof Error ? err.message : err);
+      });
+    }
     return deskView(sql);
   });
 

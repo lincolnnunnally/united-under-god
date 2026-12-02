@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
+import { useState } from "react";
 import { CatalogVendors } from "@/components/catalog-vendors";
 import { FeeDisclosure } from "@/components/fee-disclosure";
 import { InvolvementForm } from "@/components/involvement-form";
@@ -21,6 +22,8 @@ import {
 } from "@/lib/church-spend";
 import { listCatalogBookForViewer, type ViewerBookEntry } from "@/lib/membership-actions";
 import { readCatalogVendorsFn } from "@/lib/public-vendor-actions";
+import { openCallCategories } from "@/lib/open-call-catalog";
+import { US_STATES } from "@/lib/vendor-store";
 import { absoluteUrl, pageHead, serviceJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/buying/$category")({
@@ -91,6 +94,16 @@ function CategoryPage() {
   const models = (Object.keys(mix) as BuyingModel[]).filter((model) => mix[model] > 0);
   const path = `/buying/${category.id}`;
   const referralOnly = view.sections.every((section) => section.requires?.kind === "licensed");
+  const takesPrices = openCallCategories().some((row) => row.id === category.id);
+  // "Where are you?" (owner, 2026-12-02): show only vendors that serve the buyer's state.
+  const [where, setWhere] = useState("");
+  const area = new Map(vendors.vendors.map((vendor) => [vendor.id, vendor]));
+  const serves = (vendorId: string) => {
+    if (!where) return true;
+    const vendor = area.get(vendorId);
+    if (!vendor) return true;
+    return Boolean(vendor.nationwide) || (vendor.states ?? []).includes(where);
+  };
 
   return (
     <SiteShell>
@@ -123,11 +136,23 @@ function CategoryPage() {
             {unavailable
               ? "Group prices could not be loaded just now. Please check back shortly."
               : view.pricedCount === 0
-                ? "Nothing in this catalog has been bid yet. Prices appear here only after a bid is awarded."
-                : `${view.pricedCount} of ${view.itemCount} items have a group price from an awarded bid.`}
+                ? "No prices are listed in this catalog yet. They appear here as program vendors list them."
+                : `${view.pricedCount} of ${view.itemCount} items have a listed price. Compare vendors and buy from the one you choose.`}
           </p>
           <FeeDisclosure className="mt-3" />
           <ReportProblemLink className="mt-3" />
+          {takesPrices ? (
+            <p className="mt-3 text-sm text-muted">
+              Do you supply these?{" "}
+              <Link
+                to="/buying/prices/$category"
+                params={{ category: category.id }}
+                className="text-forest underline-offset-4 hover:underline"
+              >
+                Offer your prices
+              </Link>
+            </p>
+          ) : null}
         </div>
       </section>
 
@@ -153,7 +178,24 @@ function CategoryPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16 md:px-8">
-        <h2 className="max-w-2xl text-3xl">What is in this catalog</h2>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="max-w-2xl text-3xl">What is in this catalog</h2>
+          <label className="grid gap-1.5 text-sm text-muted">
+            Show vendors that serve
+            <select
+              value={where}
+              onChange={(event) => setWhere(event.target.value)}
+              className="min-h-11 rounded-md border border-rule bg-paper px-3 text-ink"
+            >
+              <option value="">Every state</option>
+              {US_STATES.map((state) => (
+                <option key={state.code} value={state.code}>
+                  {state.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <div className="mt-10 grid gap-12">
           {view.sections.map(({ sub, requires, items }) => (
             <div key={sub.id}>
@@ -163,17 +205,19 @@ function CategoryPage() {
               ) : null}
               <ul className="mt-4 divide-y divide-rule rounded-xl bg-cream shadow-[var(--shadow-border)]">
                 {items.map((row) => (
-                  <CatalogRow key={row.item.id} row={row} />
+                  <CatalogRow key={row.item.id} row={row} serves={serves} />
                 ))}
               </ul>
             </div>
           ))}
         </div>
-        {view.otherPrices.length ? (
+        {view.otherPrices.some((entry) => serves(String((entry as ViewerBookEntry).vendorId ?? ""))) ? (
           <div className="mt-12">
             <h3 className="font-display text-xl">Other group prices in this catalog</h3>
             <ul className="mt-4 divide-y divide-rule rounded-xl bg-cream shadow-[var(--shadow-border)]">
-              {view.otherPrices.map((entry) => (
+              {view.otherPrices
+                .filter((entry) => serves(String((entry as ViewerBookEntry).vendorId ?? "")))
+                .map((entry) => (
                 <li key={entry.id} className="px-5 py-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="font-medium">{entry.title}</p>
@@ -193,7 +237,7 @@ function CategoryPage() {
         )}
       </section>
 
-      <CatalogVendors categoryId={category.id} categoryName={category.name} read={vendors} />
+      <CatalogVendors categoryId={category.id} categoryName={category.name} read={vendors} serves={serves} />
 
       <section className="border-t border-rule">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-2 md:px-8 md:py-20">
@@ -251,8 +295,9 @@ function RequirementNote({ note }: { note: string }) {
   );
 }
 
-function CatalogRow({ row }: { row: CatalogItemView }) {
-  const { item, status, prices } = row;
+function CatalogRow({ row, serves }: { row: CatalogItemView; serves: (vendorId: string) => boolean }) {
+  const { item, status } = row;
+  const prices = row.prices.filter((entry) => serves(String((entry as ViewerBookEntry).vendorId ?? "")));
   const refreshing = prices.length > 0 && prices.every((entry) => entry.priceStatus === "ended");
   const current = prices.filter((entry) => entry.priceStatus !== "ended");
   return (

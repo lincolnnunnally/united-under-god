@@ -32,6 +32,7 @@ export const STATIC_PATHS = [
   "/fellowship",
   "/buying/vendors",
   "/buying/sell-to-churches",
+  "/buying/prices",
   "/buying/vendor-terms",
   "/buying/report",
   "/buying/need",
@@ -120,6 +121,9 @@ export function sourcesFor(path, root = ROOT) {
       "src/lib/church-market.ts",
       "src/lib/vendor-terms.ts",
     ];
+  }
+  if (path === "/buying/prices") {
+    return ["src/routes/buying/prices/index.tsx", "src/lib/open-call-catalog.ts", "src/lib/vendor-terms.ts"];
   }
   if (path === "/buying/report") return ["src/routes/buying/report.tsx"];
   if (path === "/buying/need") return ["src/routes/buying/need/index.tsx"];

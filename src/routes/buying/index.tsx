@@ -200,6 +200,10 @@ function BuyingPage() {
               <Link to="/buying/vendors" className="text-forest underline-offset-4 hover:underline">
                 sign up as a vendor
               </Link>
+              . Already supply churches?{" "}
+              <Link to="/buying/prices" className="text-forest underline-offset-4 hover:underline">
+                Offer your prices in the catalogs
+              </Link>
               .
             </p>
           </div>

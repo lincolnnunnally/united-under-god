@@ -1,4 +1,5 @@
 import type { Sql } from "./db.ts";
+import { safePortalNext } from "./portal-next.ts";
 import { getSpendCategory, isLicensed } from "./church-spend.ts";
 import {
   TOKEN_SHAPE,
@@ -43,6 +44,8 @@ import { queueReportedReviewRequest } from "./review-store.ts";
  * passed in as a function, so nothing here sends on its own.
  */
 
+export { safePortalNext };
+
 export const PORTAL_PATH = "/buying/portal";
 export const SESSION_COOKIE = "uug_vendor_portal";
 /** A sign-in link works once, for this long. */
@@ -80,9 +83,11 @@ function bool(value: unknown) {
   return value === true || value === "t" || value === "true";
 }
 
-export function portalLinkPath(token: string) {
-  return `${PORTAL_PATH}?t=${token}`;
+export function portalLinkPath(token: string, next = "") {
+  const back = safePortalNext(next);
+  return `${PORTAL_PATH}?t=${token}${back ? `&next=${encodeURIComponent(back)}` : ""}`;
 }
+
 
 // ---------------------------------------------------------------------------
 // Sign-in
@@ -111,7 +116,7 @@ export function loginEmail(args: { company: string; contactName: string; link: s
  */
 export async function requestLoginLink(
   sql: Sql,
-  args: { email: string; ip: string; siteUrl: string; send: SendMail; now?: Date },
+  args: { email: string; ip: string; siteUrl: string; send: SendMail; now?: Date; next?: string },
 ): Promise<{ sent: boolean; reason: "" | "unknown" | "throttled" | "failed" }> {
   const email = args.email.trim().toLowerCase();
   if (!EMAIL.test(email) || email.length > 200) throw new Error("Enter the email you signed up with.");
@@ -139,7 +144,7 @@ export async function requestLoginLink(
   const mail = loginEmail({
     company: text(vendor.company),
     contactName: text(vendor.contact_name),
-    link: `${args.siteUrl}${portalLinkPath(token)}`,
+    link: `${args.siteUrl}${portalLinkPath(token, args.next)}`,
   });
   let outcome: { ok: boolean; error: string };
   try {
