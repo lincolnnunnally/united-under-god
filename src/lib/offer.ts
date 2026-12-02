@@ -95,7 +95,7 @@ export const OFFERS: readonly Offer[] = [
     title: "Tools that work together",
     body: "Church management, websites, food pantry and donation tools, and printer monitoring, built to share information so you enter it once and spend less time on admin.",
     forWho: "Churches, charities, and businesses",
-    to: "/apps",
+    to: "/resources",
     cta: "See the tools",
   },
   {

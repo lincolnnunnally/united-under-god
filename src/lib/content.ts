@@ -1,8 +1,8 @@
 export const NAV = [
   { to: "/", label: "The movement" },
+  { to: "/resources", label: "Resources" },
   { to: "/mission", label: "Live on Mission" },
   { to: "/pantry", label: "Vidalia pantry" },
-  { to: "/food-donors", label: "Stores" },
   { to: "/organizations", label: "For organizations" },
   { to: "/membership", label: "Member churches" },
   { to: "/bible", label: "Bible" },
@@ -364,6 +364,14 @@ export const APPS: {
       href: "https://appengine.unitedundergod.org",
       who: "Organizations with a problem a simple app could solve.",
       blurb: "Describe a problem. Get a working app built for it.",
+    },
+    {
+      slug: "commons",
+      name: "Commons",
+      href: "https://commons.unitedundergod.org",
+      who: "Cities, counties, and towns, and the residents they serve.",
+      blurb:
+        "A city and county website that keeps itself current: meetings and agendas, notices, bids, jobs, and records requests, entered once and taken down when their date passes. Start with a free website review.",
     },
   ],
 };

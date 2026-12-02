@@ -29,6 +29,7 @@ import { Route as MissionRouteImport } from './routes/mission'
 import { Route as OrganizationsRouteImport } from './routes/organizations'
 import { Route as PantryRouteImport } from './routes/pantry'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SitemapArticlesDotxmlRouteImport } from './routes/sitemap-articles[.]xml'
 import { Route as SitemapAvlDotxmlRouteImport } from './routes/sitemap-avl[.]xml'
 import { Route as SitemapVerseDotxmlRouteImport } from './routes/sitemap-verse[.]xml'
@@ -198,6 +199,11 @@ const PantryRoute = PantryRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapArticlesDotxmlRoute = SitemapArticlesDotxmlRouteImport.update({
@@ -574,6 +580,7 @@ export interface FileRoutesByFullPath {
   '/organizations': typeof OrganizationsRoute
   '/pantry': typeof PantryRoute
   '/privacy': typeof PrivacyRoute
+  '/resources': typeof ResourcesRoute
   '/sitemap-articles.xml': typeof SitemapArticlesDotxmlRoute
   '/sitemap-avl.xml': typeof SitemapAvlDotxmlRoute
   '/sitemap-verse.xml': typeof SitemapVerseDotxmlRoute
@@ -662,6 +669,7 @@ export interface FileRoutesByTo {
   '/organizations': typeof OrganizationsRoute
   '/pantry': typeof PantryRoute
   '/privacy': typeof PrivacyRoute
+  '/resources': typeof ResourcesRoute
   '/sitemap-articles.xml': typeof SitemapArticlesDotxmlRoute
   '/sitemap-avl.xml': typeof SitemapAvlDotxmlRoute
   '/sitemap-verse.xml': typeof SitemapVerseDotxmlRoute
@@ -755,6 +763,7 @@ export interface FileRoutesById {
   '/organizations': typeof OrganizationsRoute
   '/pantry': typeof PantryRoute
   '/privacy': typeof PrivacyRoute
+  '/resources': typeof ResourcesRoute
   '/sitemap-articles.xml': typeof SitemapArticlesDotxmlRoute
   '/sitemap-avl.xml': typeof SitemapAvlDotxmlRoute
   '/sitemap-verse.xml': typeof SitemapVerseDotxmlRoute
@@ -849,6 +858,7 @@ export interface FileRouteTypes {
     | '/organizations'
     | '/pantry'
     | '/privacy'
+    | '/resources'
     | '/sitemap-articles.xml'
     | '/sitemap-avl.xml'
     | '/sitemap-verse.xml'
@@ -937,6 +947,7 @@ export interface FileRouteTypes {
     | '/organizations'
     | '/pantry'
     | '/privacy'
+    | '/resources'
     | '/sitemap-articles.xml'
     | '/sitemap-avl.xml'
     | '/sitemap-verse.xml'
@@ -1029,6 +1040,7 @@ export interface FileRouteTypes {
     | '/organizations'
     | '/pantry'
     | '/privacy'
+    | '/resources'
     | '/sitemap-articles.xml'
     | '/sitemap-avl.xml'
     | '/sitemap-verse.xml'
@@ -1122,6 +1134,7 @@ export interface RootRouteChildren {
   OrganizationsRoute: typeof OrganizationsRoute
   PantryRoute: typeof PantryRoute
   PrivacyRoute: typeof PrivacyRoute
+  ResourcesRoute: typeof ResourcesRoute
   SitemapArticlesDotxmlRoute: typeof SitemapArticlesDotxmlRoute
   SitemapAvlDotxmlRoute: typeof SitemapAvlDotxmlRoute
   SitemapVerseDotxmlRoute: typeof SitemapVerseDotxmlRoute
@@ -1298,6 +1311,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap-articles.xml': {
@@ -1934,6 +1954,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrganizationsRoute: OrganizationsRoute,
   PantryRoute: PantryRoute,
   PrivacyRoute: PrivacyRoute,
+  ResourcesRoute: ResourcesRoute,
   SitemapArticlesDotxmlRoute: SitemapArticlesDotxmlRoute,
   SitemapAvlDotxmlRoute: SitemapAvlDotxmlRoute,
   SitemapVerseDotxmlRoute: SitemapVerseDotxmlRoute,

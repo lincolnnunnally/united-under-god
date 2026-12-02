@@ -19,7 +19,7 @@ export const SITE_URL = "https://www.unitedundergod.org";
 
 export const STATIC_PATHS = [
   "/",
-  "/apps",
+  "/resources",
   "/organizations",
   "/join",
   "/give",

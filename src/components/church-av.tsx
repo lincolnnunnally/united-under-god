@@ -281,7 +281,7 @@ export function RequestSection({
           {children}
           <p className="mt-6 text-sm text-muted">
             Running the rest of the church too?{" "}
-            <Link to="/apps" className="text-forest underline-offset-4 hover:underline">
+            <Link to="/resources" className="text-forest underline-offset-4 hover:underline">
               See our tools for churches
             </Link>{" "}
             — church management, websites, and outreach help.
