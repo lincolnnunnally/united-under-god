@@ -32,7 +32,7 @@ export const TERMS_CHANGES: Record<string, string> = {
   "2026-10-27":
     "The covenant adds one line: honor the program price. When a member church gives you a program reference, you charge no more than the awarded price for the term. The rates have not changed.",
   "2026-12-02":
-    "One rate for everything: the minimum rebate on catalog items and recurring contracts is now 10%, the same as the referral fee on projects. The covenant has not changed.",
+    "One rate for everything: the minimum rebate on catalog items and recurring contracts is now 10%, the same as the referral fee on projects. Buyers are no longer only member churches: any church, ministry, organization, or person may order with a program reference, and the covenant's honor-the-price line now says so.",
 };
 
 export function termsChange(version = VENDOR_TERMS_VERSION): string {
@@ -166,7 +166,7 @@ export type TermsSection = {
 
 /** The covenant line added in 2026-10-27, word for word. */
 export const HONOR_PRICE_TEXT =
-  "When a member church gives you a program reference, charge no more than the awarded price for the term. Charging more is a breach of this covenant.";
+  "When a buyer gives you a United Under God program reference, charge no more than the awarded price for the term. Charging more is a breach of this covenant.";
 
 /** The Vendor Covenant: the standard every vendor agrees to. */
 export function vendorCovenant(covenant = COVENANT): TermsSection {

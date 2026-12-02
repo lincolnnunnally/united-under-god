@@ -34,6 +34,7 @@ function PublicPrice({ entry, className }: { entry: ViewerBookEntry; className?:
         </p>
       ) : null}
       {entry.notes ? <p className="text-muted">{entry.notes}</p> : null}
+      {entry.goodThrough ? <p className="text-muted">Good through {longDate(entry.goodThrough)}</p> : null}
       <MemberLockedLine what="how to order at this price" />
     </div>
   );
@@ -123,7 +124,7 @@ function MemberPrice({ entry, className }: { entry: ViewerBookEntry; className?:
           <ol className="mt-1 list-decimal space-y-1 pl-5 text-muted">
             <li>Contact the vendor.</li>
             <li>
-              Say you are a United Under God member church and give reference{" "}
+              Say you found this price through United Under God and give reference{" "}
               <span className="font-mono text-ink">{entry.referenceCode}</span>.
             </li>
             <li>

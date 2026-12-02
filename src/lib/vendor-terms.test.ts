@@ -214,7 +214,7 @@ test("floors are enforced on an offered rate", () => {
 test("the covenant says to honor the program price, word for word, and keeps the consequences", () => {
   assert.equal(
     HONOR_PRICE_TEXT,
-    "When a member church gives you a program reference, charge no more than the awarded price for the term. Charging more is a breach of this covenant.",
+    "When a buyer gives you a United Under God program reference, charge no more than the awarded price for the term. Charging more is a breach of this covenant.",
   );
   const points = vendorCovenant().points!;
   const honor = points.find((point) => point.title === "Honor the program price.");
@@ -223,7 +223,7 @@ test("the covenant says to honor the program price, word for word, and keeps the
   const text = covenantText();
   assert.match(
     text,
-    /Honor the program price\. When a member church gives you a program reference, charge no more than the awarded price for the term\. Charging more is a breach of this covenant\./,
+    /Honor the program price\. When a buyer gives you a United Under God program reference, charge no more than the awarded price for the term\. Charging more is a breach of this covenant\./,
   );
   // The consequences did not change.
   for (const step of ["warned;", "placed on probation;", "suspended from bid invitations and catalogs;", "revoked from the program."]) {

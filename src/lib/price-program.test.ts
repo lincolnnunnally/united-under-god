@@ -113,7 +113,7 @@ test("a desk quote is refused without the authorized price contact and the attes
   );
   await assert.rejects(
     () => addQuote(sql, { ...base, priceContact: ATTESTED.priceContact, attested: false }, "lincoln"),
-    /Tick “I am authorized to commit Alpha Supply to these prices for member churches of United Under God for the price term\.”/,
+    /Tick “I am authorized to commit Alpha Supply to these prices for churches, ministries, and others who buy through United Under God, for the price term\.”/,
   );
   assert.equal((await sql`select count(*)::int as n from source_quotes`)[0]!.n, 0, "nothing saved");
 
@@ -165,7 +165,7 @@ test("an online quote is refused without the contact and attestation, and stores
   assert.equal(row.price_contact_email, "pat@coastal.example");
   assert.equal(row.price_attested_ip, "203.0.113.9");
   assert.ok(row.price_attested_at, "timestamp");
-  assert.match(String(row.price_attestation), /for member churches of United Under God for the price term/);
+  assert.match(String(row.price_attestation), /for churches, ministries, and others who buy through United Under God, for the price term/);
 });
 
 test("price contact rules", () => {
@@ -489,7 +489,7 @@ test("member orders: logged per vendor for the owner, compared with vendor repor
   const today = "2026-11-20";
   await assert.rejects(
     () => recordMemberOrder(sql, { bookId, quantity: "4", orderedOn: today }, { userId: "", churchName: "", today }),
-    /Sign in as a member church/,
+    /Sign in to tell us you ordered/,
   );
   await assert.rejects(
     () => recordMemberOrder(sql, { bookId, quantity: "", orderedOn: today }, { userId: "u1", churchName: "A", today }),
