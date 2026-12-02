@@ -13,14 +13,30 @@ import { cn } from "@/lib/utils";
 
 /**
  * One awarded price, as the catalog pages show it. The entry comes from the
- * gated server read: a viewer who is not a member church gets the locked line
- * only, and an ended price arrives already blanked. This component only
- * decides what to draw.
+ * gated server read: everyone gets the vendor, price, and product notes; a
+ * signed-out viewer gets no ordering details (owner decision 2026-12-02), and
+ * an ended price arrives already blanked. This component only decides what to draw.
  */
 export function ProgramPrice({ entry, className }: { entry: ViewerBookEntry; className?: string }) {
   if (entry.priceStatus === "ended") return <EndedLine className={className} />;
-  if (entry.locked) return <MemberLockedLine className={className} />;
+  if (entry.locked) return <PublicPrice entry={entry} className={className} />;
   return <MemberPrice entry={entry} className={className} />;
+}
+
+/** What anyone sees: who offers it and their notes, then the free-account line for ordering. */
+function PublicPrice({ entry, className }: { entry: ViewerBookEntry; className?: string }) {
+  return (
+    <div className={cn("grid gap-2 text-sm", className)} data-program-price="">
+      {entry.vendorName ? (
+        <p className="text-muted">
+          <span className="text-ink">{entry.vendorName}</span>
+          {entry.covenant ? <CovenantBadge className="ml-1" /> : null}
+        </p>
+      ) : null}
+      {entry.notes ? <p className="text-muted">{entry.notes}</p> : null}
+      <MemberLockedLine what="how to order at this price" />
+    </div>
+  );
 }
 
 /** "Price term ended, being refreshed" in place of a price. */
@@ -35,7 +51,7 @@ export function EndedLine({ className }: { className?: string }) {
 /** The price line itself: "$12.50 / case", or the refreshed or locked label. */
 export function PriceLabel({ entry }: { entry: ViewerBookEntry }) {
   if (entry.priceStatus === "ended") return <p className="text-sm text-muted">Being refreshed</p>;
-  if (entry.locked) return <p className="text-sm text-forest">Group price</p>;
+  if (entry.locked && !entry.unitPrice) return <p className="text-sm text-forest">Group price</p>;
   return (
     <p className="text-sm font-medium text-forest">
       {entry.unitPrice ? `$${entry.unitPrice}` : "Price on request"}

@@ -1,8 +1,8 @@
-import { Link } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { MEMBER_BENEFITS } from "@/lib/membership";
+import { useSignupHref } from "@/lib/use-signup-href";
 import { cn } from "@/lib/utils";
 
 /**
@@ -39,46 +39,47 @@ export function MemberGate({
   );
 }
 
-/** One line where a price or contact would be. */
+/** One line where the ordering details would be. */
 export function MemberLockedLine({ what, className }: { what?: string; className?: string }) {
+  const href = useSignupHref();
   return (
     <p className={cn("flex flex-wrap items-center gap-x-1.5 text-sm text-muted", className)} data-member-gate="">
       <Lock className="size-3.5 text-forest" aria-hidden="true" />
-      <span>Member churches see {what ?? "the price and vendor"}.</span>
-      <Link to="/membership" className="font-medium text-forest underline-offset-4 hover:underline">
-        Become a member church
-      </Link>
+      <span>Free account to see {what ?? "how to order"}.</span>
+      <a href={href} className="font-medium text-forest underline-offset-4 hover:underline">
+        Create one
+      </a>
     </p>
   );
 }
 
 /** The invitation card on catalog pages. */
 export function BecomeMemberCta({ what, className }: { what?: string; className?: string }) {
+  const href = useSignupHref();
   return (
     <aside
       className={cn("rounded-xl bg-forest p-6 text-paper shadow-[var(--shadow-border)] sm:p-8", className)}
       data-member-gate=""
     >
-      <p className="text-xs font-semibold tracking-[0.18em] text-paper/70 uppercase">Member churches</p>
+      <p className="text-xs font-semibold tracking-[0.18em] text-paper/70 uppercase">Free account</p>
       <h2 className="mt-2 font-display text-2xl text-paper">
-        {what ? `See ${what}` : "See the vendors and the awarded prices"}
+        {what ? `See ${what}` : "See how to order at these prices"}
       </h2>
       <p className="mt-3 max-w-prose text-sm text-paper/85">
-        Member churches see every vendor contact, awarded price, brochure, and review, and can ask a
-        vendor for a quote directly. Membership also includes a church website, pastor fellowship,
-        and help when a vendor falls short.
+        Prices and products are open to everyone. A free account shows how to order: each vendor’s
+        contacts, the program reference that gets you the price, and brochures. It is free for any
+        church, association, ministry, charity, or person, and there is nothing to buy.
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <Button asChild variant="invert">
-          <Link to="/membership">Become a member church</Link>
+          <a href={href}>Create a free account</a>
         </Button>
-        <Link
-          to="/membership"
-          hash="benefits"
+        <a
+          href={href.replace("mode=create", "mode=in")}
           className="inline-flex min-h-11 items-center text-sm text-paper/85 underline-offset-4 hover:underline"
         >
-          What members receive
-        </Link>
+          I already have one: sign in
+        </a>
       </div>
     </aside>
   );

@@ -172,6 +172,7 @@ export const savePortalProfileFn = createServerFn({ method: "POST" })
   .validator(
     z.object({
       description: z.string().max(4000),
+      traits: z.array(z.string().max(40)).max(20).optional(),
       website: z.string().max(400),
       phone: z.string().max(100),
       nationwide: z.boolean(),

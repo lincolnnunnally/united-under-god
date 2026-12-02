@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { BecomeMemberCta } from "@/components/member-gate";
+import { BecomeMemberCta, MemberLockedLine } from "@/components/member-gate";
+import { VendorTraitTags } from "@/components/vendor-traits";
 import { CovenantBadge } from "@/components/report-problem";
 import { PreferredBadge, RankingDisclosure, ReviewLine, ScoreLine } from "@/components/vendor-ranking";
 import type { CatalogVendorsView } from "@/lib/public-vendor-actions";
 import { getSpendCategory } from "@/lib/church-spend";
 import { FILE_KIND_LABELS, fileSize, type FileKind } from "@/lib/vendor-files";
-import type { CatalogVendor, LockedCatalogVendor } from "@/lib/vendor-listing";
+import type { CatalogVendor, ViewerCatalogVendor } from "@/lib/vendor-listing";
 import { isRankedCategory } from "@/lib/vendor-rank";
 
 /**
@@ -49,17 +50,13 @@ export function CatalogVendors({
         ) : (
           <>
             <ol className="mt-8 grid gap-4">
-              {read.vendors.map((vendor) =>
-                vendor.locked ? (
-                  <LockedCard key={vendor.id} vendor={vendor} />
-                ) : (
-                  <VendorCard key={vendor.id} vendor={vendor} filesVisible={read.filesVisible} />
-                ),
-              )}
+              {read.vendors.map((vendor) => (
+                <VendorCard key={vendor.id} vendor={vendor} filesVisible={read.filesVisible} />
+              ))}
             </ol>
             {read.member ? null : (
               <BecomeMemberCta
-                what={`each vendor's contacts, brochures, and reviews for ${categoryName.toLowerCase()}`}
+                what={`how to reach and order from each vendor for ${categoryName.toLowerCase()}`}
                 className="mt-8"
               />
             )}
@@ -70,22 +67,12 @@ export function CatalogVendors({
   );
 }
 
-function LockedCard({ vendor }: { vendor: LockedCatalogVendor }) {
-  return (
-    <li className="flex flex-wrap items-center gap-2 rounded-xl bg-cream px-5 py-4 shadow-[var(--shadow-border)]" data-catalog-vendor="">
-      <Link
-        to="/buying/vendor/$id"
-        params={{ id: vendor.id }}
-        className="font-display text-xl underline-offset-4 hover:underline"
-      >
-        {vendor.company}
-      </Link>
-      {vendor.preferred ? <PreferredBadge /> : null}
-    </li>
-  );
-}
-
-function VendorCard({ vendor, filesVisible }: { vendor: CatalogVendor; filesVisible: boolean }) {
+/**
+ * One program vendor. Everyone sees who it is, its story, how it describes its
+ * business, where it serves, and its standing (owner, 2026-12-02). Contacts and
+ * files come only for a signed-in account; a locked card arrives without them.
+ */
+function VendorCard({ vendor, filesVisible }: { vendor: ViewerCatalogVendor; filesVisible: boolean }) {
   return (
     <li className="rounded-xl bg-cream p-5 shadow-[var(--shadow-border)]" data-catalog-vendor="">
       <div className="flex flex-wrap items-center gap-2">
@@ -104,32 +91,18 @@ function VendorCard({ vendor, filesVisible }: { vendor: CatalogVendor; filesVisi
         <ReviewLine count={vendor.reviewCount} average={vendor.reviewAverage} />
       </div>
       {vendor.covenant ? <CovenantBadge className="mt-1 block" /> : null}
+      <VendorTraitTags traits={vendor.traits ?? []} className="mt-3" />
       {vendor.description ? <p className="mt-3 text-sm text-ink">{vendor.description}</p> : null}
       {vendor.serves.length ? (
         <p className="mt-2 text-sm text-muted">Serves: {vendor.serves.join(", ")}</p>
       ) : null}
       {vendor.area ? <p className="mt-1 text-sm text-muted">Area: {vendor.area}</p> : null}
-      <p className="mt-1 text-sm text-muted">
-        {vendor.phone ? <a href={`tel:${vendor.phone.replace(/[^\d+]/g, "")}`}>{vendor.phone}</a> : null}
-        {vendor.phone && (vendor.email || vendor.website) ? " · " : null}
-        {vendor.email ? (
-          <a href={`mailto:${vendor.email}`} className="text-forest underline-offset-4 hover:underline">
-            {vendor.email}
-          </a>
-        ) : null}
-        {vendor.email && vendor.website ? " · " : null}
-        {vendor.website ? (
-          <a
-            href={vendor.website}
-            target="_blank"
-            rel="noreferrer nofollow"
-            className="text-forest underline-offset-4 hover:underline"
-          >
-            {vendor.website.replace(/^https?:\/\//, "")}
-          </a>
-        ) : null}
-      </p>
-      {filesVisible && vendor.files.length ? (
+      {vendor.locked ? (
+        <MemberLockedLine what="how to reach this vendor" className="mt-2" />
+      ) : (
+        <VendorContacts vendor={vendor} />
+      )}
+      {!vendor.locked && filesVisible && vendor.files.length ? (
         <ul className="mt-3 grid gap-1 text-sm">
           {vendor.files.map((file) => (
             <li key={file.id}>
@@ -149,5 +122,30 @@ function VendorCard({ vendor, filesVisible }: { vendor: CatalogVendor; filesVisi
         </ul>
       ) : null}
     </li>
+  );
+}
+
+function VendorContacts({ vendor }: { vendor: CatalogVendor }) {
+  return (
+      <p className="mt-1 text-sm text-muted">
+      {vendor.phone ? <a href={`tel:${vendor.phone.replace(/[^\d+]/g, "")}`}>{vendor.phone}</a> : null}
+      {vendor.phone && (vendor.email || vendor.website) ? " · " : null}
+      {vendor.email ? (
+        <a href={`mailto:${vendor.email}`} className="text-forest underline-offset-4 hover:underline">
+          {vendor.email}
+        </a>
+      ) : null}
+      {vendor.email && vendor.website ? " · " : null}
+      {vendor.website ? (
+        <a
+          href={vendor.website}
+          target="_blank"
+          rel="noreferrer nofollow"
+          className="text-forest underline-offset-4 hover:underline"
+        >
+          {vendor.website.replace(/^https?:\/\//, "")}
+        </a>
+      ) : null}
+    </p>
   );
 }

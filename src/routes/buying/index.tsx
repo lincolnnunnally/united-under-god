@@ -231,9 +231,9 @@ function BuyingBook({
           </p>
         ) : entries.length === 0 ? (
           <p className="mt-3 max-w-2xl text-muted">
-            We are gathering our first group orders now. As bids are awarded, the prices are listed
-            here for member churches. Tell us what you buy below and we will let you know when the
-            things you buy have been bid.
+            We are gathering our first group orders now. As prices come in, they are listed here for
+            everyone to see, and a free account shows how to order. Tell us what you buy below and we
+            will let you know when the things you buy have prices.
           </p>
         ) : (
           <div className="mt-6 grid gap-8">

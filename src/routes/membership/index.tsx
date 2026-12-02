@@ -133,8 +133,8 @@ function MembershipPage() {
             <Link to="/buying" className="text-forest underline-offset-4 hover:underline">
               buying catalogs
             </Link>{" "}
-            to see what is bid and how it works. Vendor contacts, prices, brochures, reviews, and
-            quote requests are for member churches.
+            with every price and vendor. Vendor contacts, brochures, and how to order need a free
+            account, open to any church, association, ministry, charity, or person.
           </p>
         </div>
       </section>

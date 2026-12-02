@@ -9,7 +9,7 @@ import type { BuyingModel } from "./church-spend.ts";
  */
 
 /** Bump when the terms text or a rate changes. Stored with each acceptance. */
-export const VENDOR_TERMS_VERSION = "2026-10-27";
+export const VENDOR_TERMS_VERSION = "2026-12-02";
 
 /**
  * The first terms version that carries the Vendor Covenant. A vendor that
@@ -31,6 +31,8 @@ export const TERMS_CHANGES: Record<string, string> = {
     "The rebate and referral fee are now minimum rates. You may offer a higher rate in any category, in your vendor portal. The covenant has not changed.",
   "2026-10-27":
     "The covenant adds one line: honor the program price. When a member church gives you a program reference, you charge no more than the awarded price for the term. The rates have not changed.",
+  "2026-12-02":
+    "One rate for everything: the minimum rebate on catalog items and recurring contracts is now 10%, the same as the referral fee on projects. The covenant has not changed.",
 };
 
 export function termsChange(version = VENDOR_TERMS_VERSION): string {
@@ -88,7 +90,7 @@ export type FeeConfig = {
 };
 
 export const FEES: FeeConfig = {
-  rebate: { percent: 2, models: ["catalog", "contract"] },
+  rebate: { percent: 10, models: ["catalog", "contract"] },
   referral: { percent: 10, models: ["project", "referral"] },
   reporting: "monthly",
   dueDays: 30,

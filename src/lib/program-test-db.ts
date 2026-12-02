@@ -17,6 +17,7 @@ export const PROGRAM_MIGRATIONS = [
   "0010_source_vendor_portal.sql",
   "0012_program_price_honor.sql",
   "0016_vendor_heard_from.sql",
+  "0017_vendor_traits.sql",
 ];
 
 export function pgliteSql(pg: PGlite): Sql {

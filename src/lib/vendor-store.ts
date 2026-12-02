@@ -158,6 +158,40 @@ export function cleanPlaces(raw: string[] | string): string[] {
 }
 
 // ---------------------------------------------------------------------------
+// How a vendor describes its business (owner, 2026-12-02)
+// ---------------------------------------------------------------------------
+
+/**
+ * What a buyer may care about besides price: "Buyers may want to order from
+ * family owned companies even if it costs a little bit more." The vendor picks
+ * these about itself; catalogs show them as the vendor's own description.
+ */
+export const VENDOR_TRAITS = [
+  { key: "family-owned", label: "Family-owned" },
+  { key: "christian-owned", label: "Christian-owned" },
+  { key: "locally-owned", label: "Locally owned" },
+  { key: "small-business", label: "Small business" },
+  { key: "veteran-owned", label: "Veteran-owned" },
+  { key: "woman-owned", label: "Woman-owned" },
+  { key: "minority-owned", label: "Minority-owned" },
+  { key: "made-in-usa", label: "Makes products in the USA" },
+  { key: "ministry-run", label: "Run by a church, ministry, or nonprofit" },
+] as const;
+
+export type VendorTrait = (typeof VENDOR_TRAITS)[number]["key"];
+
+/** Known trait keys only, in list order, no repeats. */
+export function cleanTraits(raw: string[] | string | undefined): string[] {
+  const picked = new Set(Array.isArray(raw) ? raw : raw ? [raw] : []);
+  return VENDOR_TRAITS.map((trait) => trait.key).filter((key) => picked.has(key));
+}
+
+/** Trait keys as their labels, for pages and email. */
+export function traitLabels(keys: string[]): string[] {
+  return cleanTraits(keys).map((key) => VENDOR_TRAITS.find((trait) => trait.key === key)!.label);
+}
+
+// ---------------------------------------------------------------------------
 // Sign-up
 // ---------------------------------------------------------------------------
 
@@ -180,6 +214,10 @@ export type VendorSignupInput = {
   heardDetail?: string;
   /** Where their browser first came to the site from (src/lib/first-visit.ts); optional. */
   cameFrom?: string;
+  /** A few sentences about the business; optional. Shown on catalogs. */
+  about?: string;
+  /** Keys of VENDOR_TRAITS; optional. */
+  traits?: string[];
   agreed: boolean;
   termsVersion: string;
 };
@@ -211,6 +249,8 @@ export type CleanVendor = {
   /** "How did you hear about us?" as one line, "" when not given. */
   heardFrom: string;
   cameFrom: string;
+  about: string;
+  traits: string[];
   termsVersion: string;
 };
 
@@ -289,6 +329,8 @@ export function cleanVendorSignup(input: VendorSignupInput): CleanVendor {
     notes,
     heardFrom,
     cameFrom: oneLine(input.cameFrom, 300),
+    about: (input.about ?? "").trim().slice(0, 2000),
+    traits: cleanTraits(input.traits),
     termsVersion: VENDOR_TERMS_VERSION,
   };
 }
@@ -410,6 +452,15 @@ export async function createVendor(
       ${vendor.heardFrom ?? ""}, ${vendor.cameFrom ?? ""}
     )
   `;
+  // About and traits (owner, 2026-12-02) only when given, so a sign-up without
+  // them writes exactly the columns it always did.
+  if (vendor.about || vendor.traits?.length) {
+    await sql`
+      update source_vendors
+      set description = ${vendor.about ?? ""}, traits = ${JSON.stringify(vendor.traits ?? [])}::jsonb
+      where id = ${id}
+    `;
+  }
   return { id, duplicate: false };
 }
 
