@@ -251,7 +251,7 @@ export function priceReviewEmail(args: {
     text: [
       args.contactName ? `Hello ${args.contactName},` : "Hello,",
       "",
-      `These program prices from ${args.vendorName} for member churches of United Under God are coming up for review:`,
+      `These program prices from ${args.vendorName} for churches, ministries, and others who buy through United Under God are coming up for review:`,
       "",
       ...lines,
       "",
@@ -260,7 +260,7 @@ export function priceReviewEmail(args: {
         : "Please reply to this email to confirm them unchanged for a new term, or with your updated prices.",
       "A confirmed term starts once United Under God approves it. Until then the current price stands through its good-through date.",
       "",
-      "Under the Vendor Covenant, when a member church gives you a program reference, you charge no more than the awarded price for the term.",
+      "Under the Vendor Covenant, when a buyer gives you a United Under God program reference, you charge no more than the awarded price for the term.",
       "",
       "Questions? Reply to this email.",
       "",
@@ -701,7 +701,7 @@ export async function recordMemberOrder(
   input: MemberOrderInput,
   who: { userId: string; churchName: string; today?: string },
 ): Promise<{ id: string }> {
-  if (!who.userId) throw new Error("Sign in as a member church to tell us you ordered.");
+  if (!who.userId) throw new Error("Sign in to tell us you ordered.");
   const order = cleanMemberOrder(input, who.today);
   const rows = await sql`
     select b.id, b.reference_code, b.vendor_name, b.title, coalesce(q.vendor_id, '') as vendor_id

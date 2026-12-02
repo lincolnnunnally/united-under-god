@@ -25,9 +25,9 @@ import {
   type FeeConfig,
 } from "./vendor-terms.ts";
 
-test("the owner's rates: 2% on catalog and contract, 10% on project and referral", () => {
-  assert.deepEqual(feeFor("catalog"), { kind: "rebate", percent: 2 });
-  assert.deepEqual(feeFor("contract"), { kind: "rebate", percent: 2 });
+test("the owner's rate: 10% on everything (2026-12-02), catalog and contract as well as project and referral", () => {
+  assert.deepEqual(feeFor("catalog"), { kind: "rebate", percent: 10 });
+  assert.deepEqual(feeFor("contract"), { kind: "rebate", percent: 10 });
   assert.deepEqual(feeFor("project"), { kind: "referral", percent: 10 });
   assert.deepEqual(feeFor("referral"), { kind: "referral", percent: 10 });
   assert.equal(feeFor("referral", true), null, "licensed parts are not under these terms");
@@ -36,7 +36,7 @@ test("the owner's rates: 2% on catalog and contract, 10% on project and referral
 
 test("the fee config drives the terms text", () => {
   const text = vendorTermsText();
-  assert.match(text, /rebate of at least 2% of your sales/);
+  assert.match(text, /rebate of at least 10% of your sales/);
   assert.match(text, /referral fee of at least 10% of each job/);
   assert.match(text, /monthly/);
   assert.match(text, /due 30 days after you are paid/);
@@ -88,8 +88,8 @@ test("the disclosure line is short, plain, and says UUG retains the rebates", ()
 // --- the Vendor Covenant ------------------------------------------------------
 
 test("the terms version is bumped for the covenant, and the covenant leads", () => {
-  assert.equal(VENDOR_TERMS_VERSION, "2026-10-27");
-  assert.ok(VENDOR_TERMS_VERSION > "2026-10-26", "newer than the minimum-rates version");
+  assert.equal(VENDOR_TERMS_VERSION, "2026-12-02");
+  assert.ok(VENDOR_TERMS_VERSION > "2026-10-27", "newer than the honor-the-price version");
   assert.equal(COVENANT_SINCE, "2026-10-25");
   assert.ok(COVENANT_SINCE <= VENDOR_TERMS_VERSION);
   const sections = vendorTerms();
@@ -99,7 +99,7 @@ test("the terms version is bumped for the covenant, and the covenant leads", () 
   // Rates, reporting, and disclosure are still there, after the covenant.
   const headings = sections.map((section) => section.heading);
   for (const heading of [
-    "The 2% rebate",
+    "The 10% rebate",
     "The 10% referral fee",
     "Reporting and when fees are due",
     "Disclosure",
@@ -179,34 +179,34 @@ test("the rates are minimums: the terms say so and a vendor may offer more by ca
   const text = vendorTermsText();
   const minimums = vendorTerms().find((section) => section.heading === "These are minimum rates");
   assert.ok(minimums, "a section says the rates are minimums");
-  assert.match(text, /2% rebate and the 10% referral fee are minimums/);
+  assert.match(text, /10% rebate and the 10% referral fee are minimums/);
   assert.match(text, /offer a higher rate in any category you serve/);
   assert.match(text, /in your vendor portal/);
   assert.match(text, /counts for less than your price to the church/);
   assert.match(text, /Raising your prices to pay a higher rate lowers your ranking/);
   assert.match(text, /does not promise you any sales/);
-  assert.match(feeSummary(), /at least 2%.*at least 10%.*minimums; you may offer more by category/);
+  assert.match(feeSummary(), /at least 10%.*at least 10%.*minimums; you may offer more by category/);
   assert.match(termsChange("2026-10-26"), /minimum rates/);
   assert.match(termsChange("2026-10-26"), /covenant has not changed/);
 });
 
 test("floors are enforced on an offered rate", () => {
-  assert.equal(feeFloor("rebate"), 2);
+  assert.equal(feeFloor("rebate"), 10);
   assert.equal(feeFloor("referral"), 10);
-  assert.equal(cleanFeeOffer("", "rebate"), 2, "blank is the floor");
-  assert.equal(cleanFeeOffer("2", "rebate"), 2);
-  assert.equal(cleanFeeOffer("3.5", "rebate"), 3.5);
+  assert.equal(cleanFeeOffer("", "rebate"), 10, "blank is the floor");
+  assert.equal(cleanFeeOffer("10", "rebate"), 10);
+  assert.equal(cleanFeeOffer("12.5", "rebate"), 12.5);
   assert.equal(cleanFeeOffer("12%", "referral"), 12);
-  assert.throws(() => cleanFeeOffer("1.99", "rebate"), /at least 2%/);
+  assert.throws(() => cleanFeeOffer("9.99", "rebate"), /at least 10%/);
   assert.throws(() => cleanFeeOffer("9.5", "referral"), /at least 10%/);
-  assert.throws(() => cleanFeeOffer("0", "rebate"), /at least 2%/);
+  assert.throws(() => cleanFeeOffer("0", "rebate"), /at least 10%/);
   assert.throws(() => cleanFeeOffer("-3", "rebate"), /like 2\.5/);
-  assert.throws(() => cleanFeeOffer("2.555", "rebate"), /two decimals/);
+  assert.throws(() => cleanFeeOffer("10.555", "rebate"), /two decimals/);
   assert.throws(() => cleanFeeOffer("abc", "rebate"), /like 2\.5/);
   assert.throws(() => cleanFeeOffer(String(FEE_OFFER_MAX + 1), "referral"), /or less/);
   // The floor follows the config, not a typed number.
-  const higher: FeeConfig = { ...FEES, rebate: { ...FEES.rebate, percent: 3 } };
-  assert.throws(() => cleanFeeOffer("2.5", "rebate", higher), /at least 3%/);
+  const higher: FeeConfig = { ...FEES, rebate: { ...FEES.rebate, percent: 11 } };
+  assert.throws(() => cleanFeeOffer("10.5", "rebate", higher), /at least 11%/);
 });
 
 // --- honoring the program price (2026-10-27) --------------------------------------
@@ -214,7 +214,7 @@ test("floors are enforced on an offered rate", () => {
 test("the covenant says to honor the program price, word for word, and keeps the consequences", () => {
   assert.equal(
     HONOR_PRICE_TEXT,
-    "When a member church gives you a program reference, charge no more than the awarded price for the term. Charging more is a breach of this covenant.",
+    "When a buyer gives you a United Under God program reference, charge no more than the awarded price for the term. Charging more is a breach of this covenant.",
   );
   const points = vendorCovenant().points!;
   const honor = points.find((point) => point.title === "Honor the program price.");
@@ -223,14 +223,15 @@ test("the covenant says to honor the program price, word for word, and keeps the
   const text = covenantText();
   assert.match(
     text,
-    /Honor the program price\. When a member church gives you a program reference, charge no more than the awarded price for the term\. Charging more is a breach of this covenant\./,
+    /Honor the program price\. When a buyer gives you a United Under God program reference, charge no more than the awarded price for the term\. Charging more is a breach of this covenant\./,
   );
   // The consequences did not change.
   for (const step of ["warned;", "placed on probation;", "suspended from bid invitations and catalogs;", "revoked from the program."]) {
     assert.ok(text.includes(step), step);
   }
   assert.match(termsChange("2026-10-27"), /honor the program price/);
-  assert.match(termsChange(), /rates have not changed/);
+  assert.match(termsChange("2026-10-27"), /rates have not changed/);
+  assert.match(termsChange(), /10%/, "the 2026-12-02 version says the new rate");
   assert.ok(TERMS_CHANGES["2026-10-27"], "the re-acceptance email and page say what changed");
   // Vendors on 2026-10-26 are asked again through the same flow.
   assert.equal(needsCovenant("2026-10-26"), true);

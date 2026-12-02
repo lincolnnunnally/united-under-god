@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { VendorTraitsFieldset } from "@/components/vendor-traits";
 import { Textarea } from "@/components/ui/textarea";
 import { PreferredBadge, RankingDisclosure } from "@/components/vendor-ranking";
 import { PriceContactFields } from "@/components/price-contact-fields";
@@ -90,6 +91,11 @@ export function VendorPortal({ initial }: { initial: Ok }) {
           <h1 className="mt-3 text-3xl">{view.vendor.company}</h1>
           <p className="mt-2 text-sm text-muted">
             Signed in as {view.vendor.email} · {view.vendor.status}
+          </p>
+          <p className="mt-2 text-sm">
+            <Link to="/buying/prices" className="text-forest underline-offset-4 hover:underline">
+              Enter or update your catalog prices
+            </Link>
           </p>
         </div>
         <Button type="button" variant="ghost" onClick={() => void signOut()}>
@@ -813,6 +819,7 @@ function Profile({ read, run }: { read: Ok; run: (work: () => Write) => Promise<
       savePortalProfileFn({
         data: {
           description: value("description"),
+          traits: form.getAll("traits").map(String),
           website: value("website"),
           phone: value("phone"),
           nationwide,
@@ -839,9 +846,10 @@ function Profile({ read, run }: { read: Ok; run: (work: () => Write) => Promise<
     <Card title="Your profile" id="profile">
       <form className="mt-4 grid gap-5" onSubmit={(event) => void onSubmit(event)}>
         <div className="grid gap-1.5">
-          <Label htmlFor="profile-description">Description churches see</Label>
+          <Label htmlFor="profile-description">About your company (buyers see this on the catalogs)</Label>
           <Textarea id="profile-description" name="description" rows={4} maxLength={2000} defaultValue={vendor.description} />
         </div>
+        <VendorTraitsFieldset defaultValue={vendor.traits} />
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="profile-website">Website</Label>

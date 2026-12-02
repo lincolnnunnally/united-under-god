@@ -33,7 +33,7 @@ export function AvHero({
   crumbs?: { name: string; to?: string; params?: Record<string, string> }[];
 }) {
   return (
-    <section className="relative isolate overflow-hidden bg-ink text-paper">
+    <section className="relative isolate overflow-hidden tone-night bg-ink text-paper">
       <img
         src="/images/sanctuary.jpg"
         alt="A congregation in worship, one hand raised toward the stage"
@@ -97,14 +97,14 @@ export function ProcessSection({ compact = false }: { compact?: boolean }) {
   return (
     <section className="border-y border-rule bg-forest text-paper">
       <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
-        <p className="text-xs font-semibold tracking-[0.18em] text-paper/60 uppercase">
+        <p className="text-xs font-semibold tracking-[0.18em] text-paper/80 uppercase">
           How the installation team works
         </p>
         <h2 className="mt-3 max-w-2xl text-3xl text-paper">Dream, Design, Deliver, Dedication</h2>
         <div className="mt-8 grid gap-8 sm:grid-cols-2">
           {AV_PROCESS.map((step, i) => (
             <article key={step.step} className="border-t border-paper/20 pt-5">
-              <p className="font-display text-sm text-paper/60">0{i + 1}</p>
+              <p className="font-display text-sm text-paper/80">0{i + 1}</p>
               <h3 className="mt-2 font-display text-xl text-paper italic">{step.step}</h3>
               <p className="mt-2 text-sm text-paper/80">{step.lead}</p>
               {compact ? null : (
@@ -244,6 +244,7 @@ export function GearList() {
  * "Sent from" line differ per page.
  */
 export function RequestSection({
+  id = "talk",
   heading = "Tell us about your room.",
   place,
   defaultCity,
@@ -254,6 +255,7 @@ export function RequestSection({
   lead,
   children,
 }: {
+  id?: string;
   heading?: string;
   place?: string;
   defaultCity?: string;
@@ -265,7 +267,7 @@ export function RequestSection({
   children?: ReactNode;
 }) {
   return (
-    <section id="talk" className="scroll-mt-24 bg-cream print:hidden">
+    <section id={id} className="scroll-mt-24 bg-cream print:hidden">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-2 md:px-8 md:py-20">
         <div>
           <h2 className="text-3xl">{heading}</h2>
@@ -279,7 +281,7 @@ export function RequestSection({
           {children}
           <p className="mt-6 text-sm text-muted">
             Running the rest of the church too?{" "}
-            <Link to="/apps" className="text-forest underline-offset-4 hover:underline">
+            <Link to="/resources" className="text-forest underline-offset-4 hover:underline">
               See our tools for churches
             </Link>{" "}
             — church management, websites, and outreach help.

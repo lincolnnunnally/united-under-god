@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { InquiryDone } from "@/components/inquiry-done";
+import { uugLead } from "@/components/uug-telemetry";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,7 +32,7 @@ type Props = {
    * Where the request came from. Added as a last line of the message so the
    * owner sees which page sent it (the inquiry has no separate field for it).
    */
-  source?: { path: string; label: string };
+  source?: { path: string; label: string; origin?: string };
   /**
    * Extra text added to the message after what the person typed, e.g. the
    * Church Room Planner's answers, so the owner's email shows everything.
@@ -41,6 +42,10 @@ type Props = {
   messageLabel?: string;
   /** Overrides the submit button's label. */
   submitLabel?: string;
+  /** Overrides the intent's heading, lead and thank-you text (e.g. Sanctuary AVL's own words). */
+  copy?: { title?: string; lead?: string; done?: string };
+  /** Called once when a real request has been accepted, e.g. to count a lead. */
+  onSent?: () => void;
 };
 
 export function InvolvementForm({
@@ -51,8 +56,10 @@ export function InvolvementForm({
   attachment,
   messageLabel,
   submitLabel,
+  copy: copyOverride,
+  onSent,
 }: Props) {
-  const copy = INTENT_COPY[intent];
+  const copy = { ...INTENT_COPY[intent], ...copyOverride };
   const needsOrg =
     intent === "seal" ||
     intent === "grocery" ||
@@ -105,6 +112,11 @@ export function InvolvementForm({
       return;
     }
     setDone({ saved: result.saved, emailed: result.emailed });
+    // A filled honeypot is answered "ok" but never saved; it is not a lead.
+    if (result.id !== "ignored") {
+      uugLead(intent);
+      onSent?.();
+    }
   }
 
   if (done) {

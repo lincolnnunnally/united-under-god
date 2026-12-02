@@ -158,6 +158,40 @@ export function cleanPlaces(raw: string[] | string): string[] {
 }
 
 // ---------------------------------------------------------------------------
+// How a vendor describes its business (owner, 2026-12-02)
+// ---------------------------------------------------------------------------
+
+/**
+ * What a buyer may care about besides price: "Buyers may want to order from
+ * family owned companies even if it costs a little bit more." The vendor picks
+ * these about itself; catalogs show them as the vendor's own description.
+ */
+export const VENDOR_TRAITS = [
+  { key: "family-owned", label: "Family-owned" },
+  { key: "christian-owned", label: "Christian-owned" },
+  { key: "locally-owned", label: "Locally owned" },
+  { key: "small-business", label: "Small business" },
+  { key: "veteran-owned", label: "Veteran-owned" },
+  { key: "woman-owned", label: "Woman-owned" },
+  { key: "minority-owned", label: "Minority-owned" },
+  { key: "made-in-usa", label: "Makes products in the USA" },
+  { key: "ministry-run", label: "Run by a church, ministry, or nonprofit" },
+] as const;
+
+export type VendorTrait = (typeof VENDOR_TRAITS)[number]["key"];
+
+/** Known trait keys only, in list order, no repeats. */
+export function cleanTraits(raw: string[] | string | undefined): string[] {
+  const picked = new Set(Array.isArray(raw) ? raw : raw ? [raw] : []);
+  return VENDOR_TRAITS.map((trait) => trait.key).filter((key) => picked.has(key));
+}
+
+/** Trait keys as their labels, for pages and email. */
+export function traitLabels(keys: string[]): string[] {
+  return cleanTraits(keys).map((key) => VENDOR_TRAITS.find((trait) => trait.key === key)!.label);
+}
+
+// ---------------------------------------------------------------------------
 // Sign-up
 // ---------------------------------------------------------------------------
 
@@ -174,9 +208,31 @@ export type VendorSignupInput = {
   /** "yes" or "no": carries general liability insurance. */
   insured: string;
   notes?: string;
+  /** One of HEARD_FROM_OPTIONS; optional. */
+  heardFrom?: string;
+  /** Their own words when heardFrom is "Other" (or anything they add). */
+  heardDetail?: string;
+  /** Where their browser first came to the site from (src/lib/first-visit.ts); optional. */
+  cameFrom?: string;
+  /** A few sentences about the business; optional. Shown on catalogs. */
+  about?: string;
+  /** Keys of VENDOR_TRAITS; optional. */
+  traits?: string[];
   agreed: boolean;
   termsVersion: string;
 };
+
+/** "How did you hear about us?" on the vendor sign-up (owner, 2026-11-18). */
+export const HEARD_FROM_OPTIONS = [
+  "Google or another search engine",
+  "ChatGPT, Gemini or another assistant",
+  "A church told me",
+  "Another vendor told me",
+  "Someone at United Under God",
+  "Social media",
+  "An email from us",
+  "Other",
+] as const;
 
 export type CleanVendor = {
   company: string;
@@ -190,6 +246,11 @@ export type CleanVendor = {
   nationwide: boolean;
   insured: boolean;
   notes: string;
+  /** "How did you hear about us?" as one line, "" when not given. */
+  heardFrom: string;
+  cameFrom: string;
+  about: string;
+  traits: string[];
   termsVersion: string;
 };
 
@@ -244,6 +305,16 @@ export function cleanVendorSignup(input: VendorSignupInput): CleanVendor {
     throw new Error("Tell us whether you carry general liability insurance.");
   }
   const notes = (input.notes ?? "").trim().slice(0, 2000);
+  const oneLine = (value: string | undefined, max: number) =>
+    Array.from(value ?? "", (ch) => (ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127 ? " " : ch))
+      .join("")
+      .trim()
+      .slice(0, max);
+  const picked = (HEARD_FROM_OPTIONS as readonly string[]).includes(input.heardFrom ?? "")
+    ? (input.heardFrom as string)
+    : "";
+  const detail = oneLine(input.heardDetail, 200);
+  const heardFrom = picked && detail ? `${picked}: ${detail}` : picked || detail;
   return {
     company,
     contactName,
@@ -256,6 +327,10 @@ export function cleanVendorSignup(input: VendorSignupInput): CleanVendor {
     nationwide,
     insured: input.insured === "yes",
     notes,
+    heardFrom,
+    cameFrom: oneLine(input.cameFrom, 300),
+    about: (input.about ?? "").trim().slice(0, 2000),
+    traits: cleanTraits(input.traits),
     termsVersion: VENDOR_TERMS_VERSION,
   };
 }
@@ -366,15 +441,26 @@ export async function createVendor(
   await sql`
     insert into source_vendors (
       id, company, contact_name, email, phone, website, categories, states, places,
-      nationwide, liability_insured, notes, status, terms_version, terms_accepted_at, terms_ip
+      nationwide, liability_insured, notes, status, terms_version, terms_accepted_at, terms_ip,
+      heard_from, came_from
     ) values (
       ${id}, ${vendor.company}, ${vendor.contactName}, ${vendor.email}, ${vendor.phone},
       ${vendor.website}, ${JSON.stringify(vendor.categories)}::jsonb,
       ${JSON.stringify(vendor.states)}::jsonb, ${JSON.stringify(vendor.places)}::jsonb,
       ${vendor.nationwide}, ${vendor.insured}, ${vendor.notes}, ${"pending"},
-      ${vendor.termsVersion}, ${acceptedAt}, ${meta.ip.slice(0, 80)}
+      ${vendor.termsVersion}, ${acceptedAt}, ${meta.ip.slice(0, 80)},
+      ${vendor.heardFrom ?? ""}, ${vendor.cameFrom ?? ""}
     )
   `;
+  // About and traits (owner, 2026-12-02) only when given, so a sign-up without
+  // them writes exactly the columns it always did.
+  if (vendor.about || vendor.traits?.length) {
+    await sql`
+      update source_vendors
+      set description = ${vendor.about ?? ""}, traits = ${JSON.stringify(vendor.traits ?? [])}::jsonb
+      where id = ${id}
+    `;
+  }
   return { id, duplicate: false };
 }
 
@@ -416,6 +502,8 @@ export function vendorSignupNotice(
       "Categories:",
       ...describeCategories(vendor.categories).map((name) => `  - ${name}`),
       vendor.notes ? `Notes: ${vendor.notes}` : "",
+      `How they heard about us: ${vendor.heardFrom || "(not given)"}`,
+      `Where their browser first came from: ${vendor.cameFrom || "(not known)"}`,
       "",
       `Agreed to Vendor Terms version ${vendor.termsVersion} at ${meta.acceptedAt} from ${meta.ip || "unknown IP"}.`,
       `Vendor id: ${meta.id}`,
@@ -1217,7 +1305,7 @@ export async function readCovenantLink(sql: Sql, token: string): Promise<Covenan
 export async function acceptCovenant(
   sql: Sql,
   input: { token: string; agreed: boolean; termsVersion: string; ip: string; now?: Date },
-): Promise<{ company: string; version: string }> {
+): Promise<{ vendorId: string; company: string; version: string }> {
   const found = await findCovenantLink(sql, input.token);
   if (!found) throw new Error("This link is not valid.");
   const { link, vendor } = found;
@@ -1234,5 +1322,5 @@ export async function acceptCovenant(
     where id = ${vendor.id}
   `;
   await sql`update source_covenant_links set used_at = ${at} where id = ${link.id}`;
-  return { company: vendor.company, version: VENDOR_TERMS_VERSION };
+  return { vendorId: vendor.id, company: vendor.company, version: VENDOR_TERMS_VERSION };
 }

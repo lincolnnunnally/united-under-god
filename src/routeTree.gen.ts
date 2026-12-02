@@ -14,6 +14,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AssessmentRouteImport } from './routes/assessment'
+import { Route as AvlRouteRouteImport } from './routes/avl/route'
 import { Route as BibleRouteRouteImport } from './routes/bible/route'
 import { Route as BuyingRouteRouteImport } from './routes/buying/route'
 import { Route as DoctrineRouteImport } from './routes/doctrine'
@@ -28,15 +29,24 @@ import { Route as MissionRouteImport } from './routes/mission'
 import { Route as OrganizationsRouteImport } from './routes/organizations'
 import { Route as PantryRouteImport } from './routes/pantry'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as SitemapArticlesDotxmlRouteImport } from './routes/sitemap-articles[.]xml'
+import { Route as SitemapAvlDotxmlRouteImport } from './routes/sitemap-avl[.]xml'
 import { Route as SitemapVerseDotxmlRouteImport } from './routes/sitemap-verse[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UnderstandingTheBibleRouteImport } from './routes/understanding-the-bible'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminCampaignsRouteImport } from './routes/admin/campaigns'
 import { Route as AdminChurchesRouteImport } from './routes/admin/churches'
 import { Route as AdminFellowshipRouteImport } from './routes/admin/fellowship'
 import { Route as AdminMembersRouteImport } from './routes/admin/members'
 import { Route as AdminNotifyRouteImport } from './routes/admin/notify'
 import { Route as AdminStaffRouteImport } from './routes/admin/staff'
+import { Route as ArticlesIndexRouteImport } from './routes/articles/index'
+import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug'
+import { Route as AvlIndexRouteImport } from './routes/avl/index'
+import { Route as AvlHowItWorksRouteImport } from './routes/avl/how-it-works'
+import { Route as AvlRequestRouteImport } from './routes/avl/request'
 import { Route as BibleIndexRouteImport } from './routes/bible/index'
 import { Route as BibleSlugRouteImport } from './routes/bible/$slug'
 import { Route as BuyingIndexRouteImport } from './routes/buying/index'
@@ -51,10 +61,15 @@ import { Route as BuyingVendorTermsRouteImport } from './routes/buying/vendor-te
 import { Route as BuyingVendorsRouteImport } from './routes/buying/vendors'
 import { Route as ChurchAvIndexRouteImport } from './routes/church-av/index'
 import { Route as ChurchAvBlendedRouteImport } from './routes/church-av/blended'
+import { Route as ChurchAvHearingHelpRouteImport } from './routes/church-av/hearing-help'
+import { Route as ChurchAvLedWallRouteImport } from './routes/church-av/led-wall'
+import { Route as ChurchAvLightingRouteImport } from './routes/church-av/lighting'
 import { Route as ChurchAvLivestreamMinistryRouteImport } from './routes/church-av/livestream-ministry'
 import { Route as ChurchAvModernRouteImport } from './routes/church-av/modern'
 import { Route as ChurchAvNewBuildingRouteImport } from './routes/church-av/new-building'
+import { Route as ChurchAvSoundRouteImport } from './routes/church-av/sound'
 import { Route as ChurchAvTraditionalRouteImport } from './routes/church-av/traditional'
+import { Route as ChurchAvVideoRouteImport } from './routes/church-av/video'
 import { Route as GiveThanksRouteImport } from './routes/give.thanks'
 import { Route as MembershipIndexRouteImport } from './routes/membership/index'
 import { Route as MembershipWelcomeRouteImport } from './routes/membership/welcome'
@@ -66,9 +81,17 @@ import { Route as ApiCronPriceReviewRouteImport } from './routes/api/cron/price-
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
 import { Route as ApiVendorFilesIndexRouteImport } from './routes/api/vendor-files/index'
 import { Route as ApiVendorFilesIdRouteImport } from './routes/api/vendor-files/$id'
+import { Route as AvlGuidesIndexRouteImport } from './routes/avl/guides/index'
+import { Route as AvlGuidesSlugRouteImport } from './routes/avl/guides/$slug'
+import { Route as AvlHelpSlugRouteImport } from './routes/avl/help/$slug'
+import { Route as AvlSizesSlugRouteImport } from './routes/avl/sizes/$slug'
 import { Route as BuyingBidsIdRouteImport } from './routes/buying/bids/$id'
 import { Route as BuyingCasesIdRouteImport } from './routes/buying/cases/$id'
 import { Route as BuyingMediateIdRouteImport } from './routes/buying/mediate/$id'
+import { Route as BuyingNeedIndexRouteImport } from './routes/buying/need/index'
+import { Route as BuyingNeedTokenRouteImport } from './routes/buying/need/$token'
+import { Route as BuyingPricesIndexRouteImport } from './routes/buying/prices/index'
+import { Route as BuyingPricesCategoryRouteImport } from './routes/buying/prices/$category'
 import { Route as BuyingReviewIdRouteImport } from './routes/buying/review/$id'
 import { Route as BuyingVendorIdRouteImport } from './routes/buying/vendor/$id'
 import { Route as ChurchAvStateIndexRouteImport } from './routes/church-av/$state/index'
@@ -101,6 +124,11 @@ const AppsRoute = AppsRouteImport.update({
 const AssessmentRoute = AssessmentRouteImport.update({
   id: '/assessment',
   path: '/assessment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AvlRouteRoute = AvlRouteRouteImport.update({
+  id: '/avl',
+  path: '/avl',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BibleRouteRoute = BibleRouteRouteImport.update({
@@ -173,6 +201,21 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapArticlesDotxmlRoute = SitemapArticlesDotxmlRouteImport.update({
+  id: '/sitemap-articles.xml',
+  path: '/sitemap-articles.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapAvlDotxmlRoute = SitemapAvlDotxmlRouteImport.update({
+  id: '/sitemap-avl.xml',
+  path: '/sitemap-avl.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapVerseDotxmlRoute = SitemapVerseDotxmlRouteImport.update({
   id: '/sitemap-verse.xml',
   path: '/sitemap-verse.xml',
@@ -191,6 +234,11 @@ const UnderstandingTheBibleRoute = UnderstandingTheBibleRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminCampaignsRoute = AdminCampaignsRouteImport.update({
+  id: '/campaigns',
+  path: '/campaigns',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminChurchesRoute = AdminChurchesRouteImport.update({
@@ -217,6 +265,31 @@ const AdminStaffRoute = AdminStaffRouteImport.update({
   id: '/staff',
   path: '/staff',
   getParentRoute: () => AdminRouteRoute,
+} as any)
+const ArticlesIndexRoute = ArticlesIndexRouteImport.update({
+  id: '/articles/',
+  path: '/articles/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
+  id: '/articles/$slug',
+  path: '/articles/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AvlIndexRoute = AvlIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AvlRouteRoute,
+} as any)
+const AvlHowItWorksRoute = AvlHowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => AvlRouteRoute,
+} as any)
+const AvlRequestRoute = AvlRequestRouteImport.update({
+  id: '/request',
+  path: '/request',
+  getParentRoute: () => AvlRouteRoute,
 } as any)
 const BibleIndexRoute = BibleIndexRouteImport.update({
   id: '/',
@@ -289,6 +362,21 @@ const ChurchAvBlendedRoute = ChurchAvBlendedRouteImport.update({
   path: '/church-av/blended',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChurchAvHearingHelpRoute = ChurchAvHearingHelpRouteImport.update({
+  id: '/church-av/hearing-help',
+  path: '/church-av/hearing-help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChurchAvLedWallRoute = ChurchAvLedWallRouteImport.update({
+  id: '/church-av/led-wall',
+  path: '/church-av/led-wall',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChurchAvLightingRoute = ChurchAvLightingRouteImport.update({
+  id: '/church-av/lighting',
+  path: '/church-av/lighting',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChurchAvLivestreamMinistryRoute =
   ChurchAvLivestreamMinistryRouteImport.update({
     id: '/church-av/livestream-ministry',
@@ -305,9 +393,19 @@ const ChurchAvNewBuildingRoute = ChurchAvNewBuildingRouteImport.update({
   path: '/church-av/new-building',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChurchAvSoundRoute = ChurchAvSoundRouteImport.update({
+  id: '/church-av/sound',
+  path: '/church-av/sound',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChurchAvTraditionalRoute = ChurchAvTraditionalRouteImport.update({
   id: '/church-av/traditional',
   path: '/church-av/traditional',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChurchAvVideoRoute = ChurchAvVideoRouteImport.update({
+  id: '/church-av/video',
+  path: '/church-av/video',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GiveThanksRoute = GiveThanksRouteImport.update({
@@ -365,6 +463,26 @@ const ApiVendorFilesIdRoute = ApiVendorFilesIdRouteImport.update({
   path: '/api/vendor-files/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AvlGuidesIndexRoute = AvlGuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => AvlRouteRoute,
+} as any)
+const AvlGuidesSlugRoute = AvlGuidesSlugRouteImport.update({
+  id: '/guides/$slug',
+  path: '/guides/$slug',
+  getParentRoute: () => AvlRouteRoute,
+} as any)
+const AvlHelpSlugRoute = AvlHelpSlugRouteImport.update({
+  id: '/help/$slug',
+  path: '/help/$slug',
+  getParentRoute: () => AvlRouteRoute,
+} as any)
+const AvlSizesSlugRoute = AvlSizesSlugRouteImport.update({
+  id: '/sizes/$slug',
+  path: '/sizes/$slug',
+  getParentRoute: () => AvlRouteRoute,
+} as any)
 const BuyingBidsIdRoute = BuyingBidsIdRouteImport.update({
   id: '/bids/$id',
   path: '/bids/$id',
@@ -378,6 +496,26 @@ const BuyingCasesIdRoute = BuyingCasesIdRouteImport.update({
 const BuyingMediateIdRoute = BuyingMediateIdRouteImport.update({
   id: '/mediate/$id',
   path: '/mediate/$id',
+  getParentRoute: () => BuyingRouteRoute,
+} as any)
+const BuyingNeedIndexRoute = BuyingNeedIndexRouteImport.update({
+  id: '/need/',
+  path: '/need/',
+  getParentRoute: () => BuyingRouteRoute,
+} as any)
+const BuyingNeedTokenRoute = BuyingNeedTokenRouteImport.update({
+  id: '/need/$token',
+  path: '/need/$token',
+  getParentRoute: () => BuyingRouteRoute,
+} as any)
+const BuyingPricesIndexRoute = BuyingPricesIndexRouteImport.update({
+  id: '/prices/',
+  path: '/prices/',
+  getParentRoute: () => BuyingRouteRoute,
+} as any)
+const BuyingPricesCategoryRoute = BuyingPricesCategoryRouteImport.update({
+  id: '/prices/$category',
+  path: '/prices/$category',
   getParentRoute: () => BuyingRouteRoute,
 } as any)
 const BuyingReviewIdRoute = BuyingReviewIdRouteImport.update({
@@ -424,6 +562,7 @@ const ChurchAvPlannerSummaryRoute = ChurchAvPlannerSummaryRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/avl': typeof AvlRouteRouteWithChildren
   '/bible': typeof BibleRouteRouteWithChildren
   '/buying': typeof BuyingRouteRouteWithChildren
   '/account': typeof AccountRoute
@@ -441,14 +580,21 @@ export interface FileRoutesByFullPath {
   '/organizations': typeof OrganizationsRoute
   '/pantry': typeof PantryRoute
   '/privacy': typeof PrivacyRoute
+  '/resources': typeof ResourcesRoute
+  '/sitemap-articles.xml': typeof SitemapArticlesDotxmlRoute
+  '/sitemap-avl.xml': typeof SitemapAvlDotxmlRoute
   '/sitemap-verse.xml': typeof SitemapVerseDotxmlRoute
   '/terms': typeof TermsRoute
   '/understanding-the-bible': typeof UnderstandingTheBibleRoute
+  '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/churches': typeof AdminChurchesRoute
   '/admin/fellowship': typeof AdminFellowshipRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/notify': typeof AdminNotifyRoute
   '/admin/staff': typeof AdminStaffRoute
+  '/articles/$slug': typeof ArticlesSlugRoute
+  '/avl/how-it-works': typeof AvlHowItWorksRoute
+  '/avl/request': typeof AvlRequestRoute
   '/bible/$slug': typeof BibleSlugRoute
   '/buying/$category': typeof BuyingCategoryRoute
   '/buying/covenant': typeof BuyingCovenantRoute
@@ -460,14 +606,21 @@ export interface FileRoutesByFullPath {
   '/buying/vendor-terms': typeof BuyingVendorTermsRoute
   '/buying/vendors': typeof BuyingVendorsRoute
   '/church-av/blended': typeof ChurchAvBlendedRoute
+  '/church-av/hearing-help': typeof ChurchAvHearingHelpRoute
+  '/church-av/led-wall': typeof ChurchAvLedWallRoute
+  '/church-av/lighting': typeof ChurchAvLightingRoute
   '/church-av/livestream-ministry': typeof ChurchAvLivestreamMinistryRoute
   '/church-av/modern': typeof ChurchAvModernRoute
   '/church-av/new-building': typeof ChurchAvNewBuildingRoute
+  '/church-av/sound': typeof ChurchAvSoundRoute
   '/church-av/traditional': typeof ChurchAvTraditionalRoute
+  '/church-av/video': typeof ChurchAvVideoRoute
   '/give/thanks': typeof GiveThanksRoute
   '/membership/welcome': typeof MembershipWelcomeRoute
   '/verse/$slug': typeof VerseSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/articles/': typeof ArticlesIndexRoute
+  '/avl/': typeof AvlIndexRoute
   '/bible/': typeof BibleIndexRoute
   '/buying/': typeof BuyingIndexRoute
   '/church-av/': typeof ChurchAvIndexRoute
@@ -478,15 +631,23 @@ export interface FileRoutesByFullPath {
   '/api/cron/price-review': typeof ApiCronPriceReviewRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/vendor-files/$id': typeof ApiVendorFilesIdRoute
+  '/avl/guides/$slug': typeof AvlGuidesSlugRoute
+  '/avl/help/$slug': typeof AvlHelpSlugRoute
+  '/avl/sizes/$slug': typeof AvlSizesSlugRoute
   '/buying/bids/$id': typeof BuyingBidsIdRoute
   '/buying/cases/$id': typeof BuyingCasesIdRoute
   '/buying/mediate/$id': typeof BuyingMediateIdRoute
+  '/buying/need/$token': typeof BuyingNeedTokenRoute
+  '/buying/prices/$category': typeof BuyingPricesCategoryRoute
   '/buying/review/$id': typeof BuyingReviewIdRoute
   '/buying/vendor/$id': typeof BuyingVendorIdRoute
   '/church-av/$state/$city': typeof ChurchAvStateCityRoute
   '/church-av/help/$slug': typeof ChurchAvHelpSlugRoute
   '/church-av/planner/summary': typeof ChurchAvPlannerSummaryRoute
   '/api/vendor-files/': typeof ApiVendorFilesIndexRoute
+  '/avl/guides/': typeof AvlGuidesIndexRoute
+  '/buying/need/': typeof BuyingNeedIndexRoute
+  '/buying/prices/': typeof BuyingPricesIndexRoute
   '/church-av/$state/': typeof ChurchAvStateIndexRoute
   '/church-av/help/': typeof ChurchAvHelpIndexRoute
   '/church-av/planner/': typeof ChurchAvPlannerIndexRoute
@@ -508,14 +669,21 @@ export interface FileRoutesByTo {
   '/organizations': typeof OrganizationsRoute
   '/pantry': typeof PantryRoute
   '/privacy': typeof PrivacyRoute
+  '/resources': typeof ResourcesRoute
+  '/sitemap-articles.xml': typeof SitemapArticlesDotxmlRoute
+  '/sitemap-avl.xml': typeof SitemapAvlDotxmlRoute
   '/sitemap-verse.xml': typeof SitemapVerseDotxmlRoute
   '/terms': typeof TermsRoute
   '/understanding-the-bible': typeof UnderstandingTheBibleRoute
+  '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/churches': typeof AdminChurchesRoute
   '/admin/fellowship': typeof AdminFellowshipRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/notify': typeof AdminNotifyRoute
   '/admin/staff': typeof AdminStaffRoute
+  '/articles/$slug': typeof ArticlesSlugRoute
+  '/avl/how-it-works': typeof AvlHowItWorksRoute
+  '/avl/request': typeof AvlRequestRoute
   '/bible/$slug': typeof BibleSlugRoute
   '/buying/$category': typeof BuyingCategoryRoute
   '/buying/covenant': typeof BuyingCovenantRoute
@@ -527,14 +695,21 @@ export interface FileRoutesByTo {
   '/buying/vendor-terms': typeof BuyingVendorTermsRoute
   '/buying/vendors': typeof BuyingVendorsRoute
   '/church-av/blended': typeof ChurchAvBlendedRoute
+  '/church-av/hearing-help': typeof ChurchAvHearingHelpRoute
+  '/church-av/led-wall': typeof ChurchAvLedWallRoute
+  '/church-av/lighting': typeof ChurchAvLightingRoute
   '/church-av/livestream-ministry': typeof ChurchAvLivestreamMinistryRoute
   '/church-av/modern': typeof ChurchAvModernRoute
   '/church-av/new-building': typeof ChurchAvNewBuildingRoute
+  '/church-av/sound': typeof ChurchAvSoundRoute
   '/church-av/traditional': typeof ChurchAvTraditionalRoute
+  '/church-av/video': typeof ChurchAvVideoRoute
   '/give/thanks': typeof GiveThanksRoute
   '/membership/welcome': typeof MembershipWelcomeRoute
   '/verse/$slug': typeof VerseSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/articles': typeof ArticlesIndexRoute
+  '/avl': typeof AvlIndexRoute
   '/bible': typeof BibleIndexRoute
   '/buying': typeof BuyingIndexRoute
   '/church-av': typeof ChurchAvIndexRoute
@@ -545,15 +720,23 @@ export interface FileRoutesByTo {
   '/api/cron/price-review': typeof ApiCronPriceReviewRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/vendor-files/$id': typeof ApiVendorFilesIdRoute
+  '/avl/guides/$slug': typeof AvlGuidesSlugRoute
+  '/avl/help/$slug': typeof AvlHelpSlugRoute
+  '/avl/sizes/$slug': typeof AvlSizesSlugRoute
   '/buying/bids/$id': typeof BuyingBidsIdRoute
   '/buying/cases/$id': typeof BuyingCasesIdRoute
   '/buying/mediate/$id': typeof BuyingMediateIdRoute
+  '/buying/need/$token': typeof BuyingNeedTokenRoute
+  '/buying/prices/$category': typeof BuyingPricesCategoryRoute
   '/buying/review/$id': typeof BuyingReviewIdRoute
   '/buying/vendor/$id': typeof BuyingVendorIdRoute
   '/church-av/$state/$city': typeof ChurchAvStateCityRoute
   '/church-av/help/$slug': typeof ChurchAvHelpSlugRoute
   '/church-av/planner/summary': typeof ChurchAvPlannerSummaryRoute
   '/api/vendor-files': typeof ApiVendorFilesIndexRoute
+  '/avl/guides': typeof AvlGuidesIndexRoute
+  '/buying/need': typeof BuyingNeedIndexRoute
+  '/buying/prices': typeof BuyingPricesIndexRoute
   '/church-av/$state': typeof ChurchAvStateIndexRoute
   '/church-av/help': typeof ChurchAvHelpIndexRoute
   '/church-av/planner': typeof ChurchAvPlannerIndexRoute
@@ -562,6 +745,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/avl': typeof AvlRouteRouteWithChildren
   '/bible': typeof BibleRouteRouteWithChildren
   '/buying': typeof BuyingRouteRouteWithChildren
   '/account': typeof AccountRoute
@@ -579,14 +763,21 @@ export interface FileRoutesById {
   '/organizations': typeof OrganizationsRoute
   '/pantry': typeof PantryRoute
   '/privacy': typeof PrivacyRoute
+  '/resources': typeof ResourcesRoute
+  '/sitemap-articles.xml': typeof SitemapArticlesDotxmlRoute
+  '/sitemap-avl.xml': typeof SitemapAvlDotxmlRoute
   '/sitemap-verse.xml': typeof SitemapVerseDotxmlRoute
   '/terms': typeof TermsRoute
   '/understanding-the-bible': typeof UnderstandingTheBibleRoute
+  '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/churches': typeof AdminChurchesRoute
   '/admin/fellowship': typeof AdminFellowshipRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/notify': typeof AdminNotifyRoute
   '/admin/staff': typeof AdminStaffRoute
+  '/articles/$slug': typeof ArticlesSlugRoute
+  '/avl/how-it-works': typeof AvlHowItWorksRoute
+  '/avl/request': typeof AvlRequestRoute
   '/bible/$slug': typeof BibleSlugRoute
   '/buying/$category': typeof BuyingCategoryRoute
   '/buying/covenant': typeof BuyingCovenantRoute
@@ -598,14 +789,21 @@ export interface FileRoutesById {
   '/buying/vendor-terms': typeof BuyingVendorTermsRoute
   '/buying/vendors': typeof BuyingVendorsRoute
   '/church-av/blended': typeof ChurchAvBlendedRoute
+  '/church-av/hearing-help': typeof ChurchAvHearingHelpRoute
+  '/church-av/led-wall': typeof ChurchAvLedWallRoute
+  '/church-av/lighting': typeof ChurchAvLightingRoute
   '/church-av/livestream-ministry': typeof ChurchAvLivestreamMinistryRoute
   '/church-av/modern': typeof ChurchAvModernRoute
   '/church-av/new-building': typeof ChurchAvNewBuildingRoute
+  '/church-av/sound': typeof ChurchAvSoundRoute
   '/church-av/traditional': typeof ChurchAvTraditionalRoute
+  '/church-av/video': typeof ChurchAvVideoRoute
   '/give/thanks': typeof GiveThanksRoute
   '/membership/welcome': typeof MembershipWelcomeRoute
   '/verse/$slug': typeof VerseSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/articles/': typeof ArticlesIndexRoute
+  '/avl/': typeof AvlIndexRoute
   '/bible/': typeof BibleIndexRoute
   '/buying/': typeof BuyingIndexRoute
   '/church-av/': typeof ChurchAvIndexRoute
@@ -616,15 +814,23 @@ export interface FileRoutesById {
   '/api/cron/price-review': typeof ApiCronPriceReviewRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/vendor-files/$id': typeof ApiVendorFilesIdRoute
+  '/avl/guides/$slug': typeof AvlGuidesSlugRoute
+  '/avl/help/$slug': typeof AvlHelpSlugRoute
+  '/avl/sizes/$slug': typeof AvlSizesSlugRoute
   '/buying/bids/$id': typeof BuyingBidsIdRoute
   '/buying/cases/$id': typeof BuyingCasesIdRoute
   '/buying/mediate/$id': typeof BuyingMediateIdRoute
+  '/buying/need/$token': typeof BuyingNeedTokenRoute
+  '/buying/prices/$category': typeof BuyingPricesCategoryRoute
   '/buying/review/$id': typeof BuyingReviewIdRoute
   '/buying/vendor/$id': typeof BuyingVendorIdRoute
   '/church-av/$state/$city': typeof ChurchAvStateCityRoute
   '/church-av/help/$slug': typeof ChurchAvHelpSlugRoute
   '/church-av/planner/summary': typeof ChurchAvPlannerSummaryRoute
   '/api/vendor-files/': typeof ApiVendorFilesIndexRoute
+  '/avl/guides/': typeof AvlGuidesIndexRoute
+  '/buying/need/': typeof BuyingNeedIndexRoute
+  '/buying/prices/': typeof BuyingPricesIndexRoute
   '/church-av/$state/': typeof ChurchAvStateIndexRoute
   '/church-av/help/': typeof ChurchAvHelpIndexRoute
   '/church-av/planner/': typeof ChurchAvPlannerIndexRoute
@@ -634,6 +840,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/avl'
     | '/bible'
     | '/buying'
     | '/account'
@@ -651,14 +858,21 @@ export interface FileRouteTypes {
     | '/organizations'
     | '/pantry'
     | '/privacy'
+    | '/resources'
+    | '/sitemap-articles.xml'
+    | '/sitemap-avl.xml'
     | '/sitemap-verse.xml'
     | '/terms'
     | '/understanding-the-bible'
+    | '/admin/campaigns'
     | '/admin/churches'
     | '/admin/fellowship'
     | '/admin/members'
     | '/admin/notify'
     | '/admin/staff'
+    | '/articles/$slug'
+    | '/avl/how-it-works'
+    | '/avl/request'
     | '/bible/$slug'
     | '/buying/$category'
     | '/buying/covenant'
@@ -670,14 +884,21 @@ export interface FileRouteTypes {
     | '/buying/vendor-terms'
     | '/buying/vendors'
     | '/church-av/blended'
+    | '/church-av/hearing-help'
+    | '/church-av/led-wall'
+    | '/church-av/lighting'
     | '/church-av/livestream-ministry'
     | '/church-av/modern'
     | '/church-av/new-building'
+    | '/church-av/sound'
     | '/church-av/traditional'
+    | '/church-av/video'
     | '/give/thanks'
     | '/membership/welcome'
     | '/verse/$slug'
     | '/admin/'
+    | '/articles/'
+    | '/avl/'
     | '/bible/'
     | '/buying/'
     | '/church-av/'
@@ -688,15 +909,23 @@ export interface FileRouteTypes {
     | '/api/cron/price-review'
     | '/api/stripe/webhook'
     | '/api/vendor-files/$id'
+    | '/avl/guides/$slug'
+    | '/avl/help/$slug'
+    | '/avl/sizes/$slug'
     | '/buying/bids/$id'
     | '/buying/cases/$id'
     | '/buying/mediate/$id'
+    | '/buying/need/$token'
+    | '/buying/prices/$category'
     | '/buying/review/$id'
     | '/buying/vendor/$id'
     | '/church-av/$state/$city'
     | '/church-av/help/$slug'
     | '/church-av/planner/summary'
     | '/api/vendor-files/'
+    | '/avl/guides/'
+    | '/buying/need/'
+    | '/buying/prices/'
     | '/church-av/$state/'
     | '/church-av/help/'
     | '/church-av/planner/'
@@ -718,14 +947,21 @@ export interface FileRouteTypes {
     | '/organizations'
     | '/pantry'
     | '/privacy'
+    | '/resources'
+    | '/sitemap-articles.xml'
+    | '/sitemap-avl.xml'
     | '/sitemap-verse.xml'
     | '/terms'
     | '/understanding-the-bible'
+    | '/admin/campaigns'
     | '/admin/churches'
     | '/admin/fellowship'
     | '/admin/members'
     | '/admin/notify'
     | '/admin/staff'
+    | '/articles/$slug'
+    | '/avl/how-it-works'
+    | '/avl/request'
     | '/bible/$slug'
     | '/buying/$category'
     | '/buying/covenant'
@@ -737,14 +973,21 @@ export interface FileRouteTypes {
     | '/buying/vendor-terms'
     | '/buying/vendors'
     | '/church-av/blended'
+    | '/church-av/hearing-help'
+    | '/church-av/led-wall'
+    | '/church-av/lighting'
     | '/church-av/livestream-ministry'
     | '/church-av/modern'
     | '/church-av/new-building'
+    | '/church-av/sound'
     | '/church-av/traditional'
+    | '/church-av/video'
     | '/give/thanks'
     | '/membership/welcome'
     | '/verse/$slug'
     | '/admin'
+    | '/articles'
+    | '/avl'
     | '/bible'
     | '/buying'
     | '/church-av'
@@ -755,15 +998,23 @@ export interface FileRouteTypes {
     | '/api/cron/price-review'
     | '/api/stripe/webhook'
     | '/api/vendor-files/$id'
+    | '/avl/guides/$slug'
+    | '/avl/help/$slug'
+    | '/avl/sizes/$slug'
     | '/buying/bids/$id'
     | '/buying/cases/$id'
     | '/buying/mediate/$id'
+    | '/buying/need/$token'
+    | '/buying/prices/$category'
     | '/buying/review/$id'
     | '/buying/vendor/$id'
     | '/church-av/$state/$city'
     | '/church-av/help/$slug'
     | '/church-av/planner/summary'
     | '/api/vendor-files'
+    | '/avl/guides'
+    | '/buying/need'
+    | '/buying/prices'
     | '/church-av/$state'
     | '/church-av/help'
     | '/church-av/planner'
@@ -771,6 +1022,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/avl'
     | '/bible'
     | '/buying'
     | '/account'
@@ -788,14 +1040,21 @@ export interface FileRouteTypes {
     | '/organizations'
     | '/pantry'
     | '/privacy'
+    | '/resources'
+    | '/sitemap-articles.xml'
+    | '/sitemap-avl.xml'
     | '/sitemap-verse.xml'
     | '/terms'
     | '/understanding-the-bible'
+    | '/admin/campaigns'
     | '/admin/churches'
     | '/admin/fellowship'
     | '/admin/members'
     | '/admin/notify'
     | '/admin/staff'
+    | '/articles/$slug'
+    | '/avl/how-it-works'
+    | '/avl/request'
     | '/bible/$slug'
     | '/buying/$category'
     | '/buying/covenant'
@@ -807,14 +1066,21 @@ export interface FileRouteTypes {
     | '/buying/vendor-terms'
     | '/buying/vendors'
     | '/church-av/blended'
+    | '/church-av/hearing-help'
+    | '/church-av/led-wall'
+    | '/church-av/lighting'
     | '/church-av/livestream-ministry'
     | '/church-av/modern'
     | '/church-av/new-building'
+    | '/church-av/sound'
     | '/church-av/traditional'
+    | '/church-av/video'
     | '/give/thanks'
     | '/membership/welcome'
     | '/verse/$slug'
     | '/admin/'
+    | '/articles/'
+    | '/avl/'
     | '/bible/'
     | '/buying/'
     | '/church-av/'
@@ -825,15 +1091,23 @@ export interface FileRouteTypes {
     | '/api/cron/price-review'
     | '/api/stripe/webhook'
     | '/api/vendor-files/$id'
+    | '/avl/guides/$slug'
+    | '/avl/help/$slug'
+    | '/avl/sizes/$slug'
     | '/buying/bids/$id'
     | '/buying/cases/$id'
     | '/buying/mediate/$id'
+    | '/buying/need/$token'
+    | '/buying/prices/$category'
     | '/buying/review/$id'
     | '/buying/vendor/$id'
     | '/church-av/$state/$city'
     | '/church-av/help/$slug'
     | '/church-av/planner/summary'
     | '/api/vendor-files/'
+    | '/avl/guides/'
+    | '/buying/need/'
+    | '/buying/prices/'
     | '/church-av/$state/'
     | '/church-av/help/'
     | '/church-av/planner/'
@@ -842,6 +1116,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  AvlRouteRoute: typeof AvlRouteRouteWithChildren
   BibleRouteRoute: typeof BibleRouteRouteWithChildren
   BuyingRouteRoute: typeof BuyingRouteRouteWithChildren
   AccountRoute: typeof AccountRoute
@@ -859,16 +1134,26 @@ export interface RootRouteChildren {
   OrganizationsRoute: typeof OrganizationsRoute
   PantryRoute: typeof PantryRoute
   PrivacyRoute: typeof PrivacyRoute
+  ResourcesRoute: typeof ResourcesRoute
+  SitemapArticlesDotxmlRoute: typeof SitemapArticlesDotxmlRoute
+  SitemapAvlDotxmlRoute: typeof SitemapAvlDotxmlRoute
   SitemapVerseDotxmlRoute: typeof SitemapVerseDotxmlRoute
   TermsRoute: typeof TermsRoute
   UnderstandingTheBibleRoute: typeof UnderstandingTheBibleRoute
+  ArticlesSlugRoute: typeof ArticlesSlugRoute
   ChurchAvBlendedRoute: typeof ChurchAvBlendedRoute
+  ChurchAvHearingHelpRoute: typeof ChurchAvHearingHelpRoute
+  ChurchAvLedWallRoute: typeof ChurchAvLedWallRoute
+  ChurchAvLightingRoute: typeof ChurchAvLightingRoute
   ChurchAvLivestreamMinistryRoute: typeof ChurchAvLivestreamMinistryRoute
   ChurchAvModernRoute: typeof ChurchAvModernRoute
   ChurchAvNewBuildingRoute: typeof ChurchAvNewBuildingRoute
+  ChurchAvSoundRoute: typeof ChurchAvSoundRoute
   ChurchAvTraditionalRoute: typeof ChurchAvTraditionalRoute
+  ChurchAvVideoRoute: typeof ChurchAvVideoRoute
   MembershipWelcomeRoute: typeof MembershipWelcomeRoute
   VerseSlugRoute: typeof VerseSlugRoute
+  ArticlesIndexRoute: typeof ArticlesIndexRoute
   ChurchAvIndexRoute: typeof ChurchAvIndexRoute
   MembershipIndexRoute: typeof MembershipIndexRoute
   VerseIndexRoute: typeof VerseIndexRoute
@@ -921,6 +1206,13 @@ declare module '@tanstack/react-router' {
       path: '/assessment'
       fullPath: '/assessment'
       preLoaderRoute: typeof AssessmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/avl': {
+      id: '/avl'
+      path: '/avl'
+      fullPath: '/avl'
+      preLoaderRoute: typeof AvlRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bible': {
@@ -1021,6 +1313,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-articles.xml': {
+      id: '/sitemap-articles.xml'
+      path: '/sitemap-articles.xml'
+      fullPath: '/sitemap-articles.xml'
+      preLoaderRoute: typeof SitemapArticlesDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-avl.xml': {
+      id: '/sitemap-avl.xml'
+      path: '/sitemap-avl.xml'
+      fullPath: '/sitemap-avl.xml'
+      preLoaderRoute: typeof SitemapAvlDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap-verse.xml': {
       id: '/sitemap-verse.xml'
       path: '/sitemap-verse.xml'
@@ -1047,6 +1360,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/campaigns': {
+      id: '/admin/campaigns'
+      path: '/campaigns'
+      fullPath: '/admin/campaigns'
+      preLoaderRoute: typeof AdminCampaignsRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/churches': {
@@ -1083,6 +1403,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/staff'
       preLoaderRoute: typeof AdminStaffRouteImport
       parentRoute: typeof AdminRouteRoute
+    }
+    '/articles/': {
+      id: '/articles/'
+      path: '/articles'
+      fullPath: '/articles/'
+      preLoaderRoute: typeof ArticlesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/articles/$slug': {
+      id: '/articles/$slug'
+      path: '/articles/$slug'
+      fullPath: '/articles/$slug'
+      preLoaderRoute: typeof ArticlesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/avl/': {
+      id: '/avl/'
+      path: '/'
+      fullPath: '/avl/'
+      preLoaderRoute: typeof AvlIndexRouteImport
+      parentRoute: typeof AvlRouteRoute
+    }
+    '/avl/how-it-works': {
+      id: '/avl/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/avl/how-it-works'
+      preLoaderRoute: typeof AvlHowItWorksRouteImport
+      parentRoute: typeof AvlRouteRoute
+    }
+    '/avl/request': {
+      id: '/avl/request'
+      path: '/request'
+      fullPath: '/avl/request'
+      preLoaderRoute: typeof AvlRequestRouteImport
+      parentRoute: typeof AvlRouteRoute
     }
     '/bible/': {
       id: '/bible/'
@@ -1182,6 +1537,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChurchAvBlendedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/church-av/hearing-help': {
+      id: '/church-av/hearing-help'
+      path: '/church-av/hearing-help'
+      fullPath: '/church-av/hearing-help'
+      preLoaderRoute: typeof ChurchAvHearingHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/church-av/led-wall': {
+      id: '/church-av/led-wall'
+      path: '/church-av/led-wall'
+      fullPath: '/church-av/led-wall'
+      preLoaderRoute: typeof ChurchAvLedWallRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/church-av/lighting': {
+      id: '/church-av/lighting'
+      path: '/church-av/lighting'
+      fullPath: '/church-av/lighting'
+      preLoaderRoute: typeof ChurchAvLightingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/church-av/livestream-ministry': {
       id: '/church-av/livestream-ministry'
       path: '/church-av/livestream-ministry'
@@ -1203,11 +1579,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChurchAvNewBuildingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/church-av/sound': {
+      id: '/church-av/sound'
+      path: '/church-av/sound'
+      fullPath: '/church-av/sound'
+      preLoaderRoute: typeof ChurchAvSoundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/church-av/traditional': {
       id: '/church-av/traditional'
       path: '/church-av/traditional'
       fullPath: '/church-av/traditional'
       preLoaderRoute: typeof ChurchAvTraditionalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/church-av/video': {
+      id: '/church-av/video'
+      path: '/church-av/video'
+      fullPath: '/church-av/video'
+      preLoaderRoute: typeof ChurchAvVideoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/give/thanks': {
@@ -1287,6 +1677,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVendorFilesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/avl/guides/': {
+      id: '/avl/guides/'
+      path: '/guides'
+      fullPath: '/avl/guides/'
+      preLoaderRoute: typeof AvlGuidesIndexRouteImport
+      parentRoute: typeof AvlRouteRoute
+    }
+    '/avl/guides/$slug': {
+      id: '/avl/guides/$slug'
+      path: '/guides/$slug'
+      fullPath: '/avl/guides/$slug'
+      preLoaderRoute: typeof AvlGuidesSlugRouteImport
+      parentRoute: typeof AvlRouteRoute
+    }
+    '/avl/help/$slug': {
+      id: '/avl/help/$slug'
+      path: '/help/$slug'
+      fullPath: '/avl/help/$slug'
+      preLoaderRoute: typeof AvlHelpSlugRouteImport
+      parentRoute: typeof AvlRouteRoute
+    }
+    '/avl/sizes/$slug': {
+      id: '/avl/sizes/$slug'
+      path: '/sizes/$slug'
+      fullPath: '/avl/sizes/$slug'
+      preLoaderRoute: typeof AvlSizesSlugRouteImport
+      parentRoute: typeof AvlRouteRoute
+    }
     '/buying/bids/$id': {
       id: '/buying/bids/$id'
       path: '/bids/$id'
@@ -1306,6 +1724,34 @@ declare module '@tanstack/react-router' {
       path: '/mediate/$id'
       fullPath: '/buying/mediate/$id'
       preLoaderRoute: typeof BuyingMediateIdRouteImport
+      parentRoute: typeof BuyingRouteRoute
+    }
+    '/buying/need/': {
+      id: '/buying/need/'
+      path: '/need'
+      fullPath: '/buying/need/'
+      preLoaderRoute: typeof BuyingNeedIndexRouteImport
+      parentRoute: typeof BuyingRouteRoute
+    }
+    '/buying/need/$token': {
+      id: '/buying/need/$token'
+      path: '/need/$token'
+      fullPath: '/buying/need/$token'
+      preLoaderRoute: typeof BuyingNeedTokenRouteImport
+      parentRoute: typeof BuyingRouteRoute
+    }
+    '/buying/prices/': {
+      id: '/buying/prices/'
+      path: '/prices'
+      fullPath: '/buying/prices/'
+      preLoaderRoute: typeof BuyingPricesIndexRouteImport
+      parentRoute: typeof BuyingRouteRoute
+    }
+    '/buying/prices/$category': {
+      id: '/buying/prices/$category'
+      path: '/prices/$category'
+      fullPath: '/buying/prices/$category'
+      preLoaderRoute: typeof BuyingPricesCategoryRouteImport
       parentRoute: typeof BuyingRouteRoute
     }
     '/buying/review/$id': {
@@ -1368,6 +1814,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteRouteChildren {
+  AdminCampaignsRoute: typeof AdminCampaignsRoute
   AdminChurchesRoute: typeof AdminChurchesRoute
   AdminFellowshipRoute: typeof AdminFellowshipRoute
   AdminMembersRoute: typeof AdminMembersRoute
@@ -1377,6 +1824,7 @@ interface AdminRouteRouteChildren {
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminCampaignsRoute: AdminCampaignsRoute,
   AdminChurchesRoute: AdminChurchesRoute,
   AdminFellowshipRoute: AdminFellowshipRoute,
   AdminMembersRoute: AdminMembersRoute,
@@ -1387,6 +1835,30 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
 
 const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
   AdminRouteRouteChildren,
+)
+
+interface AvlRouteRouteChildren {
+  AvlHowItWorksRoute: typeof AvlHowItWorksRoute
+  AvlRequestRoute: typeof AvlRequestRoute
+  AvlIndexRoute: typeof AvlIndexRoute
+  AvlGuidesSlugRoute: typeof AvlGuidesSlugRoute
+  AvlHelpSlugRoute: typeof AvlHelpSlugRoute
+  AvlSizesSlugRoute: typeof AvlSizesSlugRoute
+  AvlGuidesIndexRoute: typeof AvlGuidesIndexRoute
+}
+
+const AvlRouteRouteChildren: AvlRouteRouteChildren = {
+  AvlHowItWorksRoute: AvlHowItWorksRoute,
+  AvlRequestRoute: AvlRequestRoute,
+  AvlIndexRoute: AvlIndexRoute,
+  AvlGuidesSlugRoute: AvlGuidesSlugRoute,
+  AvlHelpSlugRoute: AvlHelpSlugRoute,
+  AvlSizesSlugRoute: AvlSizesSlugRoute,
+  AvlGuidesIndexRoute: AvlGuidesIndexRoute,
+}
+
+const AvlRouteRouteWithChildren = AvlRouteRoute._addFileChildren(
+  AvlRouteRouteChildren,
 )
 
 interface BibleRouteRouteChildren {
@@ -1417,8 +1889,12 @@ interface BuyingRouteRouteChildren {
   BuyingBidsIdRoute: typeof BuyingBidsIdRoute
   BuyingCasesIdRoute: typeof BuyingCasesIdRoute
   BuyingMediateIdRoute: typeof BuyingMediateIdRoute
+  BuyingNeedTokenRoute: typeof BuyingNeedTokenRoute
+  BuyingPricesCategoryRoute: typeof BuyingPricesCategoryRoute
   BuyingReviewIdRoute: typeof BuyingReviewIdRoute
   BuyingVendorIdRoute: typeof BuyingVendorIdRoute
+  BuyingNeedIndexRoute: typeof BuyingNeedIndexRoute
+  BuyingPricesIndexRoute: typeof BuyingPricesIndexRoute
 }
 
 const BuyingRouteRouteChildren: BuyingRouteRouteChildren = {
@@ -1435,8 +1911,12 @@ const BuyingRouteRouteChildren: BuyingRouteRouteChildren = {
   BuyingBidsIdRoute: BuyingBidsIdRoute,
   BuyingCasesIdRoute: BuyingCasesIdRoute,
   BuyingMediateIdRoute: BuyingMediateIdRoute,
+  BuyingNeedTokenRoute: BuyingNeedTokenRoute,
+  BuyingPricesCategoryRoute: BuyingPricesCategoryRoute,
   BuyingReviewIdRoute: BuyingReviewIdRoute,
   BuyingVendorIdRoute: BuyingVendorIdRoute,
+  BuyingNeedIndexRoute: BuyingNeedIndexRoute,
+  BuyingPricesIndexRoute: BuyingPricesIndexRoute,
 }
 
 const BuyingRouteRouteWithChildren = BuyingRouteRoute._addFileChildren(
@@ -1456,6 +1936,7 @@ const GiveRouteWithChildren = GiveRoute._addFileChildren(GiveRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
+  AvlRouteRoute: AvlRouteRouteWithChildren,
   BibleRouteRoute: BibleRouteRouteWithChildren,
   BuyingRouteRoute: BuyingRouteRouteWithChildren,
   AccountRoute: AccountRoute,
@@ -1473,16 +1954,26 @@ const rootRouteChildren: RootRouteChildren = {
   OrganizationsRoute: OrganizationsRoute,
   PantryRoute: PantryRoute,
   PrivacyRoute: PrivacyRoute,
+  ResourcesRoute: ResourcesRoute,
+  SitemapArticlesDotxmlRoute: SitemapArticlesDotxmlRoute,
+  SitemapAvlDotxmlRoute: SitemapAvlDotxmlRoute,
   SitemapVerseDotxmlRoute: SitemapVerseDotxmlRoute,
   TermsRoute: TermsRoute,
   UnderstandingTheBibleRoute: UnderstandingTheBibleRoute,
+  ArticlesSlugRoute: ArticlesSlugRoute,
   ChurchAvBlendedRoute: ChurchAvBlendedRoute,
+  ChurchAvHearingHelpRoute: ChurchAvHearingHelpRoute,
+  ChurchAvLedWallRoute: ChurchAvLedWallRoute,
+  ChurchAvLightingRoute: ChurchAvLightingRoute,
   ChurchAvLivestreamMinistryRoute: ChurchAvLivestreamMinistryRoute,
   ChurchAvModernRoute: ChurchAvModernRoute,
   ChurchAvNewBuildingRoute: ChurchAvNewBuildingRoute,
+  ChurchAvSoundRoute: ChurchAvSoundRoute,
   ChurchAvTraditionalRoute: ChurchAvTraditionalRoute,
+  ChurchAvVideoRoute: ChurchAvVideoRoute,
   MembershipWelcomeRoute: MembershipWelcomeRoute,
   VerseSlugRoute: VerseSlugRoute,
+  ArticlesIndexRoute: ArticlesIndexRoute,
   ChurchAvIndexRoute: ChurchAvIndexRoute,
   MembershipIndexRoute: MembershipIndexRoute,
   VerseIndexRoute: VerseIndexRoute,

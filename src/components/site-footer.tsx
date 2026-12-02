@@ -9,7 +9,7 @@ export function SiteFooter() {
         <div>
           <div className="flex items-center gap-2.5 text-forest">
             <SealMark className="size-11" />
-            <span className="font-display text-lg font-medium text-ink">
+            <span className="font-display text-lg font-medium tracking-[0.12em] text-heading uppercase">
               United Under God
             </span>
           </div>
@@ -55,6 +55,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link to="/articles" className="text-muted hover:text-ink">
+                Articles
+              </Link>
+            </li>
+            <li>
               <Link to="/join" className="text-muted hover:text-ink">
                 Take the seal
               </Link>
@@ -75,8 +80,8 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link to="/apps" className="text-muted hover:text-ink">
-                Apps & services
+              <Link to="/resources" className="text-muted hover:text-ink">
+                Resources
               </Link>
             </li>
             <li>
@@ -111,9 +116,9 @@ export function SiteFooter() {
               Sell to churches
             </Link>
             {" · "}
-            <Link to="/church-av" className="text-forest underline-offset-4 hover:underline">
+            <a href="https://sanctuaryavl.unitedundergod.org/" className="text-forest underline-offset-4 hover:underline">
               Church sound & video
-            </Link>
+            </a>
             {" · "}
             <a
               href="https://easypeazy.site"
@@ -122,8 +127,8 @@ export function SiteFooter() {
               Church & small business websites
             </a>
             {" · "}
-            <Link to="/apps" className="text-forest underline-offset-4 hover:underline">
-              All apps & services
+            <Link to="/resources" className="text-forest underline-offset-4 hover:underline">
+              All resources
             </Link>
           </p>
         </div>

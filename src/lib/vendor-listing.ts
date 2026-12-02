@@ -1,6 +1,6 @@
 import type { Sql } from "./db.ts";
 import { getSpendCategory } from "./church-spend.ts";
-import { describeArea } from "./vendor-store.ts";
+import { cleanTraits, describeArea } from "./vendor-store.ts";
 import { acceptedCovenant } from "./vendor-terms.ts";
 import {
   displayScore,
@@ -43,6 +43,11 @@ export type CatalogVendor = {
   /** The vendor's main email. Member churches and staff only (not in the allow-list). */
   email: string;
   area: string;
+  /** Two-letter states served ([] when nationwide), for the buyer's location filter. */
+  states: string[];
+  nationwide: boolean;
+  /** How the vendor describes its business (family-owned, Christian-owned, ...). Keys of VENDOR_TRAITS. */
+  traits: string[];
   /** Subcategory names it serves in this catalog. */
   serves: string[];
   /** Shown only for a ranked vendor (eligible, with a record). */
@@ -87,6 +92,7 @@ type VendorDetail = {
   states: string[];
   places: string[];
   nationwide: boolean;
+  traits: string[];
 };
 
 function list(value: unknown): string[] {
@@ -106,7 +112,8 @@ async function vendorDetails(sql: Sql, ids: string[]): Promise<Map<string, Vendo
   if (ids.length === 0) return new Map();
   const rows = await sql`
     select id, website, phone, email, categories, states, places, nationwide,
-      coalesce(to_jsonb(v) ->> 'description', '') as description
+      coalesce(to_jsonb(v) ->> 'description', '') as description,
+      coalesce(to_jsonb(v) -> 'traits', '[]'::jsonb) as traits
     from source_vendors v where id = any(${ids})
   `;
   return new Map(
@@ -122,6 +129,7 @@ async function vendorDetails(sql: Sql, ids: string[]): Promise<Map<string, Vendo
         states: list(row.states),
         places: list(row.places),
         nationwide: row.nationwide === true || row.nationwide === "t",
+        traits: cleanTraits(list(row.traits)),
       },
     ]),
   );
@@ -173,6 +181,9 @@ export async function readCatalogVendors(
         phone: detail?.phone ?? "",
         email: detail?.email ?? "",
         area: detail ? describeArea(detail) : "",
+        states: detail?.nationwide ? [] : (detail?.states ?? []),
+        nationwide: detail?.nationwide ?? false,
+        traits: detail?.traits ?? [],
         serves,
         score: row.ranked ? displayScore(row.breakdown) : null,
         position: row.position,
@@ -198,6 +209,7 @@ export type VendorProfile = {
   /** The vendor's main email. Member churches and staff only (not in the allow-list). */
   email: string;
   area: string;
+  traits: string[];
   covenant: boolean;
   catalogs: {
     id: string;
@@ -247,6 +259,7 @@ export async function readVendorProfile(
     phone: detail.phone,
     email: detail.email,
     area: describeArea(detail),
+    traits: detail.traits,
     covenant: acceptedCovenant(vendor.termsVersion),
     catalogs,
     reviewCount: reviews.count,
@@ -262,11 +275,29 @@ export async function readVendorProfile(
 // ---------------------------------------------------------------------------
 
 /**
- * What anyone may see of a catalog vendor: that it serves the catalog, its
- * company name, and the Preferred badge. Built from an allow-list (as
- * lockEntry in membership.ts), so a field added later is withheld by default.
+ * What anyone may see of a catalog vendor (owner decision 2026-12-02: prices,
+ * products, and who the vendor is are public; how to contact and order is for
+ * signed-in accounts). Built from an allow-list (as lockEntry in membership.ts),
+ * so a field added later is withheld by default. Withheld: website, phone,
+ * email, and files.
  */
-const OPEN_CATALOG_FIELDS = ["id", "company", "preferred"] as const;
+const OPEN_CATALOG_FIELDS = [
+  "id",
+  "company",
+  "preferred",
+  "description",
+  "traits",
+  "area",
+  "states",
+  "nationwide",
+  "serves",
+  "score",
+  "position",
+  "newToProgram",
+  "covenant",
+  "reviewCount",
+  "reviewAverage",
+] as const;
 
 export type LockedCatalogVendor = Pick<CatalogVendor, (typeof OPEN_CATALOG_FIELDS)[number]> & {
   locked: true;
@@ -274,7 +305,7 @@ export type LockedCatalogVendor = Pick<CatalogVendor, (typeof OPEN_CATALOG_FIELD
 
 export function lockCatalogVendor(vendor: CatalogVendor): LockedCatalogVendor {
   const open: Record<string, unknown> = {};
-  for (const key of OPEN_CATALOG_FIELDS) open[key] = vendor[key];
+  for (const key of OPEN_CATALOG_FIELDS) if (key in vendor) open[key] = vendor[key];
   return { ...open, locked: true } as LockedCatalogVendor;
 }
 
@@ -289,8 +320,8 @@ export type CatalogVendorsForViewer = Omit<CatalogVendorsRead, "vendors" | "unav
 };
 
 /**
- * A catalog's vendors for one viewer. A non-member gets names and the
- * Preferred badge only; files are not even read for them.
+ * A catalog's vendors for one viewer. A signed-out viewer gets everything
+ * but contacts and files; files are not even read for them.
  */
 export async function catalogVendorsForViewer(
   sql: Sql,
@@ -309,8 +340,22 @@ export async function catalogVendorsForViewer(
   };
 }
 
-/** What anyone may see of a profile: the name, its catalogs, and its standing there. */
-const OPEN_PROFILE_FIELDS = ["id", "company", "catalogs"] as const;
+/**
+ * What anyone may see of a profile: who the vendor is, where it serves, its
+ * catalogs and standing, and its reviews. Withheld: website, phone, email, files.
+ */
+const OPEN_PROFILE_FIELDS = [
+  "id",
+  "company",
+  "description",
+  "traits",
+  "area",
+  "covenant",
+  "catalogs",
+  "reviewCount",
+  "reviewAverage",
+  "reviews",
+] as const;
 
 export type LockedVendorProfile = Pick<VendorProfile, (typeof OPEN_PROFILE_FIELDS)[number]> & {
   locked: true;
@@ -318,7 +363,7 @@ export type LockedVendorProfile = Pick<VendorProfile, (typeof OPEN_PROFILE_FIELD
 
 export function lockVendorProfile(profile: VendorProfile): LockedVendorProfile {
   const open: Record<string, unknown> = {};
-  for (const key of OPEN_PROFILE_FIELDS) open[key] = profile[key];
+  for (const key of OPEN_PROFILE_FIELDS) if (key in profile) open[key] = profile[key];
   return { ...open, locked: true } as LockedVendorProfile;
 }
 

@@ -82,7 +82,7 @@ export function VerseNextSteps() {
           — stand with Christians, churches and businesses working together under God.
         </li>
         <li>
-          <Link to="/apps" className="font-medium text-forest underline-offset-4 hover:underline">
+          <Link to="/resources" className="font-medium text-forest underline-offset-4 hover:underline">
             Tools for your church
           </Link>{" "}
           — apps and services that help a church do the work in front of it.

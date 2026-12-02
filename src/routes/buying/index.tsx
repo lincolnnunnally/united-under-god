@@ -36,7 +36,7 @@ const CATALOGS = [
   {
     title: "Software you don’t pay for twice",
     body: "Church management, websites, and outreach tools built to work together, so you aren’t paying for five systems that each do a piece of the job.",
-    href: "/apps",
+    href: "/resources",
     cta: "See the tools",
     internal: true,
   },
@@ -50,9 +50,9 @@ const CATALOGS = [
   {
     title: "Sound, livestream & lighting",
     body: "Clear sound, a steady livestream, and lighting that works — planned and installed for your sanctuary, with your volunteers trained.",
-    href: "/church-av",
+    href: "https://sanctuaryavl.unitedundergod.org/",
     cta: "Talk with us",
-    internal: true,
+    internal: false,
   },
 ];
 
@@ -89,6 +89,21 @@ function BuyingPage() {
               </Button>
             )}
           </div>
+          <div
+            className="mt-8 flex max-w-3xl flex-col gap-4 rounded-xl bg-paper p-5 shadow-[var(--shadow-border)] sm:flex-row sm:items-center sm:justify-between"
+            data-post-need=""
+          >
+            <div>
+              <h2 className="font-display text-xl">Need something? We’ll bid it out for you.</h2>
+              <p className="mt-1 text-sm text-muted">
+                Suppliers compete for the work, your contact stays private, and you choose a quote
+                or none. No obligation.
+              </p>
+            </div>
+            <Button asChild className="shrink-0">
+              <Link to="/buying/need">Post a need — we’ll get it quoted</Link>
+            </Button>
+          </div>
           <FeeDisclosure className="mt-6" />
           <ReportProblemLink className="mt-3" />
           <SignInNudge about="group buying" />
@@ -105,7 +120,7 @@ function BuyingPage() {
             item.internal ? (
               <Link
                 key={item.title}
-                to={item.href as "/apps" | "/donate"}
+                to={item.href as "/resources" | "/donate"}
                 className="flex flex-col rounded-xl bg-cream p-6 shadow-[var(--shadow-border)] transition-[box-shadow] duration-[var(--motion-quick)] hover:shadow-[var(--shadow-border-hover)]"
               >
                 <h2 className="font-display text-xl">{item.title}</h2>
@@ -185,6 +200,10 @@ function BuyingPage() {
               <Link to="/buying/vendors" className="text-forest underline-offset-4 hover:underline">
                 sign up as a vendor
               </Link>
+              . Already supply churches?{" "}
+              <Link to="/buying/prices" className="text-forest underline-offset-4 hover:underline">
+                Offer your prices in the catalogs
+              </Link>
               .
             </p>
           </div>
@@ -216,9 +235,9 @@ function BuyingBook({
           </p>
         ) : entries.length === 0 ? (
           <p className="mt-3 max-w-2xl text-muted">
-            We are gathering our first group orders now. As bids are awarded, the prices are listed
-            here for member churches. Tell us what you buy below and we will let you know when the
-            things you buy have been bid.
+            We are gathering our first group orders now. As prices come in, they are listed here for
+            everyone to see, and a free account shows how to order. Tell us what you buy below and we
+            will let you know when the things you buy have prices.
           </p>
         ) : (
           <div className="mt-6 grid gap-8">
@@ -283,31 +302,49 @@ function CatalogDirectory() {
           appear only after a bid is awarded.
         </p>
         <ul className="mt-10 grid gap-4 md:grid-cols-2">
-          {SPEND_CATEGORIES.map((category) => (
+          {SPEND_CATEGORIES.slice(0, FIRST_CATALOGS).map((category) => (
             <li key={category.id}>
-              {category.route ? (
-                <Link
-                  to={category.route as "/church-av"}
-                  className="flex h-full flex-col rounded-xl bg-cream p-5 shadow-[var(--shadow-border)] transition-[box-shadow] duration-[var(--motion-quick)] hover:shadow-[var(--shadow-border-hover)]"
-                >
-                  <h3 className="font-display text-lg">{category.name}</h3>
-                  <p className="mt-2 flex-1 text-sm text-muted">{category.short}</p>
-                </Link>
-              ) : (
-                <Link
-                  to="/buying/$category"
-                  params={{ category: category.id }}
-                  className="flex h-full flex-col rounded-xl bg-cream p-5 shadow-[var(--shadow-border)] transition-[box-shadow] duration-[var(--motion-quick)] hover:shadow-[var(--shadow-border-hover)]"
-                >
-                  <h3 className="font-display text-lg">{category.name}</h3>
-                  <p className="mt-2 flex-1 text-sm text-muted">{category.short}</p>
-                </Link>
-              )}
+              <CatalogCard category={category} />
             </li>
           ))}
         </ul>
+        {SPEND_CATEGORIES.length > FIRST_CATALOGS ? (
+          <details className="group mt-4">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-forest underline-offset-4 hover:underline">
+              <span className="group-open:hidden">Show all {SPEND_CATEGORIES.length} catalogs</span>
+              <span className="hidden group-open:inline">Show fewer catalogs</span>
+            </summary>
+            <ul className="mt-4 grid gap-4 md:grid-cols-2">
+              {SPEND_CATEGORIES.slice(FIRST_CATALOGS).map((category) => (
+                <li key={category.id}>
+                  <CatalogCard category={category} />
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
       </div>
     </section>
+  );
+}
+
+/** The first catalogs show; the rest open on "Show all" (still in the page for search engines). */
+const FIRST_CATALOGS = 6;
+
+const CATALOG_CARD =
+  "flex h-full flex-col rounded-xl bg-cream p-5 shadow-[var(--shadow-border)] transition-[box-shadow] duration-[var(--motion-quick)] hover:shadow-[var(--shadow-border-hover)]";
+
+function CatalogCard({ category }: { category: (typeof SPEND_CATEGORIES)[number] }) {
+  return category.route ? (
+    <Link to={category.route as "/church-av"} className={CATALOG_CARD}>
+      <h3 className="font-display text-lg">{category.name}</h3>
+      <p className="mt-2 flex-1 text-sm text-muted">{category.short}</p>
+    </Link>
+  ) : (
+    <Link to="/buying/$category" params={{ category: category.id }} className={CATALOG_CARD}>
+      <h3 className="font-display text-lg">{category.name}</h3>
+      <p className="mt-2 flex-1 text-sm text-muted">{category.short}</p>
+    </Link>
   );
 }
 

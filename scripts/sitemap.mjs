@@ -3,8 +3,9 @@
  * Writes public/sitemap.xml: every public, indexable page on the production
  * host (the apex 308s to www), each with the date its own source files last
  * changed. Private pages (/login, /account, /admin, /membership/welcome,
- * /buying/desk, /buying/bids/<id>, /buying/cases/<id>, /buying/mediate/<id>,
+ * /buying/desk, /buying/bids/<id>, /buying/need/<token>, /buying/cases/<id>, /buying/mediate/<id>,
  * /buying/covenant, /buying/portal, /buying/review/<id>, /give/thanks) and redirects (/donate) stay out on purpose.
+ * So do the /church-av pages that moved to Sanctuary AVL (src/data/church-av-moved.json): they redirect.
  *
  *   node scripts/sitemap.mjs          # rewrite public/sitemap.xml
  *   node scripts/sitemap.mjs --check  # exit 1 if it is out of date
@@ -18,7 +19,7 @@ export const SITE_URL = "https://www.unitedundergod.org";
 
 export const STATIC_PATHS = [
   "/",
-  "/apps",
+  "/resources",
   "/organizations",
   "/join",
   "/give",
@@ -31,13 +32,16 @@ export const STATIC_PATHS = [
   "/fellowship",
   "/buying/vendors",
   "/buying/sell-to-churches",
+  "/buying/prices",
   "/buying/vendor-terms",
   "/buying/report",
+  "/buying/need",
   "/buying/how-vendors-are-ranked",
   "/church-av",
   "/assessment",
   "/bible",
   "/verse",
+  "/articles",
   "/doctrine",
   "/privacy",
   "/terms",
@@ -118,7 +122,11 @@ export function sourcesFor(path, root = ROOT) {
       "src/lib/vendor-terms.ts",
     ];
   }
+  if (path === "/buying/prices") {
+    return ["src/routes/buying/prices/index.tsx", "src/lib/open-call-catalog.ts", "src/lib/vendor-terms.ts"];
+  }
   if (path === "/buying/report") return ["src/routes/buying/report.tsx"];
+  if (path === "/buying/need") return ["src/routes/buying/need/index.tsx"];
   if (path === "/buying/how-vendors-are-ranked") {
     return ["src/routes/buying/how-vendors-are-ranked.tsx", "src/lib/vendor-rank.ts"];
   }
@@ -188,10 +196,18 @@ export function renderSitemap(paths, lastmodFor = () => null) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
+/** /church-av paths that redirect to Sanctuary AVL (owner, 2026-11-20). */
+export function movedChurchAvPaths(root = ROOT) {
+  return Object.keys(JSON.parse(readFileSync(join(root, "src/data/church-av-moved.json"), "utf8")).moved);
+}
+
 export function buildSitemap(root = ROOT) {
   const committed = committedLastmods(root);
+  const moved = new Set(movedChurchAvPaths(root));
   return renderSitemap(
-    [...STATIC_PATHS, ...buyingPaths(root), ...churchAvPaths(root), ...biblePaths(root)],
+    [...STATIC_PATHS, ...buyingPaths(root), ...churchAvPaths(root), ...biblePaths(root)].filter(
+      (path) => !moved.has(path),
+    ),
     (path, loc) => gitLastmod(sourcesFor(path, root), root) ?? committed.get(loc) ?? null,
   );
 }

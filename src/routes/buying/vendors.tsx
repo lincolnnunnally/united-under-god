@@ -1,19 +1,33 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { FeeDisclosure } from "@/components/fee-disclosure";
+import { uugLead } from "@/components/uug-telemetry";
 import { InquiryDone } from "@/components/inquiry-done";
 import { SiteShell } from "@/components/site-shell";
+import { VendorPromise } from "@/components/vendor-promise";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { VendorTraitsFieldset } from "@/components/vendor-traits";
 import { Textarea } from "@/components/ui/textarea";
 import { INQUIRY_UNREACHABLE } from "@/lib/desk";
 import { pageHead } from "@/lib/seo";
 import { submitVendorSignup } from "@/lib/vendor-actions";
-import { LICENSED_VENDOR_NOTE, US_STATES, vendorCategoryOptions } from "@/lib/vendor-store";
+import { readFirstVisit } from "@/lib/first-visit";
+import { HEARD_FROM_OPTIONS, LICENSED_VENDOR_NOTE, US_STATES, vendorCategoryOptions } from "@/lib/vendor-store";
+import { getSpendCategory } from "@/lib/church-spend";
+import { requestPortalLinkFn } from "@/lib/portal-actions";
+import { safePortalNext } from "@/lib/portal-next";
 import { AGREE_LABEL, VENDOR_TERMS_VERSION } from "@/lib/vendor-terms";
 
 export const Route = createFileRoute("/buying/vendors")({
+  // From an open price call: ?category=<catalog> picks it, ?next=/buying/prices/<catalog>
+  // brings the vendor back there through an emailed sign-in link.
+  validateSearch: (search: Record<string, unknown>): { category?: string; next?: string } => {
+    const category = typeof search.category === "string" && getSpendCategory(search.category) ? search.category : "";
+    const next = typeof search.next === "string" ? safePortalNext(search.next) : "";
+    return { ...(category ? { category } : {}), ...(next ? { next } : {}) };
+  },
   component: VendorSignupPage,
   head: () =>
     pageHead({
@@ -25,6 +39,7 @@ export const Route = createFileRoute("/buying/vendors")({
 });
 
 function VendorSignupPage() {
+  const search = Route.useSearch();
   return (
     <SiteShell>
       <section className="border-b border-rule bg-cream">
@@ -92,8 +107,9 @@ function VendorSignupPage() {
           </Button>
         </div>
       </section>
+      <VendorPromise />
       <section className="mx-auto max-w-3xl px-5 py-12 md:px-8">
-        <VendorSignupForm />
+        <VendorSignupForm category={search.category ?? ""} next={search.next ?? ""} />
       </section>
     </SiteShell>
   );
@@ -116,9 +132,13 @@ function Field({
   );
 }
 
-function VendorSignupForm() {
+function VendorSignupForm({ category, next }: { category: string; next: string }) {
   const options = vendorCategoryOptions();
-  const [picked, setPicked] = useState<Set<string>>(new Set());
+  // Arriving from a catalog's price call, that catalog starts picked.
+  const [picked, setPicked] = useState<Set<string>>(
+    () => new Set(options.find((row) => row.category.id === category)?.subcategories.map((row) => row.key) ?? []),
+  );
+  const [linkSent, setLinkSent] = useState(false);
   const [states, setStates] = useState<Set<string>>(new Set());
   const [nationwide, setNationwide] = useState(false);
   const [error, setError] = useState("");
@@ -158,6 +178,11 @@ function VendorSignupForm() {
           nationwide,
           insured: value("insured"),
           notes: value("notes"),
+          about: value("about"),
+          traits: data.getAll("traits").map(String),
+          heardFrom: value("heardFrom"),
+          heardDetail: value("heardDetail"),
+          cameFrom: readFirstVisit(),
           agreed: Boolean(data.get("agreed")),
           termsVersion: VENDOR_TERMS_VERSION,
           hp: value("fax"),
@@ -168,6 +193,13 @@ function VendorSignupForm() {
         return;
       }
       setDone({ saved: result.saved, emailed: result.emailed });
+      // From a price call: email a sign-in link that comes back to it, so prices can go in now.
+      if (result.saved && next && !value("fax")) {
+        const link = await requestPortalLinkFn({ data: { email: value("email"), next } }).catch(() => null);
+        setLinkSent(Boolean(link?.ok));
+      }
+      // A filled honeypot is answered "saved" but nothing is saved; it is not a lead.
+      if (result.saved && !value("fax")) uugLead("vendor");
     } catch {
       setError(INQUIRY_UNREACHABLE);
     } finally {
@@ -179,6 +211,12 @@ function VendorSignupForm() {
     return (
       <InquiryDone saved={done.saved} emailed={done.emailed}>
         <h2 className="mt-5 font-display text-2xl">Thank you. Your sign-up is in.</h2>
+        {linkSent ? (
+          <p className="mt-3 max-w-prose text-ink">
+            Next: we emailed you a sign-in link. Open it on this device to enter your prices. Your
+            prices are listed once we have reviewed your company.
+          </p>
+        ) : null}
         <p className="mt-3 max-w-prose text-muted">
           We review each vendor before the first invitation. When a bid opens in a category and area
           you serve, you will get an email with a private link to quote.
@@ -342,8 +380,39 @@ function VendorSignupForm() {
         </div>
       </fieldset>
 
-      <Field label="Notes (optional)" htmlFor="vendor-notes">
+      <Field label="Tell buyers about your company (optional)" htmlFor="vendor-about">
+        <Textarea
+          id="vendor-about"
+          name="about"
+          rows={4}
+          maxLength={2000}
+          placeholder="Who you are, how long you have served churches and ministries, what you are known for."
+        />
+      </Field>
+
+      <VendorTraitsFieldset />
+
+      <Field label="Notes for United Under God (optional)" htmlFor="vendor-notes">
         <Textarea id="vendor-notes" name="notes" rows={4} />
+      </Field>
+
+      <Field label="How did you hear about us? (optional)" htmlFor="vendor-heard">
+        <select
+          id="vendor-heard"
+          name="heardFrom"
+          defaultValue=""
+          className="min-h-11 w-full rounded-md border border-rule bg-paper px-3 text-sm text-ink"
+        >
+          <option value="">Choose one</option>
+          {HEARD_FROM_OPTIONS.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Anything more about how you found us? (optional)" htmlFor="vendor-heard-detail">
+        <Input id="vendor-heard-detail" name="heardDetail" maxLength={200} />
       </Field>
 
       <label className="flex items-start gap-3 text-sm text-ink">

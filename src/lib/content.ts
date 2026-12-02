@@ -1,8 +1,8 @@
 export const NAV = [
   { to: "/", label: "The movement" },
+  { to: "/resources", label: "Resources" },
   { to: "/mission", label: "Live on Mission" },
   { to: "/pantry", label: "Vidalia pantry" },
-  { to: "/food-donors", label: "Stores" },
   { to: "/organizations", label: "For organizations" },
   { to: "/membership", label: "Member churches" },
   { to: "/bible", label: "Bible" },
@@ -261,9 +261,9 @@ export const APPS: {
     {
       slug: "church-sound-video",
       name: "Church sound, livestream & lighting",
-      href: "/church-av",
-      who: "Churches in Georgia, Florida, and South Carolina whose sound, stream, or lighting fights them every Sunday.",
-      blurb: "Sound, streaming, lighting, LED, and projection planned and installed for your sanctuary, with your volunteers trained. See past projects by state and city.",
+      href: "https://sanctuaryavl.unitedundergod.org/",
+      who: "Churches whose sound, stream, or lighting fights them every Sunday.",
+      blurb: "Sanctuary AVL: sound, streaming, lighting, LED, and projection planned and installed for your sanctuary, with your volunteers trained.",
     },
     {
       slug: "neighborly",
@@ -333,9 +333,23 @@ export const APPS: {
     {
       slug: "laser-engrave-market",
       name: "Laser Engrave Market",
-      href: "https://laser.unitedundergod.org",
+      href: "https://laser.engrave.market",
       who: "Anyone who needs a custom gift, product, or branded piece.",
       blurb: "Custom engraving for gifts, products, and business branding.",
+    },
+    {
+      slug: "partnerly",
+      name: "Partnerly",
+      href: "https://partnerly.unitedundergod.org",
+      who: "Local businesses that serve the same customers.",
+      blurb: "Give your customers a keepsake gift with your logo, shared with a neighboring business.",
+    },
+    {
+      slug: "remembered",
+      name: "Remembered",
+      href: "https://remembered.unitedundergod.org",
+      who: "Sellers who want to be remembered by the people they serve.",
+      blurb: "Engraved keepsake packs: their mark and a short message on the front, your contact on the back.",
     },
     {
       slug: "ideas",
@@ -350,6 +364,14 @@ export const APPS: {
       href: "https://appengine.unitedundergod.org",
       who: "Organizations with a problem a simple app could solve.",
       blurb: "Describe a problem. Get a working app built for it.",
+    },
+    {
+      slug: "commons",
+      name: "Commons",
+      href: "https://commons.unitedundergod.org",
+      who: "Cities, counties, and towns, and the residents they serve.",
+      blurb:
+        "A city and county website that keeps itself current: meetings and agendas, notices, bids, jobs, and records requests, entered once and taken down when their date passes. Start with a free website review.",
     },
   ],
 };

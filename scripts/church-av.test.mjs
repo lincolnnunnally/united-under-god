@@ -260,16 +260,12 @@ test("the hearing aid page is accurate and does not overclaim", () => {
     assert.match(page, term);
   }
   assert.match(page, /we’ll help you choose the right option/i);
-  assert.match(page, /\/\/ OWNER: confirm with installer before claiming install/);
+  // Owner, 2026-10-28: the installation team installs hearing loops. Auracast stays "help you choose".
+  assert.match(page, /Our installation team installs hearing loops/);
   assert.match(page, /religious organizations are (generally|largely) exempt/i);
   for (const file of SOURCES) {
     const text = readFileSync(file, "utf8");
-    assert.ok(
-      !/install(s|ed|ing)?\s+(a\s+|the\s+|your\s+)?(hearing\s+|induction\s+)?loops?\b|install(s|ed|ing)?\s+Auracast/i.test(
-        text,
-      ),
-      `${file} claims hearing loop or Auracast installation`,
-    );
+    assert.ok(!/install(s|ed|ing)?\s+Auracast/i.test(text), `${file} claims Auracast installation`);
     assert.ok(
       !/(churches|you) (are|is) (legally )?required to (provide|have|install)/i.test(text),
       `${file} says churches are legally required`,
@@ -335,7 +331,11 @@ test("the av confirmation email links only real planner problems, by their real 
   }
   // Only our own pages; never the installer's site, phone, or email.
   for (const url of confirm.match(/https?:\/\/[^\s"`]+/g) ?? []) {
-    assert.ok(url.startsWith("https://www.unitedundergod.org"), `outside link ${url}`);
+    assert.ok(
+      url.startsWith("https://www.unitedundergod.org") ||
+        url.startsWith("https://sanctuaryavl.unitedundergod.org"),
+      `outside link ${url}`,
+    );
   }
   assert.ok(!/[^\s@"`]+@[^\s@"`]+\.[a-z]{2,}/i.test(confirm), "no email address printed");
   assert.ok(!/\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/.test(confirm), "no phone number printed");
@@ -354,6 +354,11 @@ const LANDING = {
   blended: "blended",
   "livestream-ministry": "livestream",
   "new-building": "newbuild",
+  sound: "blended",
+  video: "livestream",
+  lighting: "modern",
+  "hearing-help": "traditional",
+  "led-wall": "modern",
 };
 
 test("every landing page has a route, a sitemap entry, and is checked", () => {
@@ -445,10 +450,16 @@ test("landing pages have unique SEO, real case studies, and the full set of sect
   }
 });
 
-test("each landing look is scoped to its page and readable", () => {
+test("each landing look is scoped to its page, readable, and in the site's look", () => {
   const css = read("src/styles.css");
-  for (const look of Object.values(LANDING)) {
-    assert.match(css, new RegExp(`\\.av-look-${look} \\{\\n\\s+--color-paper:`), `${look} tokens`);
+  const av = css.slice(css.indexOf("Church AV landing pages"));
+  // Owner (2026-10-28): every page wears the battle standard. A look keeps its
+  // picture and reading needs but never re-points the palette or the type.
+  assert.ok(!/\.av-look[^{]*\{[^}]*--color-(paper|ink|cream|forest|primary)\s*:/.test(av), "a look re-points the palette");
+  assert.ok(!/--font-display\s*:/.test(av), "a look sets its own display type");
+  assert.ok(!/Fraunces|Figtree/.test(av + read("src/lib/church-av-landing.ts")), "a look loads its own font");
+  for (const look of new Set(Object.values(LANDING))) {
+    assert.match(css, new RegExp(`\\.av-look-${look}[ ,.]`), `${look} still has its own picture`);
   }
   // Traditional: body at least 18px for older readers, no motion.
   const trad = css.slice(css.indexOf(".av-look-traditional {"));
@@ -463,7 +474,7 @@ test("each landing look is scoped to its page and readable", () => {
     if (!/\.tsx?$/.test(file)) continue;
     const rel = file.slice(ROOT.length + 1);
     if (
-      /church-av-landing\.tsx?$|routes\/church-av\/(traditional|modern|blended|livestream-ministry|new-building)\.tsx$/.test(
+      /church-av-landing\.tsx?$|routes\/church-av\/(traditional|modern|blended|livestream-ministry|new-building|sound|video|lighting|hearing-help)\.tsx$/.test(
         rel,
       )
     )
@@ -478,10 +489,11 @@ test("hub, help pages, and planner results link to the landing pages", () => {
   assert.match(comp, /Choose your direction/);
   assert.match(comp, /LANDING_STYLES\.map/);
   assert.match(comp, /LANDING_OUTCOMES\.map/);
+  assert.match(comp, /LANDING_COMPONENTS\.map/);
   const src = read("src/lib/church-av-landing.ts");
   for (const [help, slug] of [
     ["traditional-sanctuary-without-a-big-screen", "traditional"],
-    ["hearing-aids-squeal-or-echo", "traditional"],
+    ["hearing-aids-squeal-or-echo", "hearing-help"],
     ["livestream-keeps-dropping", "livestream-ministry"],
     ["planning-a-new-building", "new-building"],
   ]) {

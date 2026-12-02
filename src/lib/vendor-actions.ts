@@ -27,6 +27,11 @@ const signupInput = z.object({
   nationwide: z.boolean(),
   insured: z.string(),
   notes: z.string().optional().default(""),
+  heardFrom: z.string().max(200).optional().default(""),
+  heardDetail: z.string().max(400).optional().default(""),
+  cameFrom: z.string().max(600).optional().default(""),
+  about: z.string().max(4000).optional().default(""),
+  traits: z.array(z.string().max(40)).max(20).optional().default([]),
   agreed: z.boolean(),
   termsVersion: z.string(),
   /** Honeypot: people never see this field; a bot fills it. */

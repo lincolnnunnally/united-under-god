@@ -73,7 +73,7 @@ test("the weights are the owner's: service 50, price 35, support 15", () => {
 test("a perfect vendor scores 100 and each factor adds its weight", () => {
   const perfect = vendor({
     reviews: Array(50).fill(GOOD),
-    offer: { rebate: 2 + SUPPORT_FULL_POINTS, referral: null },
+    offer: { rebate: 10 + SUPPORT_FULL_POINTS, referral: null },
   });
   const score = scoreVendor(perfect, ["rebate"], TODAY);
   assert.ok(score.service > 0.98, "fifty perfect reviews and a clean record");
@@ -121,10 +121,10 @@ test("price: each item against the best quote; 20% above the best scores 0", () 
 
 test("support: points above the floor, full at the cap; the floor earns nothing", () => {
   assert.equal(supportScore(null, ["rebate"]), 0);
-  assert.equal(supportScore({ rebate: 2, referral: null }, ["rebate"]), 0);
-  assert.equal(supportScore({ rebate: 7, referral: null }, ["rebate"]), 0.5);
+  assert.equal(supportScore({ rebate: 10, referral: null }, ["rebate"]), 0);
+  assert.equal(supportScore({ rebate: 15, referral: null }, ["rebate"]), 0.5);
   assert.equal(supportScore({ rebate: 40, referral: null }, ["rebate"]), 1);
-  assert.equal(supportScore({ rebate: 12, referral: 10 }, ["rebate", "referral"]), 0.5);
+  assert.equal(supportScore({ rebate: 20, referral: 10 }, ["rebate", "referral"]), 0.5);
   assert.equal(supportScore({ rebate: 1, referral: null }, ["rebate"]), 0, "below the floor counts as nothing");
   assert.equal(supportScore({ rebate: 12, referral: 20 }, []), 0, "no fee kinds, no support");
 });
@@ -173,7 +173,7 @@ test("a vendor that raises its price to pay a bigger fee never outranks an other
 
 test("a higher fee at the same price does rank higher (fees count)", () => {
   const plain = vendor({ id: "plain", company: "A Plain" });
-  const generous = vendor({ id: "generous", company: "Z Generous", offer: { rebate: 6, referral: null } });
+  const generous = vendor({ id: "generous", company: "Z Generous", offer: { rebate: 14, referral: null } });
   const order = rankCatalog([plain, generous], ["rebate"], TODAY);
   assert.deepEqual(order.map((row) => row.id), ["generous", "plain"]);
   assert.ok(order[0]!.breakdown.points.support > 0);

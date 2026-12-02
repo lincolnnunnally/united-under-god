@@ -1,9 +1,11 @@
 import type { Sql } from "./db.ts";
+import { safePortalNext } from "./portal-next.ts";
 import { getSpendCategory, isLicensed } from "./church-spend.ts";
 import {
   TOKEN_SHAPE,
   cleanPlaces,
   cleanStates,
+  cleanTraits,
   cleanVendorCategories,
   cleanWebsite,
   describeCategories,
@@ -42,6 +44,8 @@ import { queueReportedReviewRequest } from "./review-store.ts";
  * passed in as a function, so nothing here sends on its own.
  */
 
+export { safePortalNext };
+
 export const PORTAL_PATH = "/buying/portal";
 export const SESSION_COOKIE = "uug_vendor_portal";
 /** A sign-in link works once, for this long. */
@@ -79,9 +83,11 @@ function bool(value: unknown) {
   return value === true || value === "t" || value === "true";
 }
 
-export function portalLinkPath(token: string) {
-  return `${PORTAL_PATH}?t=${token}`;
+export function portalLinkPath(token: string, next = "") {
+  const back = safePortalNext(next);
+  return `${PORTAL_PATH}?t=${token}${back ? `&next=${encodeURIComponent(back)}` : ""}`;
 }
+
 
 // ---------------------------------------------------------------------------
 // Sign-in
@@ -110,7 +116,7 @@ export function loginEmail(args: { company: string; contactName: string; link: s
  */
 export async function requestLoginLink(
   sql: Sql,
-  args: { email: string; ip: string; siteUrl: string; send: SendMail; now?: Date },
+  args: { email: string; ip: string; siteUrl: string; send: SendMail; now?: Date; next?: string },
 ): Promise<{ sent: boolean; reason: "" | "unknown" | "throttled" | "failed" }> {
   const email = args.email.trim().toLowerCase();
   if (!EMAIL.test(email) || email.length > 200) throw new Error("Enter the email you signed up with.");
@@ -138,7 +144,7 @@ export async function requestLoginLink(
   const mail = loginEmail({
     company: text(vendor.company),
     contactName: text(vendor.contact_name),
-    link: `${args.siteUrl}${portalLinkPath(token)}`,
+    link: `${args.siteUrl}${portalLinkPath(token, args.next)}`,
   });
   let outcome: { ok: boolean; error: string };
   try {
@@ -221,6 +227,8 @@ export async function endSession(sql: Sql, sessionToken: string) {
 
 export type ProfileInput = {
   description: string;
+  /** Keys of VENDOR_TRAITS. Omitted means unchanged. */
+  traits?: string[];
   website: string;
   phone: string;
   nationwide: boolean;
@@ -243,6 +251,7 @@ export async function saveProfile(
   const current = rows[0];
   if (!current) throw new Error("Your vendor record was not found.");
   const description = input.description.trim().slice(0, 2000);
+  const traits = input.traits === undefined ? list(current.traits) : cleanTraits(input.traits);
   const website = cleanWebsite(input.website);
   const phone = input.phone.trim();
   if (!phone) throw new Error("Enter a phone number.");
@@ -259,7 +268,8 @@ export async function saveProfile(
   const changed = categories.join("|") !== approved.join("|");
   await sql`
     update source_vendors set
-      description = ${description}, website = ${website}, phone = ${phone},
+      description = ${description}, traits = ${JSON.stringify(traits)}::jsonb,
+      website = ${website}, phone = ${phone},
       nationwide = ${nationwide}, states = ${JSON.stringify(states)}::jsonb,
       places = ${JSON.stringify(places)}::jsonb,
       requested_categories = ${JSON.stringify(changed ? categories : [])}::jsonb,
@@ -645,6 +655,7 @@ export type PortalView = {
     phone: string;
     website: string;
     description: string;
+    traits: string[];
     categories: string[];
     categoryNames: string[];
     requestedCategories: string[];
@@ -712,6 +723,7 @@ export async function readPortal(sql: Sql, vendorId: string, now = new Date()): 
       phone: text(row.phone),
       website: text(row.website),
       description: text(row.description),
+      traits: cleanTraits(list(row.traits)),
       categories,
       categoryNames: describeCategories(categories),
       requestedCategories: list(row.requested_categories),

@@ -8,12 +8,15 @@ import {
   RequestSection,
   TestimonialQuote,
 } from "@/components/church-av";
+import { BidPictures, BidRequest, BidSteps } from "@/components/church-av-bids";
 import { StageIllustration } from "@/components/church-av-stage";
 import { Button } from "@/components/ui/button";
 import { AV_PROCESS, INSTALLER_LINE } from "@/lib/church-av";
 import { churchConnectLinks, LANDING_CHURCHCONNECT } from "@/lib/church-av-churchconnect";
 import {
   getLanding,
+  LANDING_CAMPAIGNS,
+  LANDING_COMPONENTS,
   LANDING_OUTCOMES,
   LANDING_STYLES,
   landingPath,
@@ -24,9 +27,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * Shared sections for the church AV landing pages. Each page wraps itself in
- * <LandingLook>, which sets `av-look-<look>`: the colors, type, and spacing
- * for that page live in styles.css under that class and nowhere else, so the
- * rest of the site keeps its own look. The H1 and hero stay in each route.
+ * <LandingLook>, which sets `av-look-<look>`: the page's picture and reading
+ * needs live in styles.css under that class, in the site's own colors and
+ * type. The H1 and hero stay in each route.
  */
 
 export function LandingLook({ page, children }: { page: LandingPage; children: ReactNode }) {
@@ -55,6 +58,22 @@ export function LandingCrumbs({ page }: { page: LandingPage }) {
 
 /** "Plan your room" with the page's planner preset, plus the request anchor. */
 export function LandingActions({ page, className }: { page: LandingPage; className?: string }) {
+  if (page.campaign) {
+    // A campaign page asks for the bids first; the planner is the second step.
+    return (
+      <div className={cn("av-l-actions flex flex-col gap-3 sm:flex-row", className)}>
+        <Button asChild size="lg" className="av-l-cta">
+          <a href="#call">
+            Request a call
+            <ArrowRight className="size-4" />
+          </a>
+        </Button>
+        <Button asChild size="lg" variant="secondary" className="av-l-cta-alt">
+          <a href="#talk">Ask for three bids</a>
+        </Button>
+      </div>
+    );
+  }
   return (
     <div className={cn("av-l-actions flex flex-col gap-3 sm:flex-row", className)}>
       <Button asChild size="lg" className="av-l-cta">
@@ -222,7 +241,14 @@ export function LandingRequest({ page }: { page: LandingPage }) {
 
 /** Links to the other directions, at the foot of each landing page. */
 export function LandingOthers({ page }: { page: LandingPage }) {
-  const others = [...LANDING_STYLES, ...LANDING_OUTCOMES].filter((s) => s !== page.slug);
+  const others = [
+    ...LANDING_STYLES,
+    ...LANDING_OUTCOMES,
+    ...LANDING_COMPONENTS,
+    ...LANDING_CAMPAIGNS,
+  ].filter(
+    (s) => s !== page.slug,
+  );
   return (
     <section className="av-l-section av-l-others">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
@@ -244,19 +270,63 @@ export function LandingOthers({ page }: { page: LandingPage }) {
   );
 }
 
+/**
+ * "Problems this ends", beside the hero on the part-of-the-work pages (sound,
+ * video, lighting, hearing help). Colors come from the page's look.
+ */
+export function LandingPains({ page }: { page: LandingPage }) {
+  if (!page.pains?.length) return null;
+  return (
+    <div className="av-part-pains">
+      <p className="av-l-eyebrow">Problems this ends</p>
+      <ul className="mt-4 space-y-3">
+        {page.pains.map((pain) => (
+          <li key={pain} className="flex gap-3">
+            <span className="av-part-check" aria-hidden="true">
+              ✓
+            </span>
+            <span>{pain}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** Every section below the hero, in order. */
 export function LandingBody({ page }: { page: LandingPage }) {
   return (
     <>
       <LandingBenefits page={page} />
+      {page.campaign ? <BidPictures /> : null}
       <LandingStage page={page} />
+      {page.campaign ? <BidSteps /> : null}
       <LandingProof page={page} />
-      <LandingProcess />
+      {page.campaign ? null : <LandingProcess />}
       <LandingPlanBand page={page} />
       <LandingFaq page={page} />
       <LandingOthers page={page} />
       <ChurchConnectLinks links={churchConnectLinks(LANDING_CHURCHCONNECT[page.slug] ?? [])} />
-      <LandingRequest page={page} />
+      {page.campaign ? (
+        <>
+          <RequestSection
+            id="call"
+            heading="Questions first? We'll call you."
+            lead={
+              <p className="mt-4 text-muted">
+                Tell us a little about your room and the best number to reach you. We'll call to answer your
+                questions about an LED wall, lighting and sound: what size fits, what it takes, and what a
+                sensible next step looks like. Nothing here is a price or a quote, and there's no obligation.
+              </p>
+            }
+            submitLabel="Request a call"
+            source={{ path: landingPath(page), label: `Church AV — ${page.label} (call request)` }}
+          />
+          <BidRequest page={page} />
+        </>
+      ) : (
+        <LandingRequest page={page} />
+      )}
     </>
   );
 }
@@ -312,6 +382,12 @@ export function DirectionCards() {
         <ul className="mt-6 grid gap-6 md:grid-cols-2">
           {LANDING_OUTCOMES.map((slug) => card(slug, false))}
         </ul>
+        <h3 className="mt-12 text-2xl">Or start with one part of the work</h3>
+        <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {LANDING_COMPONENTS.map((slug) => card(slug, false))}
+        </ul>
+        <h3 className="mt-12 text-2xl">Ready for bids?</h3>
+        <ul className="mt-6 grid gap-6">{LANDING_CAMPAIGNS.map((slug) => card(slug, false))}</ul>
       </div>
     </section>
   );

@@ -6,9 +6,16 @@
  * no `@/` imports here.
  */
 
-/** The price, stated once. Pages print MEMBER_PRICE_LABEL; Stripe gets the cents. */
+/**
+ * Owner, 2026-11-18: membership is free until there are real visitors and real members. United Under God
+ * earns from what it provides (the buying program's vendor rebates and partner commissions), not dues.
+ * While this is true, becoming a member church is a form, not a payment: no Stripe checkout opens. The
+ * Stripe pieces below stay in place, unused, for the day the owner turns dues back on.
+ */
+export const MEMBERSHIP_FREE = true;
+/** The price, stated once. Pages print MEMBER_PRICE_LABEL; Stripe gets the cents (only when dues are on). */
 export const MEMBER_PRICE_CENTS = 2000;
-export const MEMBER_PRICE_LABEL = "$20 a month, per church";
+export const MEMBER_PRICE_LABEL = MEMBERSHIP_FREE ? "Free" : "$20 a month, per church";
 /** Stripe price lookup key used when STRIPE_MEMBER_PRICE_ID is not set. */
 export const MEMBER_PRICE_LOOKUP_KEY = "uug_member_church_monthly";
 export const MEMBER_PRODUCT_NAME = "United Under God member church";
@@ -93,8 +100,7 @@ export function stripeConfig(env: StripeEnv = process.env as StripeEnv): StripeC
 
 /**
  * A published buying-book entry, as the catalog pages read it. `locked` marks
- * an entry whose vendor and price were withheld because the viewer is not a
- * member church.
+ * an entry whose ordering details were withheld because the viewer is signed out.
  */
 export type GateableEntry = {
   id: string;
@@ -112,30 +118,49 @@ export type GateableEntry = {
 };
 
 /**
- * Fields a non-member may receive: what was priced, never by whom or for how
- * much. priceStatus ('current' | 'ended') says only whether a price term is
- * running, so an ended price is not shown as a current one.
+ * Fields anyone may receive (owner decision 2026-12-02: "have the prices and
+ * products fully public to everyone, but to see how to order these or to be
+ * able to order, they must sign up"). What was priced, by whom, for how much,
+ * and the vendor's product notes are public. How to order (the program
+ * reference, the price contact, the vendor's email) is not.
+ * priceStatus ('current' | 'ended') says whether a price term is running, so an
+ * ended price is not shown as a current one.
  */
-const OPEN_FIELDS = ["id", "title", "unit", "quantity", "category", "catalogItem", "publishedAt", "priceStatus"];
+const OPEN_FIELDS = [
+  "id",
+  "title",
+  "unit",
+  "quantity",
+  "category",
+  "catalogItem",
+  "publishedAt",
+  "priceStatus",
+  "vendorName",
+  "vendorId",
+  "unitPrice",
+  "notes",
+  "covenant",
+  "goodThrough",
+];
 
 /**
- * Strip vendor, price, notes, and vendor standing from one entry. Built from
- * an allow-list, so a field added to the book later is withheld by default.
+ * Strip the ordering details from one entry. Built from an allow-list, so a
+ * field added to the book later is withheld by default.
  */
 export function lockEntry<T extends GateableEntry>(entry: T): T {
   const open: Record<string, unknown> = {};
   for (const key of OPEN_FIELDS) if (key in entry) open[key] = entry[key];
   return {
-    ...open,
     vendorName: "",
     unitPrice: "",
     notes: "",
     covenant: false,
+    ...open,
     locked: true,
   } as unknown as T;
 }
 
-/** Entries for a viewer: untouched for a member church, locked otherwise. */
+/** Entries for a viewer: untouched for a signed-in account, ordering details withheld otherwise. */
 export function entriesForViewer<T extends GateableEntry>(entries: T[], member: boolean): T[] {
   return member ? entries : entries.map(lockEntry);
 }

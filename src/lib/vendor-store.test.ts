@@ -6,6 +6,8 @@ import type { Sql } from "./db.ts";
 import { bidTemplate } from "./church-spend.ts";
 import { createBid, readDesk, setBidStatus } from "./source-store.ts";
 import {
+  HEARD_FROM_OPTIONS,
+  vendorSignupNotice,
   bidLinkPath,
   cleanVendorCategories,
   cleanVendorSignup,
@@ -20,12 +22,14 @@ import {
   readInvitedBid,
   sendInvites,
   submitOnlineQuote,
+  traitLabels,
   updateVendor,
   vendorCategoryOptions,
   type SendMail,
   type VendorSignupInput,
 } from "./vendor-store.ts";
 import { VENDOR_TERMS_VERSION } from "./vendor-terms.ts";
+import { freshProgramDb } from "./program-test-db.ts";
 import { ATTESTED } from "./program-test-db.ts";
 
 const SITE = "https://www.unitedundergod.org";
@@ -53,6 +57,7 @@ async function fresh() {
     "0006_source_bid_category.sql",
     "0007_source_vendors.sql",
     "0012_program_price_honor.sql",
+    "0016_vendor_heard_from.sql",
   ]) {
     await pg.exec(readFileSync(new URL(`../../migrations/${file}`, import.meta.url), "utf8"));
   }
@@ -192,6 +197,34 @@ test("terms acceptance is stored with version, time, and IP; no duplicate rows",
   assert.equal((await listVendors(sql)).length, 1);
 });
 
+test("how they heard about us (owner, 2026-11-18): kept with the sign-up and shown in the notice", async () => {
+  const sql = await fresh();
+  const vendor = cleanVendorSignup(
+    signup({
+      heardFrom: "A church told me",
+      heardDetail: " First Baptist \n Vidalia ",
+      cameFrom: "from google.com, landed on /buying/sell-to-churches, 2026-11-18",
+    }),
+  );
+  assert.equal(vendor.heardFrom, "A church told me: First Baptist   Vidalia");
+  assert.equal(vendor.cameFrom, "from google.com, landed on /buying/sell-to-churches, 2026-11-18");
+  const { id } = await createVendor(sql, vendor, { ip: "198.51.100.7" });
+  const [row] = await sql<{ heard_from: string; came_from: string }>`
+    select heard_from, came_from from source_vendors where id = ${id}`;
+  assert.equal(row?.heard_from, "A church told me: First Baptist   Vidalia");
+  assert.equal(row?.came_from, vendor.cameFrom);
+  const notice = vendorSignupNotice(vendor, { id, duplicate: false, ip: "198.51.100.7", acceptedAt: "x" });
+  assert.match(notice.text, /How they heard about us: A church told me: First Baptist/);
+  assert.match(notice.text, /Where their browser first came from: from google\.com/);
+  // optional: an answer not on the list is not kept as a choice, and nothing given reads as not given
+  assert.equal(cleanVendorSignup(signup({ heardFrom: "<script>" })).heardFrom, "");
+  const none = cleanVendorSignup(signup());
+  assert.equal(none.heardFrom, "");
+  assert.match(vendorSignupNotice(none, { id, duplicate: false, ip: "", acceptedAt: "x" }).text,
+    /How they heard about us: \(not given\)/);
+  assert.ok(HEARD_FROM_OPTIONS.includes("Google or another search engine"));
+});
+
 // --- matching ----------------------------------------------------------------
 
 test("matching: approved only, by category/subcategory and by state", () => {
@@ -231,6 +264,24 @@ test("matching: approved only, by category/subcategory and by state", () => {
     "ga-toner",
   ]);
   assert.deepEqual(ids({ category: "", subcategory: "", area: "" }), []);
+});
+
+test("cities and ZIP codes are notes, not a harder geographic gate", () => {
+  const bid = { category: "printing-copiers", subcategory: "toner-ink", area: "GA" };
+  const base = {
+    status: "approved" as const,
+    categories: ["printing-copiers/toner-ink"],
+    states: ["GA"],
+    nationwide: false,
+  };
+  const matched = matchVendors(
+    [
+      { ...base, id: "savannah", places: ["Savannah"] },
+      { ...base, id: "vidalia", places: ["30474"] },
+    ],
+    bid,
+  ).map((row) => row.id);
+  assert.deepEqual(matched.sort(), ["savannah", "vidalia"]);
 });
 
 // --- invitations -------------------------------------------------------------
@@ -486,7 +537,7 @@ test("invitation email: link, terms, fees from config, and the owner's copy rule
   });
   assert.match(email.text, /\/buying\/bids\/b1\?t=TOKEN/);
   assert.match(email.text, /\/buying\/vendor-terms/);
-  assert.match(email.text, /rebate of at least 2%/);
+  assert.match(email.text, /rebate of at least 10%/);
   assert.match(email.text, /referral fee of at least 10%/);
   assert.match(email.text, /These are minimums; you may offer more by category/);
   assert.match(email.text, /https:\/\/www\.unitedundergod\.org\/buying\/portal/);
@@ -494,4 +545,29 @@ test("invitation email: link, terms, fees from config, and the owner's copy rule
   assert.ok(!/\bAI\b/.test(email.text));
   assert.ok(!/lowest|cheapest|best price|guarantee/i.test(email.text));
   assert.ok(!/\bmembers?(hip)?\b/i.test(email.text));
+});
+
+test("about and traits (owner, 2026-12-02): kept with the sign-up, unknown traits dropped", async () => {
+  const sql = await freshProgramDb();
+  const clean = cleanVendorSignup({
+    company: "Hartwell & Sons Supply",
+    contactName: "Ann Hartwell",
+    email: "ann@hartwell.example",
+    phone: "912-555-0100",
+    categories: ["office-supplies"],
+    states: ["GA"],
+    nationwide: false,
+    insured: "yes",
+    about: "  Three generations serving churches in south Georgia.  ",
+    traits: ["christian-owned", "family-owned", "made-up", "family-owned"],
+    agreed: true,
+    termsVersion: VENDOR_TERMS_VERSION,
+  });
+  assert.equal(clean.about, "Three generations serving churches in south Georgia.");
+  assert.deepEqual(clean.traits, ["family-owned", "christian-owned"], "list order, no repeats, known keys only");
+  const { id } = await createVendor(sql, clean, { ip: "" });
+  const rows = await sql<{ description: string; traits: string[] }>`select description, traits from source_vendors where id = ${id}`;
+  assert.equal(rows[0]!.description, "Three generations serving churches in south Georgia.");
+  assert.deepEqual(rows[0]!.traits, ["family-owned", "christian-owned"]);
+  assert.deepEqual(traitLabels(["christian-owned", "family-owned"]), ["Family-owned", "Christian-owned"]);
 });

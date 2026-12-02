@@ -54,6 +54,10 @@ function SignedInRedirect() {
 function LoginPage() {
   const { user, isPending } = useCurrentUserState();
   const [mode, setMode] = useState<"in" | "create">("in");
+  // `/login?mode=create` opens on "Create an account" (the catalogs' free-account links).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "create") setMode("create");
+  }, []);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

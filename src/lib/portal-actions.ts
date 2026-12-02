@@ -106,7 +106,14 @@ async function readAll(vendorId: string): Promise<PortalRead> {
 
 /** Public. The same answer whether or not the email is on the vendor list. */
 export const requestPortalLinkFn = createServerFn({ method: "POST" })
-  .validator(z.object({ email: z.string().max(400), hp: z.string().optional().default("") }))
+  .validator(
+    z.object({
+      email: z.string().max(400),
+      hp: z.string().optional().default(""),
+      /** A buying page to return to after signing in (checked by safePortalNext). */
+      next: z.string().max(200).optional().default(""),
+    }),
+  )
   .handler(async ({ data }): Promise<{ ok: true } | { ok: false; error: string }> => {
     if (data.hp) return { ok: true };
     try {
@@ -115,6 +122,7 @@ export const requestPortalLinkFn = createServerFn({ method: "POST" })
         ip: await callerIp(),
         siteUrl: SITE_URL,
         send: mail,
+        next: data.next,
       });
       if (out.reason === "failed") console.error("[portal] sign-in email failed");
       return { ok: true };
@@ -172,6 +180,7 @@ export const savePortalProfileFn = createServerFn({ method: "POST" })
   .validator(
     z.object({
       description: z.string().max(4000),
+      traits: z.array(z.string().max(40)).max(20).optional(),
       website: z.string().max(400),
       phone: z.string().max(100),
       nationwide: z.boolean(),
@@ -197,9 +206,15 @@ export const setPortalOfferFn = createServerFn({ method: "POST" })
 export const acceptPortalTermsFn = createServerFn({ method: "POST" })
   .validator(z.object({ agreed: z.boolean(), termsVersion: z.string().max(20) }))
   .handler(async ({ data }) =>
-    portalWrite(async (vendorId) =>
-      acceptTermsInPortal(await portalSql(), vendorId, { ...data, ip: await callerIp() }),
-    ),
+    portalWrite(async (vendorId) => {
+      const sql = await portalSql();
+      await acceptTermsInPortal(sql, vendorId, { ...data, ip: await callerIp() });
+      // Open-call prices that waited for the current terms are listed now.
+      const { publishVendorOpenCalls } = await import("@/lib/open-calls");
+      await publishVendorOpenCalls(sql, vendorId).catch((err) => {
+        console.error("[portal] open-call publish failed:", err instanceof Error ? err.message : err);
+      });
+    }),
   );
 
 export const submitPortalReportFn = createServerFn({ method: "POST" })

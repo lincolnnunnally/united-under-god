@@ -39,6 +39,8 @@ function entry(overrides: Partial<GateableEntry> = {}): GateableEntry {
     covenant: true,
     vendorId: "vendor-42",
     vendorEmail: "dana@acme.example",
+    referenceCode: "UUG-2026-0142",
+    priceContact: { name: "Pat Price", title: "Sales manager", email: "pat@acme.example", phone: "(555) 010-2001" },
     ...overrides,
   };
 }
@@ -47,16 +49,19 @@ function entry(overrides: Partial<GateableEntry> = {}): GateableEntry {
 // The member gate, server side
 // ---------------------------------------------------------------------------
 
-test("a non-member never receives the vendor, the price, notes, or vendor standing", () => {
+test("signed out: the price, the vendor, and the product are public; how to order is not", () => {
   const [locked] = entriesForViewer([entry()], false);
   const wire = JSON.stringify(locked);
-  for (const secret of ["Acme", "61.25", "555", "acme.example", "Dana", "net-30", "vendor-42"]) {
+  for (const secret of ["dana@acme.example", "UUG-2026-0142", "Pat Price"]) {
     assert.ok(!wire.includes(secret), `leaked ${secret}: ${wire}`);
   }
+  assert.ok(!("vendorEmail" in locked) && !("priceContact" in locked) && !("referenceCode" in locked));
   assert.equal(locked.locked, true);
-  assert.equal(locked.covenant, false);
-  // What was priced stays public, so the catalog can say "Group price".
+  // Owner decision 2026-12-02: prices and products are public to everyone.
   assert.equal(locked.title, "Black toner, 58A");
+  assert.equal(locked.unitPrice, "61.25");
+  assert.match(String(locked.vendorName), /Acme Office Supply/);
+  assert.equal(locked.covenant, true);
   assert.equal(locked.catalogItem, "toner");
   assert.equal(locked.category, "office-supplies");
 });
