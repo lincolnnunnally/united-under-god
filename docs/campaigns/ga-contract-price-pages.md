@@ -34,3 +34,18 @@ Solutions, Chastain's, Patterson Pope.
 - John Deere tractors and mowers: https://www.deere.com/assets/pdfs/region-4/industries/government-and-military-sales/contracts/state/ga/ga_99999_001_spd0000177_0026.pdf (12-23% off MSRP; quotes through the local dealer)
 - MSC: https://www.mscdirect.com/industries/public-sector/state-local-government/georgia (discount off catalog, no public list)
 - Paint is Sherwin-Williams and PPG only; no Georgia painting contractor was found.
+
+## Technology, printers and copiers, energy
+
+- Canon (printers and MFDs): https://downloads.canon.com/state-local-government-solutions/Contracts/Georgia/index.html (end-user price list, reseller list, dealer list)
+- HP PCs: https://hp2b.hp.com/wcsstore/JukeboxSAS/psmarketing/HP2B/ga/GA_pricelist.zip
+- Cisco: price and reseller lists on its Georgia contract pages (georgia-NEIT-11/pricelist.html)
+- Check Point: https://www.checkpoint.com/industry/government-state-local-security/contracts/georgia/
+- Extreme Networks: catalog with prices on its Georgia-2024 page
+- Ruckus: https://www.ruckusnetworks.com/da/sled-state-of-georgia/
+- Juniper: https://www.juniper.net/us/en/partners/pricing/georgia-state.html
+- HPE: public Georgia catalog at buy.hpe.com
+- DOAS posts monthly liquid propane net average price PDFs.
+
+Contacts taken from older DOAS documents (2017-2022 announcements and contact lists) may be out of date;
+those rows say so in their notes.
