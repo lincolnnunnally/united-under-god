@@ -61,3 +61,16 @@ test("each email row says who hosts the recipient's mail", () => {
   const [row] = buildRows([{ category: "office-supplies", company: "Acme", email: "Sales@ACME.example" }], catalogs, [], hosts);
   assert.equal(row.mail_host, "google");
 });
+
+test("a company in two catalogs gets one note", () => {
+  const rows = buildRows(
+    [
+      { category: "office-supplies", company: "Gaspard", email: "sales@gaspard.example" },
+      { category: "furniture", company: "Gaspard", email: "sales@gaspard.example" },
+    ],
+    catalogs,
+  );
+  assert.equal(rows.filter((r) => r.body).length, 1);
+  assert.match(rows[1].how, /^same company as the office-supplies note/);
+  assert.match(rows[1].how, /\/buying\/prices\/furniture/);
+});

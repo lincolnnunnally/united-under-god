@@ -194,7 +194,28 @@ export function buildRows(sourceRows, catalogMap, previous = [], hosts = new Map
       campaign_status: status.get(key) || "not_sent",
     });
   }
-  return out;
+  return oneNotePerCompany(out);
+}
+
+/**
+ * A company listed under two catalogs (or one inbox shared by both) gets one note, not two: the later row keeps its
+ * contact details but no body, and says which catalog's note to send instead. Add the second link to that note.
+ */
+export function oneNotePerCompany(rows) {
+  const first = new Map();
+  for (const row of rows) {
+    if (!row.body) continue;
+    const keys = [`c:${row.company.toLowerCase()}`, row.to ? `e:${row.to.toLowerCase()}` : ""].filter(Boolean);
+    const earlier = keys.map((k) => first.get(k)).find(Boolean);
+    if (earlier) {
+      row.subject = "";
+      row.body = "";
+      row.how = `same company as the ${earlier.catalog} note: send that one, adding ${SITE}/buying/prices/${row.catalog}`;
+      continue;
+    }
+    for (const k of keys) first.set(k, row);
+  }
+  return rows;
 }
 
 function main() {
