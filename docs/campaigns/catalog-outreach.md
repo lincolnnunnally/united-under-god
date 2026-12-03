@@ -1,18 +1,37 @@
-# Buying catalog outreach: vendors first, then associations
+# Buying catalog outreach: churches, associations and vendors at the same time
 
 Owner, 2026-12-02: "We're going to start using emails as something personal or something short and
-sweet." Two emails:
+sweet." The emails:
 
 1. **From United Under God, to dealers and manufacturers:** would you like to sell to this
    segment? Here's a link to enter your best prices. Not one winner; competitors are invited too.
 2. **From ChurchConnect, to associations:** the buying catalogs, and the prices we are gathering,
    are free for them and their churches inside ChurchConnect.
+3. **From United Under God, to copier leasing companies** (added 2026-12-03, below): sign the
+   program's lease terms once, for every program lease.
+4. **To churches** (added 2026-12-03, below): the catalogs are open to them.
 
-## Order: vendors first
+Statewide bodies (state conventions, dioceses, conferences) have their own note and list:
+ChurchConnect `docs/outreach/STATE_BODIES_BUYING_PROGRAM.md`.
 
-Associations should open a catalog that already has prices in it. Write to vendors first (two to
-three weeks), then associations, starting with the catalogs that have the most vendors priced
-(`/buying/prices` shows the count on each catalog).
+## Order: all at once (owner, 2026-12-03)
+
+The first plan (2026-12-02) wrote to vendors for two to three weeks before associations, so that
+associations would open a catalog with prices already in it. The owner changed this on 2026-12-03:
+
+> "All this is managed through United Under God but available through other channels like
+> ChurchConnect, Operate, Commons, etc. Once this is in the works we need to email churches,
+> associations (local and statewide) about participating and simultaneously contact dealers of these
+> various products and services about signing up."
+
+So write to churches, local associations, statewide bodies, dealers and leasing companies in the same
+weeks. Each side is the reason the other joins: a statewide body's support is what makes a maker
+publish a price, and dealers listing is what gives churches something to see. Never tell one side the
+other has already signed: say who we are asking, not who has said yes.
+
+"Once this is in the works" for copiers means: the program terms are on `/buying/printing-copiers`
+(done 2026-12-03), and the lease addendum (`docs/buying/copier-lease-addendum.md`) has been through a
+lawyer before any leasing company is asked to sign it.
 
 ## How to send
 
@@ -88,6 +107,63 @@ contacts from the Georgia Baptist AMS public address list). Each note filled in:
 ChurchConnect `docs/outreach/ga-baptist-ams-catalog-emails.csv`. The five associations in the August
 ChurchConnect pilot (Mid-State, Laurens, Dodge, Ebenezer, Washington) get this note too; it is a
 different offer.
+
+## Email 3: to a copier leasing company (from United Under God)
+
+Most copier leases are written by the dealer but owned by a leasing company (a maker's finance arm,
+a bank, or an independent lessor), even when the dealer's name is on the form. The leasing company has
+to agree to the program's end-of-term terms. Ask it once, for every program lease. The list is
+`docs/campaigns/copier-lessors.csv`. **Send only after a lawyer has reviewed the addendum.**
+
+**Subject:** Month-to-month end of term on church copier leases
+
+> Hi {first name},
+>
+> I'm Lincoln Nunnally with United Under God. We run a buying program for churches with published
+> copier prices: a church sees the price, the per-page rates and its monthly payment before it calls a
+> dealer, and the dealer only schedules delivery and completes the lease.
+>
+> The program has one lease term that matters most to churches: when the term ends, the lease goes
+> month to month at the same payment, with no automatic renewal and no penalty for keeping the copier
+> longer. Most leasing companies already offer that as an end-of-term option when a lease is set up.
+>
+> Would {company} agree to that option on every lease that carries our program reference, so dealers
+> don't have to arrange it one lease at a time? It's a one-page agreement, and I'd be glad to send it.
+> It would also help to publish your rate factors beside the prices, so churches see a real monthly
+> payment.
+>
+> Thank you,
+> Lincoln Nunnally
+> United Under God · 703 Green Street, Vidalia, GA 30474
+> If you'd rather not hear from us, reply "no thanks" and we won't write again.
+
+Attach Part A of the addendum once it has been through a lawyer.
+
+## Email 4: to a church (from ChurchConnect)
+
+The list is the ChurchConnect church directory. Follow ChurchConnect `docs/outreach/OUTREACH_PLAN.md`
+(start small, scale what works) and its suppression list.
+
+**Subject:** Copier prices you can see before you call
+
+> Hi {first name},
+>
+> I'm Lincoln Nunnally with ChurchConnect. Most churches lease a copier without ever seeing a price
+> list, and many are still paying on a lease that renewed itself.
+>
+> With United Under God we keep free buying catalogs for churches. In the copier catalog the price and
+> per-page rates are published, nobody needs to negotiate with a sales rep, and when the lease ends it
+> goes month to month with no penalty for keeping the copier:
+> https://www.unitedundergod.org/buying/printing-copiers
+>
+> When is {church}'s copier lease up? If it's within the year, I'm glad to help you compare.
+>
+> Lincoln Nunnally
+> ChurchConnect · 703 Green Street, Vidalia, GA 30474
+> If you'd rather not hear from us, reply "no thanks" and we won't write again.
+
+Don't send this note until at least one copier dealer has published a price in the catalog, so the
+link shows what it promises.
 
 ## What to record
 
