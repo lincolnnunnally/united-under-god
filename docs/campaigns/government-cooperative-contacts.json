@@ -1,0 +1,74 @@
+[
+  {"name":"Georgia Department of Administrative Services - State Purchasing Division","kind":"state_agency","website":"https://doas.ga.gov/state-purchasing","phone":"404-657-6000","address":"200 Piedmont Ave SE, Suite 1804W, Atlanta, GA 30334",
+   "decision_makers":[
+     {"name":"Carrie Steele","title":"Deputy Commissioner of State Purchasing","email":"","phone":"","source_url":"https://doas.ga.gov/sites/default/files/2026-06/SPD%20Official%20Announcement%2026%2008%20GPM%20Updates%20for%20GA%20AT%20WORK%20Executed.pdf"},
+     {"name":"Duane Tomlinson","title":"Contract Manager III - IT (manages statewide contract 99999-001-SPD0000207 Single-Use Printers and Multifunction Devices)","email":"duane.tomlinson@doas.ga.gov","phone":"404-850-4075","source_url":"https://doas.ga.gov/sites/default/files/2024-10/Report%20of%20Active%20Statewide%20Contracts%2010152024.pdf"},
+     {"name":"Vagillia Jackson","title":"SWC (Statewide Contracts) Group Manager","email":"vagillia.jackson@doas.ga.gov","phone":"404-656-0931","source_url":"https://doas.ga.gov/sites/default/files/2024-10/Report%20of%20Active%20Statewide%20Contracts%2010152024.pdf"},
+     {"name":"Contract Management Team","title":"Team mailbox","email":"contract.management@doas.ga.gov","phone":"","source_url":"https://doas.ga.gov/sites/default/files/2024-10/Report%20of%20Active%20Statewide%20Contracts%2010152024.pdf"},
+     {"name":"Procurement Help Desk","title":"Help desk","email":"procurementhelp@doas.ga.gov","phone":"404-657-6000","source_url":"https://doas.ga.gov/state-purchasing/FAQ"}],
+   "notes":"Owns statewide MFD contract SPD0000207 (BTek, Kyocera, HP, Ricoh, Toshiba, Xerox, Canon, Sharp; 4/28/2025-1/5/2027). DOAS says counties, cities and school districts may buy from statewide contracts (O.C.G.A. 50-5-100). Report file dated 10152024 is actually the 7/27/2026 edition."},
+  {"name":"Georgia Municipal Association (GMA)","kind":"association","website":"https://www.gacities.com","phone":"404-688-0472","address":"201 Pryor Street SW, Atlanta, GA 30303",
+   "decision_makers":[
+     {"name":"Larry Hanson","title":"CEO and Executive Director","email":"","phone":"404-688-0472","source_url":"https://www.gacities.com/about-gma/meet-the-gma-ceo-and-executive-director"},
+     {"name":"Jim Thornton","title":"Deputy Executive Director","email":"","phone":"","source_url":"https://www.gacities.com/articles/advocates-for-georgias-cities-meet-the-georgia-municipal-associations"}],
+   "notes":"Runs Home Depot Government Solutions program on US Communities contracts (#16154, #170009) letting cities buy without RFPs, and a Direct Lease Program (100% financing of eligible essential equipment; copier eligibility not confirmed). Toll-free 888-488-4462. No published individual emails found."},
+  {"name":"ACCG - Association County Commissioners of Georgia","kind":"association","website":"https://www.accg.org","phone":"404-522-5022","address":"191 Peachtree St NE, Suite 700, Atlanta, GA 30303",
+   "decision_makers":[
+     {"name":"Dave Wills","title":"Executive Director","email":"dwills@accg.org","phone":"404-522-5022","source_url":"https://www.accg.org/staff.php"},
+     {"name":"Clint Mueller","title":"Deputy Director","email":"cmueller@accg.org","phone":"","source_url":"https://www.accg.org/staff.php"},
+     {"name":"Bill Twomey","title":"Director of County Consulting Services","email":"btwomey@accg.org","phone":"(404) 710-1981","source_url":"https://www.accg.org/staff.php"},
+     {"name":"Brent Williams","title":"County Consulting Services Associate: Business Development and Customer Relations (ACCG contact for purchasing programs)","email":"bwilliams@accg.org","phone":"(229) 942-4363","source_url":"https://www.accg.org/staff.php"}],
+   "notes":"Purchasing page promotes U.S. Communities (now OMNIA Partners) volume pricing and GovDeals surplus: https://www.accg.org/purchasingandsurplus.php"},
+  {"name":"Heart of Georgia Altamaha Regional Commission (HOGARC)","kind":"regional_commission","website":"https://www.hogarc.org","phone":"912-367-3648","address":"331 W Parker Street, Baxley, GA 31513 (also 5405 Oak Street, Eastman, GA 31023, 478-374-4771)",
+   "decision_makers":[
+     {"name":"Brett Manning","title":"Executive Director","email":"bmanning@hogarc.org","phone":"912-367-3648","source_url":"https://dca.georgia.gov/document/plans/hoga-regional-plan-update-2024/download"},
+     {"name":"Carla Mills","title":"Finance Director","email":"","phone":"","source_url":"https://www.hogarc.org/about/commission_staff.php"},
+     {"name":"Anna Weaver","title":"Regional Planning Director","email":"aweaver@hogarc.org","phone":"","source_url":"https://dca.georgia.gov/document/plans/hoga-regional-plan-update-2024/download"}],
+   "notes":"Serves 17 counties incl. Toombs (Lyons, Vidalia) and Tattnall (Collins). Names confirmed on hogarc.org staff page; emails come from DCA-hosted HOGARC plan documents, not hogarc.org. No purchasing service listed."},
+  {"name":"Atlanta Regional Commission (ARC)","kind":"regional_commission","website":"https://atlantaregional.org","phone":"404.463.3100","address":"229 Peachtree St NE, Suite 100, Atlanta, GA 30303",
+   "decision_makers":[
+     {"name":"Anna Roach","title":"Executive Director & CEO","email":"","phone":"404.463.3100","source_url":"https://atlantaregional.org/about-arc/anna-roach-arc-executive-director"}],
+   "notes":"Rockdale County is one of ARC's 11 member counties (not Northeast Georgia RC)."},
+  {"name":"Georgia Association of Regional Commissions (GARC)","kind":"association","website":"https://garc.ga.gov","phone":"","address":"",
+   "decision_makers":[],
+   "notes":"Umbrella for Georgia's 12 regional commissions. No named contact verified."},
+  {"name":"Governmental Procurement Association of Georgia (GPAG), NIGP chapter","kind":"association","website":"https://gpag.clubexpress.com","phone":"","address":"",
+   "decision_makers":[
+     {"name":"GPAG general","title":"Events / info mailbox","email":"info@gpag.net","phone":"","source_url":"https://gpag.clubexpress.com/content.aspx?page_id=3"},
+     {"name":"GPAG membership","title":"Membership mailbox","email":"membership@gpag.net","phone":"","source_url":"https://gpag.clubexpress.com/content.aspx?page_id=3"}],
+   "notes":"Georgia public purchasing officers' association. Officers not published."},
+  {"name":"Georgia School Boards Association (GSBA)","kind":"association","website":"https://www.gsba.com","phone":"770-822-3640","address":"5120 Sugarloaf Parkway, Lawrenceville, GA 30043",
+   "decision_makers":[
+     {"name":"Valarie Wilson","title":"Executive Director","email":"","phone":"","source_url":"https://ballotpedia.org/Georgia_School_Boards_Association"}],
+   "notes":"Address and phone from a third-party profile (unverified). No purchasing program found; GASBO (school business officials) may be the better school channel (not researched)."},
+  {"name":"City of Lyons","kind":"city","website":"https://www.lyonsga.gov","phone":"912-526-3626","address":"161 NE Broad Street, Lyons, GA 30436",
+   "decision_makers":[
+     {"name":"Jason Hall","title":"City Manager","email":"jhall@lyonsga.gov","phone":"(912) 526-3626","source_url":"https://www.lyonsga.gov/government/city_council_leadership.php"},
+     {"name":"Chaquandra Hudson","title":"City Clerk","email":"chudson@lyonsga.gov","phone":"(912) 526-3626","source_url":"https://www.lyonsga.gov/government/city_council_leadership.php"},
+     {"name":"Willis D. NeSmith, Jr","title":"Mayor","email":"wnesmith@lyonsga.gov","phone":"(912) 526-8606","source_url":"https://www.lyonsga.gov/government/city_council_leadership.php"}],
+   "notes":"No separate purchasing office found. Lynn Rowland (former clerk) retired per city homepage, Aug 2026."},
+  {"name":"City of Vidalia","kind":"city","website":"https://vidaliaga.gov","phone":"(912) 537-7661","address":"302 E First St., Suite C, Vidalia, GA 30474 (P.O. Box 280, Vidalia, GA 30475)",
+   "decision_makers":[
+     {"name":"Josh Beck","title":"City Manager","email":"jbeck@vidaliaga.gov","phone":"912-537-3979","source_url":"https://vidaliaga.gov/?p=752"},
+     {"name":"Shannon Renteria","title":"Finance Director","email":"","phone":"912-537-7661","source_url":"https://vidaliaga.gov/?p=765"},
+     {"name":"Kellie Murray","title":"City Clerk","email":"kmurray@vidaliaga.gov","phone":"912-537-8718","source_url":"https://vidaliaga.gov/?p=471"}],
+   "notes":"Org chart shows a Procurement box but no named buyer found."},
+  {"name":"Toombs County","kind":"county","website":"https://toombscountyga.gov","phone":"912-526-3311","address":"100 Courthouse Square, Lyons, GA 30436",
+   "decision_makers":[
+     {"name":"John M. Jones","title":"County Manager","email":"tccommissioners@gmail.com","phone":"912-526-3311","source_url":"https://toombscountyga.gov/county-manager/"},
+     {"name":"Helen Harris","title":"County Clerk","email":"tccommissioners@gmail.com","phone":"912-526-3311","source_url":"https://toombscountyga.gov/county-clerk/"}],
+   "notes":"The only published email is the shared tccommissioners@gmail.com address. Jones confirmed as County Manager in 2026 board minutes. Fax 912-526-1004."},
+  {"name":"Rockdale County","kind":"county","website":"https://www.rockdalecountyga.gov","phone":"(770) 278-7555","address":"958 Milstead Ave., Room 300, Conyers, GA 30012 (Finance Dept./Procurement)",
+   "decision_makers":[
+     {"name":"Procurement Manager / Procurement Buyer (unnamed on current page)","title":"Finance Department - Procurement","email":"","phone":"(770) 278-7555","source_url":"https://www.rockdalecountyga.gov/procurement-division-bid-opportunities"},
+     {"name":"Tina Malone, CPPB, CPPO","title":"Purchasing & Procurement Manager (as of 2023 RFP; not on current page - verify)","email":"tina.malone@rockdalecountyga.gov","phone":"770-278-7552","source_url":"https://rockdalecountyga.gov/wp-content/uploads/2023/05/RFP-23-11-RCJAC-Final.pdf"}],
+   "notes":"Bids posted on BidNet Direct (https://www.bidnetdirect.com/georgia/rockdalecounty). Member of Atlanta Regional Commission. Fax (770) 278-8910; main county line (770) 278-7000."},
+  {"name":"Rockdale County Public Schools","kind":"school","website":"https://rockdaleschools.org","phone":"(770) 860-4295","address":"",
+   "decision_makers":[
+     {"name":"Marki Dixon","title":"Director of Purchasing","email":"mdixon@rockdale.k12.ga.us","phone":"(770) 860-4295","source_url":"https://rockdaleschools.org/departments/financial_services/Purchasing"}],
+   "notes":"Email from 2024 bid documents surfaced in search; verify before use."},
+  {"name":"City of Collins (likely intended by 'City of Collier' - no Georgia municipality named Collier exists)","kind":"city","website":"","phone":"(912) 693-2581","address":"204 SW Main Street, Collins, GA 30421",
+   "decision_makers":[
+     {"name":"Charles Rushton","title":"Mayor (sworn in Dec 2023 per Tattnall Journal)","email":"","phone":"","source_url":"https://tattnalljournal.net/local-news/collins-mayor-charles-rushton-council-member-tracy-buford-take-oaths-office"}],
+   "notes":"Tattnall County, HOGARC region, about 15 miles from Lyons. Phone and address from a third-party directory (https://www.citydirectory.us/city-collins-georgia.html), unverified. Other candidates: Colquitt (Miller Co.), Cordele (Crisp Co.). Confirm with the owner which town he meant. Census list: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2018_Gazetteer/2018_gaz_place_13.txt"}
+]
