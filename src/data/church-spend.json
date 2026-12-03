@@ -232,6 +232,10 @@
         {
           "id": "copiers",
           "name": "Copier leases and service",
+          "requires": {
+            "kind": "care",
+            "note": "Program terms every copier vendor agrees to: the price and per-page rates are published here, so a church never negotiates with a sales rep. The rep only schedules delivery and completes the lease paperwork. When the lease term ends, the lease goes month to month with no penalty, so the church can keep the copier as long as it wants."
+          },
           "items": [
             {
               "id": "copier-lease",

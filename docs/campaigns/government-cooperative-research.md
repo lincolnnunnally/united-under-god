@@ -1,5 +1,6 @@
 <!-- Research only, 2026-12-03. Not legal advice: have a Georgia attorney or each city/county attorney confirm before relying on it.
 Owner idea, 2026-12-03: after the churches, a buying program for small Georgia local governments (cities, counties, schools).
+Owner, 2026-12-03: the town was Conyers (Rockdale County), a past city bid, given only as an example; the "City of Collier" guess below can be ignored.
 Whether and under which brand to pursue it is the owner's decision; nothing here has been sent to anyone. Contacts: government-cooperative-contacts.json (public pages only). -->
 
 # Cooperative buying for small Georgia local governments (copiers / MFDs): legality, existing contracts, who to approach
