@@ -36,6 +36,23 @@ attempt." Leasing companies can be asked now.
 
 ## How to send
 
+**Sending addresses (owner, 2026-12-03):** "set up ChurchConnect.Cloud to send emails from to the churches
+about signing up for the buying group ... send emails from United Under God to the dealers and
+manufacturers but if those don't work ... we-succeed.org email addresses."
+
+| Who | From | State on 2026-12-03 |
+|---|---|---|
+| Churches and associations | a person's mailbox at churchconnect.cloud | Mail is set up (Spacemail DKIM). The domain had **two** SPF records, which makes SPF fail for every message; merged into one on 2026-12-03 and a monitor-only DMARC record added. Incoming mail is still split between Spacemail and DreamHost (both MX at priority 0), so some replies land at DreamHost. |
+| Dealers, manufacturers, leasing companies | the owner's unitedundergod.org mailbox | Works for recipients whose mail is not hosted by Google (`mail_host` column). |
+| Google-hosted dealers (`mail_host` = google) | we-succeed.org, once it has a mailbox | No mail set up yet: no MX, SPF or DKIM records. Until then, an address already used for real mail. |
+
+churchconnect.cloud is also the app's own mail domain (`support@`, `info@` and `notifications@` in
+ChurchConnect code). In November Google came to distrust the whole unitedundergod.org name, not only
+the outreach addresses (ChurchConnect `LEARNINGS.md`, 2026-11-16), so treat churchconnect.cloud the same
+way: a person's notes, a handful a day, to churches with a reason to hear (their association passed it
+on, or they use ChurchConnect), and stop at the first sign of spam placement. The automatic bulk sender
+stays paused (`outreach_paused`) unless the owner turns it back on.
+
 - **By hand, from your own mailbox, a few a day.** Mail from unitedundergod.org has been landing in
   Gmail spam since 2026-11-16 (ChurchConnect `docs/outreach/LEARNINGS.md`), and the bulk sender is
   paused. A real note from a real person, a handful at a time, is the email the owner asked for and
@@ -45,9 +62,8 @@ attempt." Leasing companies can be asked now.
   `vendor-emails.csv` has a `mail_host` column for every email address (from
   `node scripts/vendor-mail-hosts.mjs`, which reads each domain's public MX record):
   - `microsoft` or `other`: send from your unitedundergod.org mailbox.
-  - `google`: send from a different address you already use for real mail, so the note isn't filtered
-    on the domain's rating. Never a newly made domain or mailbox for this (ChurchConnect
-    `LEARNINGS.md`: a clean domain is kept for wanted mail).
+  - `google`: send from we-succeed.org once it has a mailbox, or meanwhile from an address you already
+    use for real mail, so the note isn't filtered on unitedundergod.org's rating.
 - **Phone or contact form** for vendors with no published email (the `how` column says which). The
   same words work read aloud or pasted into a form.
 - One note per company or association, no automated follow-up sequence.
@@ -88,6 +104,13 @@ attempt." Leasing companies can be asked now.
 > Lincoln Nunnally
 > United Under God · 703 Green Street, Vidalia, GA 30474
 > If you'd rather not hear from us, reply "no thanks" and we won't write again.
+
+Suppliers already on a Georgia statewide contract are listed in `docs/campaigns/ga-statewide-contracts.csv`
+(all 493 active contracts, from the DOAS "SPD Report of Active Statewide Contracts", effective
+2026-07-27: https://doas.ga.gov/sites/default/files/2024-10/Report%20of%20Active%20Statewide%20Contracts%2010152024.pdf).
+The report names each supplier but not its contact; the contacts come from each supplier's own pages
+(notes start with `[GA SWC <contract number>]`). The registry's supplier search is behind a CAPTCHA and
+GA@WORK needs a state login, so neither is scraped.
 
 The vendor list is `docs/campaigns/vendor-prospects.csv` (public business contacts only, each with
 the page it came from). `docs/campaigns/vendor-emails.csv` has each note filled in.
