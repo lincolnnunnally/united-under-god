@@ -219,3 +219,20 @@ test("an approved vendor still on older terms waits; accepting the current terms
   assert.equal(await publishVendorOpenCalls(sql, id), 1, "what the portal's accept-terms action now calls");
   assert.equal((await listBook(sql))[0]!.unitPrice, "42.50");
 });
+
+test("openCallPricesNotice: a pending vendor's save points the owner to the desk", async () => {
+  const { openCallPricesNotice } = await import("./open-calls.ts");
+  const view = { company: "Acme Office", categoryId: "printing-copiers", categoryName: "Printing, copiers, and signage" };
+  const contact = { name: "Ann", title: "VP Sales", email: "ann@example.com", phone: "912-555-0100" };
+  const waiting = openCallPricesNotice(view, { priced: 3, published: 0, waiting: true }, contact, 1);
+  assert.equal(waiting.subject, "Prices to review: Acme Office, printing, copiers, and signage");
+  assert.match(waiting.text, /saved 3 prices/);
+  assert.match(waiting.text, /1 of them are items they added/);
+  assert.match(waiting.text, /buying\/desk/);
+  assert.match(waiting.text, /Ann · VP Sales · ann@example.com · 912-555-0100/);
+  const listed = openCallPricesNotice(view, { priced: 1, published: 1, waiting: false }, contact);
+  assert.equal(listed.subject, "Prices listed: Acme Office, printing, copiers, and signage");
+  assert.match(listed.text, /1 is listed now/);
+  assert.match(listed.text, /buying\/printing-copiers/);
+  assert.doesNotMatch(listed.text, /desk/);
+});

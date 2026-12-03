@@ -340,3 +340,30 @@ export function fileSize(bytes: number) {
 export function fileCatalogName(categoryId: string) {
   return categoryId ? (getSpendCategory(categoryId)?.name ?? "") : "";
 }
+
+/**
+ * The email to the owner when a vendor's upload finishes (owner, 2026-12-03). A price sheet
+ * needs someone to enter it: the price page promises "upload it in your vendor portal and we
+ * will enter it for you", so it must not wait unseen.
+ */
+export function vendorFileNotice(
+  vendor: { company: string; status: string },
+  file: { id: string; kind: FileKind; title: string; filename: string; size: number; category: string },
+) {
+  const label = FILE_KIND_LABELS[file.kind] ?? "File";
+  const priceSheet = file.kind === "price_sheet";
+  return {
+    subject: `${priceSheet ? "Price list to enter" : `${label} uploaded`}: ${vendor.company}`,
+    text: [
+      `${vendor.company} uploaded a ${label.toLowerCase()}${file.category ? ` for ${fileCatalogName(file.category)}` : ""}.`,
+      `File: ${file.title || file.filename} (${file.filename}, ${fileSize(file.size)})`,
+      `Open it (signed in as staff): https://www.unitedundergod.org/api/vendor-files/${file.id}`,
+      priceSheet ? "The price page tells vendors we enter an uploaded price list for them: enter these prices." : "",
+      vendor.status === "approved" ? "" : `The company is ${vendor.status || "not yet approved"}; approve it before anything is listed.`,
+      "",
+      "Desk: https://www.unitedundergod.org/buying/desk",
+    ]
+      .filter((line, index, all) => line !== "" || all[index - 1] !== "")
+      .join("\n"),
+  };
+}

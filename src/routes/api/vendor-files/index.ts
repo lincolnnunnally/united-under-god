@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getSql } from "@/lib/db";
 import { sessionVendorId } from "@/lib/vendor-portal-store";
-import { UPLOAD_CHUNK_BYTES, appendUpload, startUpload } from "@/lib/vendor-files";
+import { sendHardcodedOwnerEmail } from "@/lib/desk-mail";
+import { UPLOAD_CHUNK_BYTES, appendUpload, listOwnFiles, startUpload, vendorFileNotice } from "@/lib/vendor-files";
 import { portalCookieFrom } from "@/lib/vendor-session.server";
 
 /**
@@ -23,6 +24,25 @@ function sameSite(request: Request) {
     return new URL(origin).host === host;
   } catch {
     return false;
+  }
+}
+
+/** The owner hears of every finished upload; an uploaded price list waits on us to enter it. Never fails the upload. */
+async function tellOwner(sql: Awaited<ReturnType<typeof getSql>>, vendorId: string, fileId: string) {
+  try {
+    const [vendor] = await sql<{ company: string; status: string }>`
+      select company, status from source_vendors where id = ${vendorId}
+    `;
+    const file = (await listOwnFiles(sql, vendorId)).find((row) => row.id === fileId);
+    if (!vendor || !file) return;
+    await sendHardcodedOwnerEmail({
+      ...vendorFileNotice(vendor, file),
+      apiKey: process.env.RESEND_API_KEY,
+      logKind: "vendor-file",
+      logLabel: "routes",
+    });
+  } catch {
+    console.error("[vendor-files] owner notice failed");
   }
 }
 
@@ -60,6 +80,7 @@ export const Route = createFileRoute("/api/vendor-files/")({
                 },
                 body,
               );
+          if (out.ready) await tellOwner(sql, vendorId, out.id);
           return json({ ok: true, ...out });
         } catch (err) {
           const plain = err instanceof Error && !("code" in err);

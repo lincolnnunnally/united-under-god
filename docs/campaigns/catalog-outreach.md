@@ -218,6 +218,30 @@ writing to anyone.
 Don't send this note until at least one copier dealer has published a price in the catalog, so the
 link shows what it promises.
 
+## When dealer executives answer (owner, 2026-12-03)
+
+The owner is writing one email to executives at large office-technology dealers. The two links to
+put in it:
+
+- What we are asking and what it costs: https://www.unitedundergod.org/buying/sell-to-churches
+- Where they enter their catalog: https://www.unitedundergod.org/buying/prices (pick a catalog,
+  sign up once, then price item by item, upload a spreadsheet, or upload a PDF price list)
+
+What happens when they act, tested live on 2026-12-03 (a test dealer signed up, got the sign-in
+email, signed in, saved a copier price; the test rows were then deleted):
+
+| They do | The owner gets |
+|---|---|
+| Reply to the owner's email | The reply, in the owner's own inbox |
+| Sign up | "New vendor sign-up: <company>" at lincoln@unitedundergod.org, with a desk link to approve |
+| Save prices | "Prices to review: <company>, <catalog>" (or "Prices listed" once approved) |
+| Upload a PDF price list in the portal | "Price list to enter: <company>", with a link to the file (open it signed in as staff) |
+
+The sign-in email comes from no-reply@emails.unitedundergod.org with replies going to the owner.
+Its link works once, for 20 minutes; a dealer who comes back later asks for a new one on the
+same page. Nothing is listed until the owner approves the company on /buying/desk, so approve
+quickly. PDF uploads are capped at 5 MB; a bigger catalog goes in as a spreadsheet, or by reply.
+
 ## What to record
 
 When a note is sent, mark it (`campaign_status` in the CSV). Watch `/buying/prices` for vendors

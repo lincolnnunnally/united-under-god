@@ -345,6 +345,37 @@ async function publishedLines(sql: Sql, quoteId: string) {
   );
 }
 
+/**
+ * The email to the owner when a vendor saves prices in an open call (owner, 2026-12-03: dealer
+ * executives are being written to, and their responses must not wait unseen). A save by a vendor
+ * still under review needs the owner to approve the company before anything is listed.
+ */
+export function openCallPricesNotice(
+  view: Pick<OpenCallView, "company" | "categoryId" | "categoryName">,
+  result: Pick<OpenCallResult, "priced" | "published" | "waiting">,
+  contact: PriceContact,
+  added = 0,
+) {
+  const listed = result.published > 0;
+  return {
+    subject: `${listed ? "Prices listed" : "Prices to review"}: ${view.company}, ${view.categoryName.toLowerCase()}`,
+    text: [
+      `${view.company} saved ${result.priced} ${result.priced === 1 ? "price" : "prices"} in the ${view.categoryName} catalog.`,
+      added > 0 ? `${added} of them are items they added that are not in our list yet.` : "",
+      listed
+        ? `${result.published} ${result.published === 1 ? "is" : "are"} listed now.`
+        : result.waiting
+          ? "Nothing is listed until the company is approved. Approve it on the desk: https://www.unitedundergod.org/buying/desk"
+          : "",
+      "",
+      `Authorized price contact: ${[contact.name, contact.title, contact.email, contact.phone].filter(Boolean).join(" · ")}`,
+      listed ? `See them in the catalog: https://www.unitedundergod.org/buying/${view.categoryId}` : "",
+    ]
+      .filter((line, index, all) => line !== "" || all[index - 1] !== "")
+      .join("\n"),
+  };
+}
+
 /** What a buyer reads under the price: the vendor's own product, item number, and minimum. */
 export function lineNotes(line: { product: string; sku: string; minOrder: string; notes: string }): string {
   return [
