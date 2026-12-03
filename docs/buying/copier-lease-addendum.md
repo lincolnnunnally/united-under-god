@@ -1,6 +1,9 @@
 # Copier lease addendum: United Under God buying program
 
-**Draft, 2026-12-03. Not yet reviewed by a lawyer. Do not send for signature until it has been.**
+**Version 1, 2026-12-03. Ready to use.** Owner, 2026-12-03: "I'm not worried about having a lawyer review
+it and we're just gonna go ahead with our best attempt." The terms the owner had not decided are filled in
+with our best attempt (section 3 and sections 7 to 10 of Part B, listed under "Our best-attempt terms"
+below). He can change any of them.
 
 ## Why this exists
 
@@ -51,15 +54,15 @@ through ChurchConnect, Operate, Commons and the other apps that point to the buy
 3. **Rates.** The Lessor will give the Program its rate factors for each term it offers on Program Leases
    (for example 36, 48, and 60 months). The Program will publish them beside the equipment prices,
    so a church can see its monthly payment before it calls anyone. The Lessor may change the rate factors
-   with [30] days' written notice. A lease already signed keeps its rate.
+   with 30 days' written notice. A lease already signed keeps its rate.
 4. **If the Lessor sells or assigns a Program Lease**, the buyer or assignee takes it subject to the
    addendum. The Lessor will tell the buyer or assignee about the addendum in writing.
 5. **No fees from the Program.** The Program does not charge the Lessor. The Program is not a party to
    any Program Lease. It does not guarantee payments, and it is not responsible for the equipment or
    the service.
-6. **Contacts.** Each side names one person to resolve a problem with a Program Lease within [10]
+6. **Contacts.** Each side names one person to resolve a problem with a Program Lease within 10
    business days.
-7. **Term.** This agreement runs for [one year] and renews each year unless either side gives [60]
+7. **Term.** This agreement runs for one year and renews each year unless either side gives 60
    days' written notice. Ending it does not change any Program Lease already signed.
 
 Signed for the Lessor: name, title, date. Signed for United Under God: name, title, date.
@@ -102,15 +105,17 @@ the lease paperwork. The price is the published program price, so it is not nego
 When the initial term ends:
 
 - The lease continues **month to month** at the same monthly payment or less, for as long as the
-  Customer keeps the equipment. Service and per-page rates continue at the rates in effect at the
+  Customer keeps the equipment and keeps its payments current. The Lessor may end the month-to-month
+  period only if the Customer is in default, or with 90 days' written notice that includes an offer to
+  sell the equipment to the Customer at fair market value. Service and per-page rates continue at the rates in effect at the
   end of the initial term.
 - There is **no automatic renewal** for a further term of months or years. A clause in the lease that
   renews it for a longer period, or that requires the Customer to give notice before the term ends to
   avoid a renewal, does not apply.
 - There is **no penalty** for keeping the equipment: no holdover charge, late-return fee, increased
   payment, or renewal fee.
-- The Customer may end the lease at any time after the initial term with [30] days' written notice to
-  the Lessor and the Dealer. The Customer then makes the equipment available for pickup.
+- The Customer may end the lease at any time after the initial term with 30 days' written notice to
+  the Lessor and the Dealer. The Dealer then picks up the equipment (section 8).
 
 ### 4. When the lease is sold or assigned
 
@@ -120,17 +125,43 @@ addendum. Whoever holds the lease gives the Customer written notice of the new h
 ### 5. If a price is wrong
 
 If the Customer is charged more than Schedule 1, the Dealer and the Lessor correct the lease and refund
-the difference within [30] days of being told. The Customer may also tell United Under God
+the difference within 30 days of being told. The Customer may also tell United Under God
 (lincoln@unitedundergod.org).
 
-### 6. United Under God
+### 6. No increases during the term
+
+The monthly payment, the per-page rates, and the service charge on Schedule 1 stay the same for the whole
+initial term. No yearly increase, fuel surcharge, or "administrative" fee is added.
+
+### 7. Ending the lease, buying the equipment, or upgrading
+
+- At the end of the initial term, or at any time during the month-to-month period, the Customer may buy
+  the equipment at fair market value. The Lessor gives a written buyout price within 10 business days of
+  being asked.
+- If the Customer upgrades before the term ends, the payoff of this lease is shown as its own line on
+  the new lease, with the Lessor's written payoff quote attached. It is not folded into the new
+  payment without being shown.
+
+### 8. Pickup at the end
+
+When the lease ends, the Dealer picks up the equipment at no charge to the Customer. There is no return
+fee, pickup fee, or shipping charge.
+
+### 9. The hard drive
+
+Church copiers hold giving records, member lists and other private information. Before the equipment
+leaves the Customer's building, the Dealer erases its hard drive and memory to NIST SP 800-88 or an
+equal standard, and gives the Customer a written certificate. If the Customer asks, the Dealer gives the
+Customer the drive itself instead, at no charge.
+
+### 10. United Under God
 
 United Under God runs the buying program. It is not a party to this lease. It does not guarantee the
 Customer's payments, and it is not responsible for the equipment or the service. Any program fee is
 between the Dealer and United Under God under the program's Vendor Terms. It is not added to the
 Customer's lease as a separate charge.
 
-### 7. Signatures
+### 11. Signatures
 
 Customer: name, title, date. Dealer: name, title, date. Lessor: name, title, date.
 
@@ -140,23 +171,21 @@ included (if any), and what service covers (parts, labor, toner, response time).
 
 ---
 
-## Not decided yet (owner)
+## Our best-attempt terms (2026-12-03)
 
-These are common in copier leases and worth asking for. They are **not** in the addendum, because the
-owner has not decided them:
+The owner had not decided these. On 2026-12-03 he said to go ahead with our best attempt, so they are in
+Part B as follows. Each is meant to be easy for a fair dealer and leasing company to accept, and he can
+change any of them.
 
-- **No increases during the term.** Many service contracts raise per-page rates every year (often
-  10 to 15%). Should the program cap or forbid that?
-- **Return shipping and return fees.** Who pays to pick up the copier at the end of the lease: the
-  Lessor, the Dealer, or the church? Canon's form charges the greater of one payment or $250 to return.
-- **Taking the copier back.** Some forms let the leasing company end the month-to-month period on 30
-  days' notice. Should the church be able to keep it as long as it pays?
-- **Hard-drive wipe.** Should the dealer have to wipe the hard drive, or give it to the church, when
-  the copier is picked up? Church copiers hold giving records and member information.
-- **Buyout.** Should the church have the option to buy the copier at the end for a set price (for
-  example $1, or a stated fair market value)?
-- **Upgrade mid-term.** Many dealers "roll" the unpaid balance into a new, longer lease. Should a
-  rollover have to show the payoff amount separately?
+| Question | Best attempt | Where | Why |
+|---|---|---|---|
+| Yearly increases during the term? | None. Payment, per-page rates and service stay fixed for the initial term. | Section 6 | A published price means nothing if it rises 10 to 15% a year, as many service contracts allow. |
+| Who pays to pick up the copier? | The dealer. No return fee. | Section 8 | Canon's form charges the greater of one payment or $250. The dealer earned the sale. |
+| Can the leasing company take it back during month to month? | Only if the church is in default, or with 90 days' notice and an offer to sell it at fair market value. | Section 3 | Keeps "keep it as long as you want" without trapping a leasing company forever. |
+| Hard drive | Erased to NIST SP 800-88 with a certificate, or handed to the church if it asks. | Section 9 | Giving records and member lists are on it. |
+| Buyout | At fair market value, quoted in writing within 10 business days. | Section 7 | A $1 buyout changes the lease's economics; fair market value is standard and lessors accept it. |
+| Mid-term upgrade | The old lease's payoff shown as its own line, with the written quote. | Section 7 | Rolling a hidden balance into a longer lease is the most common way churches overpay. |
+| The numbers that were in brackets | 30 days to change rate factors, 10 business days to resolve a problem, a one-year Part A renewing with 60 days' notice, 30 days' notice to end month to month, 30 days to refund an overcharge. | Parts A and B | Common figures in equipment leasing. |
 
 ## What the leasing companies' own forms say today (research 2026-12-03)
 
@@ -185,23 +214,20 @@ asking for it is not unusual. The traps a church actually meets are:
 - return fees;
 - the leasing company's right to take the copier back on short notice.
 
-Section 3 of Part B covers the first two. Return fees and taking the copier back on short notice are on
-the "Not decided yet" list.
+Part B covers all four: sections 3 (renewal, notice, call-back) and 8 (return fees).
 
 ## How a lease gets set up (until Part A is signed)
 
 1. The church picks a model and dealer in the catalog and gives the dealer the program reference.
 2. The dealer writes the lease with the leasing company it uses. When it sets up the lease it chooses
    the end-of-term option that matches section 3. Several leasing companies already go month to month
-   on their standard form (see the table above). The dealer then attaches this addendum and gets the leasing company to
-   sign it.
+   on their standard form (see the table above). The dealer then attaches this addendum and gets the
+   leasing company to sign it.
 3. If the leasing company won't sign, the dealer tells United Under God, and we call the leasing
    company. Once Part A is signed, step 2 is automatic for every lease it funds.
 4. The church signs only after Schedule 1 matches the published price.
 
-## Before this is used
+## Status
 
-- [ ] A lawyer reviews Parts A and B. In particular: whether the addendum controls over the leasing
-      company's form, how it binds an assignee, and any Georgia rules for a church as lessee.
-- [ ] The owner decides the "Not decided yet" items and the bracketed numbers.
-- [ ] The first leasing company signs Part A.
+- [x] Terms set (owner, 2026-12-03: our best attempt, no lawyer review).
+- [ ] The first leasing company signs Part A (Email 3 in `docs/campaigns/catalog-outreach.md`).

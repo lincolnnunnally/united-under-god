@@ -30,8 +30,9 @@ publish a price, and dealers listing is what gives churches something to see. Ne
 other has already signed: say who we are asking, not who has said yes.
 
 "Once this is in the works" for copiers means: the program terms are on `/buying/printing-copiers`
-(done 2026-12-03), and the lease addendum (`docs/buying/copier-lease-addendum.md`) has been through a
-lawyer before any leasing company is asked to sign it.
+(done 2026-12-03), and the lease addendum (`docs/buying/copier-lease-addendum.md`) is written. Owner,
+2026-12-03: "I'm not worried about having a lawyer review it and we're just gonna go ahead with our best
+attempt." Leasing companies can be asked now.
 
 ## How to send
 
@@ -39,6 +40,16 @@ lawyer before any leasing company is asked to sign it.
   Gmail spam since 2026-11-16 (ChurchConnect `docs/outreach/LEARNINGS.md`), and the bulk sender is
   paused. A real note from a real person, a handful at a time, is the email the owner asked for and
   the kind least likely to be filtered.
+- **Check who hosts the recipient's mail first.** That spam rating is Google's own, so it hurts mail
+  delivered into Google (Gmail and Google Workspace), not mail delivered to Microsoft or other hosts.
+  `vendor-emails.csv` has a `mail_host` column for every email address (from
+  `node scripts/vendor-mail-hosts.mjs`, which reads each domain's public MX record):
+  - `microsoft` or `other`: send from your unitedundergod.org mailbox.
+  - `google`: send from a different address you already use for real mail, so the note isn't filtered
+    on the domain's rating. Never a newly made domain or mailbox for this (ChurchConnect
+    `LEARNINGS.md`: a clean domain is kept for wanted mail).
+- **Phone or contact form** for vendors with no published email (the `how` column says which). The
+  same words work read aloud or pasted into a form.
 - One note per company or association, no automated follow-up sequence.
 - Every note carries the postal address and a way to say no (CAN-SPAM): both are in the drafts.
 - Anyone who says no goes on the suppression list (ChurchConnect `outreach_suppressions`).
@@ -113,7 +124,8 @@ different offer.
 Most copier leases are written by the dealer but owned by a leasing company (a maker's finance arm,
 a bank, or an independent lessor), even when the dealer's name is on the form. The leasing company has
 to agree to the program's end-of-term terms. Ask it once, for every program lease. The list is
-`docs/campaigns/copier-lessors.csv`. **Send only after a lawyer has reviewed the addendum.**
+`docs/campaigns/copier-lessors.csv`. Each note is filled in, in `vendor-emails.csv` (catalog
+`copier-leasing`).
 
 **Subject:** Month-to-month end of term on church copier leases
 
@@ -138,7 +150,7 @@ to agree to the program's end-of-term terms. Ask it once, for every program leas
 > United Under God · 703 Green Street, Vidalia, GA 30474
 > If you'd rather not hear from us, reply "no thanks" and we won't write again.
 
-Attach Part A of the addendum once it has been through a lawyer.
+When a leasing company says yes, send Part A of the addendum (`docs/buying/copier-lease-addendum.md`).
 
 **Dealers.** Georgia copier dealers are in `docs/campaigns/ga-copier-dealers.csv` (20 dealers). Twelve
 come from Canon's published Georgia reseller list, with the named contact and email from that list.
@@ -149,8 +161,18 @@ Vidalia.
 
 ## Email 4: to a church (from ChurchConnect)
 
-The list is the ChurchConnect church directory. Follow ChurchConnect `docs/outreach/OUTREACH_PLAN.md`
-(start small, scale what works) and its suppression list.
+Cold email to churches from the directory stopped on 2026-11-18 (owner; ChurchConnect `outreach_paused`),
+so this note is **not** sent to the 340,000-church directory. It goes only to churches that already know
+us or asked:
+
+- churches that use ChurchConnect, or that wrote to us;
+- churches an association or statewide body has passed it to (Email 2, and ChurchConnect
+  `docs/outreach/STATE_BODIES_BUYING_PROGRAM.md`, ask them to share it with their pastors);
+- a pastor who asks after seeing the catalog through their association.
+
+Most churches will hear about the catalogs from their association or state body, not from us. That is
+the path that reaches them without cold email. Check ChurchConnect `outreach_suppressions` before
+writing to anyone.
 
 **Subject:** Copier prices you can see before you call
 
