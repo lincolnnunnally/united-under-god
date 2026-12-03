@@ -147,8 +147,10 @@ owner has not decided them:
 
 - **No increases during the term.** Many service contracts raise per-page rates every year (often
   10 to 15%). Should the program cap or forbid that?
-- **Return shipping.** Who pays to pick up the copier at the end of the lease: the Lessor, the Dealer,
-  or the church?
+- **Return shipping and return fees.** Who pays to pick up the copier at the end of the lease: the
+  Lessor, the Dealer, or the church? Canon's form charges the greater of one payment or $250 to return.
+- **Taking the copier back.** Some forms let the leasing company end the month-to-month period on 30
+  days' notice. Should the church be able to keep it as long as it pays?
 - **Hard-drive wipe.** Should the dealer have to wipe the hard drive, or give it to the church, when
   the copier is picked up? Church copiers hold giving records and member information.
 - **Buyout.** Should the church have the option to buy the copier at the end for a set price (for
@@ -156,12 +158,42 @@ owner has not decided them:
 - **Upgrade mid-term.** Many dealers "roll" the unpaid balance into a new, longer lease. Should a
   rollover have to show the payoff amount separately?
 
+## What the leasing companies' own forms say today (research 2026-12-03)
+
+Who they are, and a contact for each, is in `docs/campaigns/copier-lessors.csv` (15 companies). GE
+Capital's copier lease business is now Wells Fargo's: GE sold its vendor finance unit to Wells Fargo in
+2016. Check that Wells Fargo Vendor Financial Services still takes copier leases before writing to it:
+two of its old pages now answer "not found".
+
+| Leasing company | At the end of the term | Source |
+|---|---|---|
+| Canon Financial Services | "Automatically renews under the same terms and conditions on a month-to-month basis" unless the customer gives 60 days' written notice before the term ends. Return fee: the greater of one payment or $250. | [CFS lease form](https://www.cfs.canon.com/cfsdealerweb/dealerpdf/1122agree.pdf) (checked 2026-12-03) |
+| Ricoh | Month to month unless notice is given 30 to 120 days before the end. Ricoh can ask for the copier back on 30 days' notice. | [2015 public-sector master lease](https://ggcity.org/records_request/requests/2713/correspondences/9737/download/request-2713-ricoh-u01-usc-master-lse-agmt-rev-04-15-twocolumn-clean-trps-rev0616.pdf) |
+| U.S. Bank Equipment Finance | "Will renew for 12-month term(s)" unless notice is given "between 90 and 150 days" before the end. | [2015 dealer lease](https://www.woodburycountyiowa.gov/files/contracts/office_elements_copier_lease_agreement_2015-05-05_66989.pdf) |
+| GreatAmerica | Billing continues "on a month-to-month basis" if the customer does nothing. No notice window published. | [GreatAmerica](https://www.greatamerica.com/blog/what-happens-at-the-end-of-a-lease-or-another-finance-agreement) |
+| Toshiba Financial Services | "No Long-Term Renewals – month to month lease renewals." | [2005 brochure](https://business.toshiba.com/media/downloads/about/TFS_Brochure.pdf) |
+| DLL, LEAF, PEAC (Marlin; Xerox's main US funder), Wells Fargo | No published form found. A leasing trade newsletter lists DLL, LEAF and Marlin in complaints about automatic renewal clauses. | [Leasing News](https://leasingnews.org/Pages/companies_evergreen_clauses.html) (secondary) |
+
+Only the Canon row was checked against the source in this session. The others come from the research
+notes. Read each source before quoting it to a leasing company.
+
+**What this means:** several leasing companies already go month to month on their standard form, so
+asking for it is not unusual. The traps a church actually meets are:
+
+- a renewal for a full year when a notice deadline is missed (the U.S. Bank form);
+- a narrow notice window before the end of the term;
+- return fees;
+- the leasing company's right to take the copier back on short notice.
+
+Section 3 of Part B covers the first two. Return fees and taking the copier back on short notice are on
+the "Not decided yet" list.
+
 ## How a lease gets set up (until Part A is signed)
 
 1. The church picks a model and dealer in the catalog and gives the dealer the program reference.
 2. The dealer writes the lease with the leasing company it uses. When it sets up the lease it chooses
-   the end-of-term option that matches section 3. Most leasing companies let the dealer pick
-   month-to-month at that point. The dealer then attaches this addendum and gets the leasing company to
+   the end-of-term option that matches section 3. Several leasing companies already go month to month
+   on their standard form (see the table above). The dealer then attaches this addendum and gets the leasing company to
    sign it.
 3. If the leasing company won't sign, the dealer tells United Under God, and we call the leasing
    company. Once Part A is signed, step 2 is automatic for every lease it funds.

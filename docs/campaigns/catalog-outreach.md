@@ -125,7 +125,8 @@ to agree to the program's end-of-term terms. Ask it once, for every program leas
 >
 > The program has one lease term that matters most to churches: when the term ends, the lease goes
 > month to month at the same payment, with no automatic renewal and no penalty for keeping the copier
-> longer. Most leasing companies already offer that as an end-of-term option when a lease is set up.
+> longer. Several leasing companies already go month to month on their standard form; we'd like it
+> on every program lease, without a renewal for a further year or a notice deadline a church can miss.
 >
 > Would {company} agree to that option on every lease that carries our program reference, so dealers
 > don't have to arrange it one lease at a time? It's a one-page agreement, and I'd be glad to send it.
@@ -138,6 +139,13 @@ to agree to the program's end-of-term terms. Ask it once, for every program leas
 > If you'd rather not hear from us, reply "no thanks" and we won't write again.
 
 Attach Part A of the addendum once it has been through a lawyer.
+
+**Dealers.** Georgia copier dealers are in `docs/campaigns/ga-copier-dealers.csv` (20 dealers). Twelve
+come from Canon's published Georgia reseller list, with the named contact and email from that list.
+Five say they serve churches. RJ Young and Novatech are also in `vendor-prospects.csv`, so send them
+one note, not two. They get Email 1, linking the copier catalog
+(`https://www.unitedundergod.org/buying/prices/printing-copiers`). Wilkes Office Machine Co. is in
+Vidalia.
 
 ## Email 4: to a church (from ChurchConnect)
 
