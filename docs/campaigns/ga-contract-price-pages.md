@@ -1,5 +1,9 @@
 # Georgia statewide contract price pages (found 2026-12-03)
 
+**Churches cannot buy on these contracts.** They are open to the state and local governments; Deere's
+Georgia contract sheets say non-profits and private organizations are not eligible. A supplier on a state
+contract can still list a church price in our catalog; the state price is only a benchmark to ask against.
+
 Suppliers on Georgia DOAS statewide contracts often publish their Georgia contract discount or price
 list. These are public prices already given to a government buyer, a useful starting point when asking
 a supplier for its church catalog price. Each supplier's row in `vendor-prospects.csv` (notes start with
@@ -20,3 +24,13 @@ Georgia furniture dealers that recur on maker dealer lists: CWC, Corporate Envir
 Interiors, Malone Office, Weinberger's, Interior Environments, Office Creations, McGarity's, Advent, Young
 Office, Mason Inc, National Office Systems, Turner Boone, Empire Office, Lee Office, Advantage Office
 Solutions, Chastain's, Patterson Pope.
+
+## Facilities and grounds
+
+- Construction (ezIQC job-order contracting): the 33 Georgia contractors' public pages on sourcewell-mn.gov
+  (codes GA-ST-043024-xxx and GA-RA-043024-xxx) name each ordering contact.
+- CGL (facility maintenance, all trades) has a Georgia statewide-contract site: cglgastatewide.com
+- John Deere UTVs: https://www.deere.com/assets/pdfs/region-4/industries/government-and-military-sales/contracts/state/ga/ga_99999_001_spd0000175_0005.pdf (13% off MSRP)
+- John Deere tractors and mowers: https://www.deere.com/assets/pdfs/region-4/industries/government-and-military-sales/contracts/state/ga/ga_99999_001_spd0000177_0026.pdf (12-23% off MSRP; quotes through the local dealer)
+- MSC: https://www.mscdirect.com/industries/public-sector/state-local-government/georgia (discount off catalog, no public list)
+- Paint is Sherwin-Williams and PPG only; no Georgia painting contractor was found.
