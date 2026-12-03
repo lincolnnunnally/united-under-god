@@ -1,17 +1,26 @@
 domain,mail_host,mx,checked_on
 acstechnologies.com,microsoft,0 acstechnologies-com.mail.protection.outlook.com.,2026-12-03
+adelfibanking.com,other,10 us-smtp-inbound-1.mimecast.com. 10 us-smtp-inbound-2.mimecast.com.,2026-12-03
+agfinancial.org,other,1 agfinancial.in.tmes.trendmicro.com.,2026-12-03
 amazinglife.com,google,1 smtp.google.com.,2026-12-03
+americasccu.com,other,10 d186230b.ess.barracudanetworks.com. 10 d186230a.ess.barracudanetworks.com.,2026-12-03
 aomcopy.com,microsoft,0 aomcopy-com.mail.protection.outlook.com.,2026-12-03
+aplos.com,google,5 alt1.aspmx.l.google.com. 5 alt2.aspmx.l.google.com.,2026-12-03
 ashleys.info,google,30 aspmx4.googlemail.com. 20 alt1.aspmx.l.google.com.,2026-12-03
+auxano.com,microsoft,0 auxano-com.mail.protection.outlook.com.,2026-12-03
+belaysolutions.com,google,10 aspmx.l.google.com. 20 alt1.aspmx.l.google.com.,2026-12-03
 bibles.com,microsoft,0 bibles-com.mail.protection.outlook.com.,2026-12-03
 breezechms.com,google,5 alt1.aspmx.l.google.com. 10 aspmx3.googlemail.com.,2026-12-03
 cafecampesino.com,google,10 ALT4.ASPMX.L.GOOGLE.com. 5 ALT2.ASPMX.L.GOOGLE.com.,2026-12-03
 calldoe.com,other,0 calldoe-mx1.titanhq.com.,2026-12-03
+cdfcapital.org,microsoft,10 mx-caprica.zoneedit.com. 0 cdfcapital-org.mail.protection.outlook.com.,2026-12-03
 chastains.com,google,20 ALT1.ASPMX.L.GOOGLE.com. 30 ASPMX2.GOOGLEMAIL.com.,2026-12-03
 christianbook.com,microsoft,10 christianbook-com.mail.protection.outlook.com.,2026-12-03
 churchbudget.com,microsoft,0 churchbudget-com.mail.protection.outlook.com.,2026-12-03
+churchmutual.com,microsoft,0 churchmutual-com.mail.protection.outlook.com.,2026-12-03
 churchsteeples.com,other,20 mx2-us1.ppe-hosted.com. 10 mx1-us1.ppe-hosted.com.,2026-12-03
 churchsupplywarehouse.com,microsoft,0 d352370a.ess.barracudanetworks.com. 5 churchsupplywarehouse-com.mail.protection.outlook.com.,2026-12-03
+clergyfinancial.com,microsoft,0 clergyfinancial-com.mail.protection.outlook.com.,2026-12-03
 coec.com,google,30 aspmx4.googlemail.com. 20 aspmx3.googlemail.com.,2026-12-03
 cokesbury.com,other,10 mxb-00225a01.gslb.pphosted.com. 10 mxa-00225a01.gslb.pphosted.com.,2026-12-03
 concordiasupply.com,google,10 alt3.aspmx.l.google.com. 1 aspmx.l.google.com.,2026-12-03
@@ -22,23 +31,46 @@ dollardays.com,microsoft,5 dollardays-com.mail.protection.outlook.com.,2026-12-0
 duplicatingproducts.com,other,0 mail.duplicatingproducts.com.,2026-12-03
 duplicatingsystems.com,google,1 aspmx.l.google.com. 10 aspmx3.googlemail.com.,2026-12-03
 edgeatl.com,microsoft,0 edgeatl-com.mail.protection.outlook.com.,2026-12-03
+envoyfinancial.com,microsoft,10 envoyfinancial-com.mail.protection.outlook.com.,2026-12-03
 equalexchange.coop,google,5 alt1.aspmx.l.google.com. 1 aspmx.l.google.com.,2026-12-03
+frickecpa.com,microsoft,10 frickecpa-com.mail.protection.outlook.com.,2026-12-03
+generis.com,google,30 aspmx4.googlemail.com. 20 alt1.aspmx.l.google.com.,2026-12-03
+givelify.com,microsoft,10 givelify-com.mail.protection.outlook.com.,2026-12-03
 group.com,microsoft,0 group-com.mail.protection.outlook.com.,2026-12-03
+guideone.com,microsoft,0 guideone-com.mail.protection.outlook.com.,2026-12-03
 helwys.com,other,5 d344208b.ess.barracudanetworks.com. 5 d344208a.ess.barracudanetworks.com.,2026-12-03
+horizons.net,microsoft,0 horizons-net.mail.protection.outlook.com.,2026-12-03
+hrministrysolutions.com,google,1 aspmx.l.google.com. 10 alt4.aspmx.l.googlemail.com.,2026-12-03
+impactstewardship.com,microsoft,0 impactstewardship-com.mail.protection.outlook.com.,2026-12-03
 infotank.com,microsoft,0 infotank-com.mail.protection.outlook.com.,2026-12-03
+injoystewardship.com,microsoft,0 injoystewardship-com.mail.protection.outlook.com.,2026-12-03
 intulse.com,microsoft,10 intulse-com.mail.protection.outlook.com.,2026-12-03
+jitasagroup.com,microsoft,10 jitasagroup-com.mail.protection.outlook.com.,2026-12-03
 kaplanco.com,other,10 webmail.kaplanco.com.,2026-12-03
 kmbs.konicaminolta.us,other,10 mxb-002b0f01.gslb.pphosted.com. 5 mxa-002b0f01.gslb.pphosted.com.,2026-12-03
 leafnow.com,other,10 mx0b-001e9201.pphosted.com. 10 mx0a-001e9201.pphosted.com.,2026-12-03
 lifeway.com,microsoft,1 lifeway-com.mail.protection.outlook.com.,2026-12-03
 mbgos.com,google,1 aspmx.l.google.com. 10 alt4.aspmx.l.google.com.,2026-12-03
+ministrysure.com,microsoft,0 ministrysure-com.mail.protection.outlook.com.,2026-12-03
 msn.com,microsoft,2 msn-com.olc.protection.outlook.com.,2026-12-03
+nationwideamc.com,microsoft,0 nationwideamc-com.mail.protection.outlook.com.,2026-12-03
 planningcenter.com,google,10 aspmx3.googlemail.com. 5 alt2.aspmx.l.google.com.,2026-12-03
 pollockcompany.com,microsoft,5 pollockcompany-com.mail.protection.outlook.com.,2026-12-03
+protectmyministry.com,microsoft,0 protectmyministry-com.mail.protection.outlook.com. 10 protectmyministry-com.mail.protection.outlook.com.,2026-12-03
+remotebooksonline.com,other,10 www-selectsys-com-1.fortimailcloud.com. 30 mail.remotebooksonline.com.,2026-12-03
 rjyoung.com,microsoft,10 rjyoung-com.mail.protection.outlook.com.,2026-12-03
+rukesgroup.com,google,5 alt1.aspmx.l.google.com. 10 alt3.aspmx.l.google.com.,2026-12-03
+securegive.com,google,10 alt3.aspmx.l.google.com. 5 alt1.aspmx.l.google.com.,2026-12-03
+siebenlist.com,google,1 smtp.google.com.,2026-12-03
+sittertree.com,google,10 alt4.aspmx.l.google.com. 5 alt2.aspmx.l.google.com.,2026-12-03
+smallwood-us.com,microsoft,0 smallwoodus-com02c.mail.protection.outlook.com.,2026-12-03
 soscanhelp.com,other,10 us-smtp-inbound-2.mimecast.com. 10 us-smtp-inbound-1.mimecast.com.,2026-12-03
 southeasternbusinessmachines.com,microsoft,0 southeasternbusinessmachines-com.mail.protection.outlook.com.,2026-12-03
+subsplash.com,google,30 aspmx2.googlemail.com. 30 aspmx3.googlemail.com.,2026-12-03
+surepayroll.com,other,10 mxa-0018d001.gslb.pphosted.com. 10 mxb-0018d001.gslb.pphosted.com.,2026-12-03
 theoverby.com,other,2 mx2-us.emailsecurity.app. 0 mx1-us.emailsecurity.app.,2026-12-03
+theunstuckgroup.com,google,10 aspmx3.googlemail.com. 5 alt1.aspmx.l.google.com.,2026-12-03
 uline.com,other,10 mxa-003aa401.gslb.pphosted.com. 10 mxb-003aa401.gslb.pphosted.com.,2026-12-03
+visioneeringstudios.com,microsoft,0 visioneeringstudios-com.mail.protection.outlook.com.,2026-12-03
 webstaurantstore.com,other,0 mxb-00ac5301.gslb.pphosted.com. 0 mxa-00ac5301.gslb.pphosted.com.,2026-12-03
 womc.biz,other,10 mail.womc.biz.,2026-12-03
