@@ -43,7 +43,7 @@ function signup(overrides: Partial<VendorSignupInput> = {}): VendorSignupInput {
     email: "Dana@Coastal.example",
     phone: "(912) 555-0100",
     website: "coastal.example",
-    categories: ["printing-copiers/toner-ink", "janitorial-supplies"],
+    categories: ["printing-signage/printed-pieces", "janitorial-supplies"],
     states: ["GA"],
     places: "",
     nationwide: false,
@@ -185,25 +185,25 @@ test("offers: per catalog, at or above the floor, only where the vendor serves",
   const sql = await freshProgramDb();
   const vendorId = await approved(sql);
   const offers = await listOffers(sql, vendorId, (await readPortal(sql, vendorId, NOW)).vendor.categories);
-  assert.deepEqual(offers.map((row) => row.category), ["printing-copiers", "janitorial-supplies"]);
-  assert.deepEqual(offers[0]!.floors, { rebate: 10, referral: 10 }, "toner and copiers: catalog and project items");
+  assert.deepEqual(offers.map((row) => row.category), ["printing-signage", "janitorial-supplies"]);
+  assert.deepEqual(offers[0]!.floors, { rebate: 10, referral: 10 }, "printing and signage: catalog and project items");
   assert.deepEqual(offers[1]!.floors, { rebate: 10 }, "janitorial supplies: catalog and contract only");
   assert.equal(offers[0]!.rebate, null, "nothing saved yet means the floor");
 
-  await assert.rejects(setOffer(sql, vendorId, { category: "printing-copiers", rebate: "9.5" }), /at least 10%/);
-  await assert.rejects(setOffer(sql, vendorId, { category: "printing-copiers", rebate: "0" }), /at least 10%/);
+  await assert.rejects(setOffer(sql, vendorId, { category: "printing-signage", rebate: "9.5" }), /at least 10%/);
+  await assert.rejects(setOffer(sql, vendorId, { category: "printing-signage", rebate: "0" }), /at least 10%/);
   await assert.rejects(
-    setOffer(sql, vendorId, { category: "printing-copiers", rebate: String(FEE_OFFER_MAX + 5) }),
+    setOffer(sql, vendorId, { category: "printing-signage", rebate: String(FEE_OFFER_MAX + 5) }),
     /or less/,
   );
   await assert.rejects(setOffer(sql, vendorId, { category: "grounds", rebate: "3" }), /a catalog you serve/);
   await assert.rejects(setOffer(sql, vendorId, { category: "insurance", rebate: "3" }), /no program fee/);
 
   await assert.rejects(
-    setOffer(sql, vendorId, { category: "printing-copiers", rebate: "11", referral: "9" }),
+    setOffer(sql, vendorId, { category: "printing-signage", rebate: "11", referral: "9" }),
     /at least 10%/,
   );
-  const saved = await setOffer(sql, vendorId, { category: "printing-copiers", rebate: "11.5", referral: "12" });
+  const saved = await setOffer(sql, vendorId, { category: "printing-signage", rebate: "11.5", referral: "12" });
   assert.deepEqual(saved, { rebate: 11.5, referral: 12 });
   const rows = await sql`select rebate_percent, referral_percent from source_vendor_offers where vendor_id = ${vendorId}`;
   assert.equal(Number(rows[0]!.rebate_percent), 11.5);
@@ -211,14 +211,14 @@ test("offers: per catalog, at or above the floor, only where the vendor serves",
   const janitorial = await setOffer(sql, vendorId, { category: "janitorial-supplies", rebate: "14", referral: "30" });
   assert.deepEqual(janitorial, { rebate: 14, referral: null }, "a fee kind the catalog does not carry is ignored");
   // Blank goes back to the floor.
-  assert.deepEqual(await setOffer(sql, vendorId, { category: "printing-copiers", rebate: "", referral: "" }), {
+  assert.deepEqual(await setOffer(sql, vendorId, { category: "printing-signage", rebate: "", referral: "" }), {
     rebate: 10,
     referral: 10,
   });
 
   // A vendor still on older terms accepts the current ones first.
   await sql`update source_vendors set terms_version = '2026-10-25' where id = ${vendorId}`;
-  await assert.rejects(setOffer(sql, vendorId, { category: "printing-copiers", rebate: "3" }), /Accept the current Vendor Terms/);
+  await assert.rejects(setOffer(sql, vendorId, { category: "printing-signage", rebate: "3" }), /Accept the current Vendor Terms/);
   await assert.rejects(
     acceptTermsInPortal(sql, vendorId, { agreed: false, termsVersion: VENDOR_TERMS_VERSION, ip: "" }),
     /Tick/,
@@ -241,7 +241,7 @@ test("monthly reports: sales, none, and a closed job that leaves a pending revie
   assert.throws(() => cleanMonth("October", NOW), /Pick the month/);
 
   await submitReport(sql, vendorId, { month: "2026-09", kind: "none" }, args);
-  await submitReport(sql, vendorId, { month: "2026-10", kind: "sales", category: "printing-copiers", amount: "$1,250.00" }, args);
+  await submitReport(sql, vendorId, { month: "2026-10", kind: "sales", category: "printing-signage", amount: "$1,250.00" }, args);
   await assert.rejects(
     submitReport(sql, vendorId, { month: "2026-10", kind: "sales", category: "grounds", amount: "10" }, args),
     /catalog you serve/,
@@ -312,12 +312,12 @@ test("monthly reports: sales, none, and a closed job that leaves a pending revie
 test("the portal shows the vendor's own score breakdown, standing, and open invitations", async () => {
   const sql = await freshProgramDb();
   const vendorId = await approved(sql);
-  const bidId = await createBid(sql, bidTemplate("printing-copiers", "toner-ink"), "lincoln");
+  const bidId = await createBid(sql, bidTemplate("printing-signage", "printed-pieces"), "lincoln");
   const box = mailbox();
   await sendInvites(sql, { bidId, vendorIds: [vendorId], userId: "lincoln", siteUrl: SITE, send: box.send });
 
   const view = await readPortal(sql, vendorId, NOW);
-  const toner = view.scores.find((row) => row.category === "printing-copiers")!;
+  const toner = view.scores.find((row) => row.category === "printing-signage")!;
   assert.equal(toner.newToProgram, true, "no record yet");
   assert.equal(toner.score, null);
   assert.ok(toner.breakdown.points.service > 0, "the math still shows");

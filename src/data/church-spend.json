@@ -178,17 +178,115 @@
     },
     {
       "id": "printing-copiers",
-      "name": "Printing, copiers, and signage",
-      "short": "Toner, copier leases, bulletins, offering envelopes, and signs.",
-      "summary": "Toner and copiers are where many churches overpay first. Toner is a stocked item with a unit price; copier leases and service are recurring contracts; printed pieces and signs are quoted jobs.",
-      "metaDescription": "Group buying for church printing: toner, copier leases and service, bulletins, offering envelopes, and signage, from bids churches can buy from.",
+      "name": "Copiers, printers, and toner",
+      "short": "Copiers and printers to buy or lease, installation, maintenance, and toner by the cartridge.",
+      "summary": "Copiers, printers, and toner are where many churches overpay first. Dealers list the price of the equipment (to buy or to lease), installation, maintenance per page, and each toner cartridge, so a church compares the whole cost before it signs.",
+      "metaDescription": "Group buying for church copiers, printers, and toner: equipment to buy or lease, installation, maintenance per page, and toner priced by the cartridge.",
       "subcategories": [
         {
+          "id": "copiers",
+          "name": "Copiers and printers: buy or lease, install, and maintain",
+          "requires": {
+            "kind": "care",
+            "note": "Program terms every copier dealer agrees to: list the price of each machine (to buy or to lease), installation, maintenance per page, and each toner cartridge, then deliver, install, and service what a church orders. The prices and per-page rates are published here, so a church never negotiates with a sales rep. The rep only schedules delivery and completes the lease paperwork. When the lease term ends, the lease goes month to month with no penalty, so the church can keep the copier as long as it wants."
+          },
+          "items": [
+            {
+              "id": "copier-purchase",
+              "name": "Copier or multifunction printer, to buy",
+              "unit": "each",
+              "frequency": "every few years",
+              "model": "catalog",
+              "specs": [
+                "Make and model",
+                "Pages per minute, black and color",
+                "Finishing (staple, hole punch, booklet)",
+                "Delivery, installation, and training included or not"
+              ]
+            },
+            {
+              "id": "copier-lease",
+              "name": "Copier lease",
+              "unit": "month",
+              "frequency": "monthly",
+              "model": "contract",
+              "specs": [
+                "Pages per month, black and color",
+                "Finishing needs",
+                "Lease term"
+              ]
+            },
+            {
+              "id": "printer-purchase",
+              "name": "Office printer, to buy",
+              "unit": "each",
+              "frequency": "every few years",
+              "model": "catalog",
+              "specs": [
+                "Make and model",
+                "Black or color",
+                "Pages per minute"
+              ]
+            },
+            {
+              "id": "copier-install",
+              "name": "Delivery, installation, network setup, and training",
+              "unit": "each",
+              "frequency": "one time",
+              "model": "contract",
+              "specs": [
+                "Machines included",
+                "Network and scan-to-email setup",
+                "Staff training"
+              ]
+            },
+            {
+              "id": "copier-service",
+              "name": "Maintenance agreement: black-and-white page",
+              "unit": "per page",
+              "frequency": "monthly",
+              "model": "contract",
+              "specs": [
+                "Cost per black-and-white page",
+                "Toner, parts, and labor included",
+                "Response time"
+              ]
+            },
+            {
+              "id": "copier-service-color",
+              "name": "Maintenance agreement: color page",
+              "unit": "per page",
+              "frequency": "monthly",
+              "model": "contract",
+              "specs": [
+                "Cost per color page",
+                "Toner, parts, and labor included",
+                "Response time"
+              ]
+            },
+            {
+              "id": "printer-repair",
+              "name": "Printer repair",
+              "unit": "per visit",
+              "frequency": "as needed",
+              "model": "contract"
+            },
+            {
+              "id": "print-management",
+              "name": "Printer monitoring and automatic toner reorder",
+              "unit": "month",
+              "frequency": "monthly",
+              "model": "contract"
+            }
+          ]
+        },
+        {
           "id": "toner-ink",
-          "name": "Toner and ink",
+          "name": "Toner and ink, priced per cartridge",
           "specs": [
             "Printer and copier makes and models",
-            "Pages printed per month"
+            "Pages printed per month",
+            "One line per cartridge model, with its own price"
           ],
           "items": [
             {
@@ -228,54 +326,16 @@
               "model": "catalog"
             }
           ]
-        },
-        {
-          "id": "copiers",
-          "name": "Copier leases and service",
-          "requires": {
-            "kind": "care",
-            "note": "Program terms every copier vendor agrees to: the price and per-page rates are published here, so a church never negotiates with a sales rep. The rep only schedules delivery and completes the lease paperwork. When the lease term ends, the lease goes month to month with no penalty, so the church can keep the copier as long as it wants."
-          },
-          "items": [
-            {
-              "id": "copier-lease",
-              "name": "Copier lease",
-              "unit": "month",
-              "frequency": "monthly",
-              "model": "contract",
-              "specs": [
-                "Pages per month, black and color",
-                "Finishing needs",
-                "Lease term"
-              ]
-            },
-            {
-              "id": "copier-service",
-              "name": "Copier service and supplies agreement",
-              "unit": "per page",
-              "frequency": "monthly",
-              "model": "contract",
-              "specs": [
-                "Cost per page, black and color",
-                "Response time"
-              ]
-            },
-            {
-              "id": "printer-repair",
-              "name": "Printer repair",
-              "unit": "per visit",
-              "frequency": "as needed",
-              "model": "contract"
-            },
-            {
-              "id": "print-management",
-              "name": "Printer monitoring and automatic toner reorder",
-              "unit": "month",
-              "frequency": "monthly",
-              "model": "contract"
-            }
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "printing-signage",
+      "name": "Printing and signage",
+      "short": "Bulletins, offering envelopes, business cards, and indoor and outdoor signs.",
+      "summary": "Printed pieces and signs are quoted jobs: bulletins and envelopes run on a schedule, while signs are one-time projects priced to the size and site.",
+      "metaDescription": "Group buying for church printing and signage: bulletins, offering envelopes, business cards, and indoor and outdoor signs.",
+      "subcategories": [
         {
           "id": "printed-pieces",
           "name": "Bulletins and printed pieces",

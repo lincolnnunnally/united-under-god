@@ -62,6 +62,13 @@ function PriceCallPage() {
             Your competitors are invited too: give your best price. Price what you carry and leave
             the rest blank.
           </p>
+          {category.subcategories
+            .filter((sub) => sub.requires && sub.requires.kind !== "licensed")
+            .map((sub) => (
+              <p key={sub.id} className="mt-4 max-w-2xl rounded-xl bg-paper p-4 text-sm text-ink shadow-[var(--shadow-border)]">
+                <span className="font-medium">{sub.name}.</span> {sub.requires!.note}
+              </p>
+            ))}
           <FeeDisclosure className="mt-4" />
         </div>
       </section>
@@ -282,12 +289,12 @@ function PriceForm({ initial }: { initial: OpenCallView }) {
         <h2 className="font-display text-xl">Prefer a spreadsheet?</h2>
         <p className="text-sm text-muted">
           Download this catalog, fill in your prices in Excel or Google Sheets, and upload it here
-          (.xlsx or .csv). Your own price sheet works too if it has a price column. Have a PDF price
-          list? Upload it in your{" "}
+          (.xlsx or .csv). Your own price sheet works too if it has a price column. Churches find
+          and compare only the prices entered here. A PDF price list can go in your{" "}
           <Link to="/buying/portal" search={{ t: "" }} hash="files" className="text-forest underline-offset-4 hover:underline">
             vendor portal
           </Link>{" "}
-          and we will enter it for you.
+          as a reference on your page, but it is not searched and its prices are not listed.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="secondary" onClick={download}>

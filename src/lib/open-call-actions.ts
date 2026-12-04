@@ -3,8 +3,10 @@ import { z } from "zod";
 import { DbUnavailableError, getSql } from "@/lib/db";
 import { isBuyingDbUnavailable } from "@/lib/source-store";
 import { sessionVendorId } from "@/lib/vendor-portal-store";
+import { sendHardcodedOwnerEmail } from "@/lib/desk-mail";
 import {
   openCallCounts,
+  openCallPricesNotice,
   readOpenCall,
   submitOpenCallPrices,
   type OpenCallResult,
@@ -83,8 +85,8 @@ export const submitOpenCallFn = createServerFn({ method: "POST" })
   .validator(
     z.object({
       categoryId: z.string().max(80),
-      lines: z.array(line.extend({ itemId: z.string().max(80) })).max(120),
-      added: z.array(line.extend({ name: z.string().max(400) })).max(60).optional().default([]),
+      lines: z.array(line.extend({ itemId: z.string().max(80) })).max(1000),
+      added: z.array(line.extend({ name: z.string().max(400) })).max(400).optional().default([]),
       priceContact: z.object({
         name: z.string().max(400),
         title: z.string().max(400),
@@ -102,7 +104,16 @@ export const submitOpenCallFn = createServerFn({ method: "POST" })
         const sql = await buyingSql();
         const { requestIp } = await import("@/lib/request-ip.server");
         const result = await submitOpenCallPrices(sql, vendorId, { ...data, ip: requestIp() });
-        return { ok: true, result, view: await readOpenCall(sql, data.categoryId, vendorId) };
+        const view = await readOpenCall(sql, data.categoryId, vendorId);
+        // The owner hears of every save, so a dealer's prices never sit unseen. Mail failing does not undo the save.
+        const notice = openCallPricesNotice(view, result, data.priceContact, data.added.length);
+        await sendHardcodedOwnerEmail({
+          ...notice,
+          apiKey: process.env.RESEND_API_KEY,
+          logKind: "open-call-prices",
+          logLabel: "routes",
+        }).catch(() => undefined);
+        return { ok: true, result, view };
       } catch (err) {
         return { ok: false, error: plainError(err, "Your prices did not save. Please try again shortly.") };
       }

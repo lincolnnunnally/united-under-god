@@ -27,8 +27,8 @@ export const OPEN_CALL_USER = "open-call";
 
 export { callItems, openCallCategories, openCallPath, OPEN_CALL_PATH } from "./open-call-catalog.ts";
 
-/** Items a vendor may add to one call beyond the catalog list. */
-export const MAX_ADDED_ITEMS = 40;
+/** Items a vendor may add to one call beyond the catalog list: room for a toner line per cartridge model (owner, 2026-12-04). */
+export const MAX_ADDED_ITEMS = 400;
 
 function text(value: unknown) {
   return value === null || value === undefined ? "" : String(value);
@@ -54,7 +54,10 @@ export async function ensureOpenCall(sql: Sql, categoryId: string): Promise<stri
   const found = await sql<{ id: string }>`
     select id from source_bid_requests where category = ${category.id} and open_call
   `;
-  if (found[0]) return found[0].id;
+  if (found[0]) {
+    await syncCallItems(sql, found[0].id, items);
+    return found[0].id;
+  }
   const bidId = await createBid(
     sql,
     {
@@ -78,6 +81,37 @@ export async function ensureOpenCall(sql: Sql, categoryId: string): Promise<stri
     throw err;
   }
   return bidId;
+}
+
+/**
+ * Keep a standing call's list in step with the catalog (owner, 2026-12-04: the copier catalog
+ * gained equipment, installation, and maintenance lines). New catalog items are added and renamed
+ * ones take the catalog's name; an item the catalog dropped stays in the table (a saved price may
+ * point at it) but readOpenCall no longer shows it. Vendor-added items are untouched.
+ */
+async function syncCallItems(sql: Sql, bidId: string, items: { id: string; name: string; unit: string }[]) {
+  const rows = await sql<{ id: string; catalog_item: string; description: string; unit: string }>`
+    select id, catalog_item, description, unit from source_bid_items where bid_id = ${bidId} and added_by_vendor = ''
+  `;
+  const have = new Map(rows.map((row) => [text(row.catalog_item), row]));
+  const missing = items.filter((item) => !have.has(item.id));
+  if (missing.length) {
+    await sql`
+      insert into source_bid_items (id, bid_id, description, quantity, unit, catalog_item, sort_order, added_by_vendor)
+      select t.id, ${bidId}, t.description, '1', t.unit, t.catalog_item, t.sort_order, ''
+      from unnest(
+        ${missing.map(() => crypto.randomUUID())}::text[], ${missing.map((item) => item.name)}::text[],
+        ${missing.map((item) => item.unit)}::text[], ${missing.map((item) => item.id)}::text[],
+        ${missing.map((item) => items.indexOf(item))}::int[]
+      ) as t(id, description, unit, catalog_item, sort_order)
+    `;
+  }
+  for (const item of items) {
+    const row = have.get(item.id);
+    if (row && (text(row.description) !== item.name || text(row.unit) !== item.unit)) {
+      await sql`update source_bid_items set description = ${item.name}, unit = ${item.unit} where id = ${text(row.id)}`;
+    }
+  }
 }
 
 export type OpenCallItem = {
@@ -135,12 +169,19 @@ export async function readOpenCall(sql: Sql, categoryId: string, vendorId: strin
   if (!category) throw new Error("That catalog does not exist.");
   const bidId = await ensureOpenCall(sql, category.id);
   const standing = await vendorStanding(sql, vendorId);
-  const subOf = new Map(callItems(category).map((item) => [item.id, item.subcategory]));
-  const rows = await sql`
-    select * from source_bid_items where bid_id = ${bidId}
-      and (added_by_vendor = '' or added_by_vendor = ${vendorId})
-    order by sort_order, description
-  `;
+  const catalog = callItems(category);
+  const subOf = new Map(catalog.map((item) => [item.id, item.subcategory]));
+  const place = new Map(catalog.map((item, index) => [item.id, index]));
+  // The catalog's current items in catalog order, then this vendor's own.
+  const rows = (
+    await sql`
+      select * from source_bid_items where bid_id = ${bidId}
+        and (added_by_vendor = '' or added_by_vendor = ${vendorId})
+      order by sort_order, description
+    `
+  )
+    .filter((row) => text(row.added_by_vendor) || place.has(text(row.catalog_item)))
+    .sort((a, b) => (place.get(text(a.catalog_item)) ?? 1e6) - (place.get(text(b.catalog_item)) ?? 1e6));
   const quotes = await sql`select * from source_quotes where bid_id = ${bidId} and vendor_id = ${vendorId}`;
   const quote = quotes[0];
   const lines = quote ? await sql`select * from source_quote_lines where quote_id = ${text(quote.id)}` : [];
@@ -276,13 +317,16 @@ export async function submitOpenCallPrices(
   }
 
   // Items the vendor added become lines on the call, visible only to it until priced and published.
-  for (const row of added) {
-    const itemId = crypto.randomUUID();
+  // One statement for all of them: a toner list can run to hundreds of lines (owner, 2026-12-04).
+  if (added.length) {
+    const ids = added.map(() => crypto.randomUUID());
     await sql`
       insert into source_bid_items (id, bid_id, description, quantity, unit, catalog_item, sort_order, added_by_vendor)
-      values (${itemId}, ${bidId}, ${row.name}, ${"1"}, ${row.line.unit}, ${""}, ${1000}, ${vendorId})
+      select t.id, ${bidId}, t.description, '1', t.unit, '', 1000, ${vendorId}
+      from unnest(${ids}::text[], ${added.map((row) => row.name)}::text[], ${added.map((row) => row.line.unit)}::text[])
+        as t(id, description, unit)
     `;
-    lines.set(itemId, row.line);
+    added.forEach((row, index) => lines.set(ids[index], row.line));
   }
 
   if (quoteId) {
@@ -312,11 +356,18 @@ export async function submitOpenCallPrices(
     `;
   }
 
-  for (const [itemId, line] of lines) {
+  const rows = [...lines];
+  const column = (pick: (line: ReturnType<typeof cleanLine>) => string) => rows.map(([, line]) => pick(line));
+  if (rows.length) {
     await sql`
       insert into source_quote_lines (id, quote_id, item_id, unit_price, notes, product, sku, unit, min_order)
-      values (${crypto.randomUUID()}, ${quoteId}, ${itemId}, ${line.unitPrice}, ${line.notes},
-        ${line.product}, ${line.sku}, ${line.unit}, ${line.minOrder})
+      select t.id, ${quoteId}, t.item_id, t.unit_price, t.notes, t.product, t.sku, t.unit, t.min_order
+      from unnest(
+        ${rows.map(() => crypto.randomUUID())}::text[], ${rows.map(([itemId]) => itemId)}::text[],
+        ${column((line) => line.unitPrice)}::text[], ${column((line) => line.notes)}::text[],
+        ${column((line) => line.product)}::text[], ${column((line) => line.sku)}::text[],
+        ${column((line) => line.unit)}::text[], ${column((line) => line.minOrder)}::text[]
+      ) as t(id, item_id, unit_price, notes, product, sku, unit, min_order)
       on conflict (quote_id, item_id) do update set
         unit_price = excluded.unit_price, notes = excluded.notes, product = excluded.product,
         sku = excluded.sku, unit = excluded.unit, min_order = excluded.min_order
@@ -343,6 +394,37 @@ async function publishedLines(sql: Sql, quoteId: string) {
         { title: text(row.title), unitPrice: text(row.unit_price), expiresOn: text(row.expires_on) },
       ]),
   );
+}
+
+/**
+ * The email to the owner when a vendor saves prices in an open call (owner, 2026-12-03: dealer
+ * executives are being written to, and their responses must not wait unseen). A save by a vendor
+ * still under review needs the owner to approve the company before anything is listed.
+ */
+export function openCallPricesNotice(
+  view: Pick<OpenCallView, "company" | "categoryId" | "categoryName">,
+  result: Pick<OpenCallResult, "priced" | "published" | "waiting">,
+  contact: PriceContact,
+  added = 0,
+) {
+  const listed = result.published > 0;
+  return {
+    subject: `${listed ? "Prices listed" : "Prices to review"}: ${view.company}, ${view.categoryName.toLowerCase()}`,
+    text: [
+      `${view.company} saved ${result.priced} ${result.priced === 1 ? "price" : "prices"} in the ${view.categoryName} catalog.`,
+      added > 0 ? `${added} of them are items they added that are not in our list yet.` : "",
+      listed
+        ? `${result.published} ${result.published === 1 ? "is" : "are"} listed now.`
+        : result.waiting
+          ? "Nothing is listed until the company is approved. Approve it on the desk: https://www.unitedundergod.org/buying/desk"
+          : "",
+      "",
+      `Authorized price contact: ${[contact.name, contact.title, contact.email, contact.phone].filter(Boolean).join(" · ")}`,
+      listed ? `See them in the catalog: https://www.unitedundergod.org/buying/${view.categoryId}` : "",
+    ]
+      .filter((line, index, all) => line !== "" || all[index - 1] !== "")
+      .join("\n"),
+  };
 }
 
 /** What a buyer reads under the price: the vendor's own product, item number, and minimum. */

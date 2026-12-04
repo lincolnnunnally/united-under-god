@@ -316,7 +316,8 @@ function CatalogDirectory() {
             </summary>
             <ul className="mt-4 grid gap-4 md:grid-cols-2">
               {SPEND_CATEGORIES.slice(FIRST_CATALOGS).map((category) => (
-                <li key={category.id}>
+                // Never orphan a card: with an odd count the last one spans the row.
+                <li key={category.id} className="md:odd:last:col-span-2">
                   <CatalogCard category={category} />
                 </li>
               ))}
