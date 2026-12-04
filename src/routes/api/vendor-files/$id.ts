@@ -30,7 +30,7 @@ export const Route = createFileRoute("/api/vendor-files/$id")({
           return new Response("Member churches can open vendor files.", { status: 403, headers: noStore });
         }
         // An unlisted vendor's file (pending, suspended, revoked) goes only to that vendor and to staff,
-        // who review the company and enter an uploaded price list for it (owner, 2026-12-03).
+        // who review the company before approving it (owner, 2026-12-03).
         if (!file.vendorListed && (await portalVendorId(request)) !== file.vendorId && !(await isStaff(request))) {
           return new Response("Not found.", { status: 404, headers: noStore });
         }

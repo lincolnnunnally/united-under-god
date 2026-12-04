@@ -94,8 +94,9 @@ function PriceCallsPage() {
           </li>
           <li>
             <span className="font-medium text-ink">2. Enter your prices.</span> Type them item by
-            item, or download the catalog as a spreadsheet, fill it in, and upload it. A PDF price
-            list works too: upload it in your vendor portal and we will enter it.
+            item, or download the catalog as a spreadsheet, fill it in, and upload it. Entering your
+            prices is your part: churches search and compare only the prices entered here. A PDF
+            price list can sit on your page as a reference, but it is not searched.
           </li>
           <li>
             <span className="font-medium text-ink">3. We review your company once.</span> Then your

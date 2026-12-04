@@ -208,8 +208,24 @@ test("the AV category routes to the existing church AV pages", () => {
   assert.equal(catalogPath(getSpendCategory("grounds")!), "/buying/grounds");
 });
 
-test("category cards fill every row of two on /buying", () => {
-  assert.equal(SPEND_CATEGORIES.length % 2, 0);
+test("category cards fill every row of two on /buying", async () => {
+  // The first six are a full grid; past them, an odd count lets the last card span the row.
+  assert.equal(Math.min(SPEND_CATEGORIES.length, 6) % 2, 0);
+  const { readFileSync } = await import("node:fs");
+  const page = readFileSync(new URL("../routes/buying/index.tsx", import.meta.url), "utf8");
+  if (SPEND_CATEGORIES.length % 2) assert.match(page, /md:odd:last:col-span-2/);
+});
+
+test("copiers, printers, and toner: equipment, installation, maintenance, and toner; signage is its own catalog", () => {
+  const copiers = getSpendCategory("printing-copiers")!;
+  assert.equal(copiers.name, "Copiers, printers, and toner");
+  const ids = copiers.subcategories.flatMap((sub) => sub.items.map((item) => item.id));
+  for (const id of ["copier-purchase", "copier-lease", "copier-install", "copier-service", "copier-service-color", "toner-cartridge"]) {
+    assert.ok(ids.includes(id), id);
+  }
+  assert.ok(!copiers.subcategories.some((sub) => sub.id === "signage" || sub.id === "printed-pieces"));
+  const printing = getSpendCategory("printing-signage")!;
+  assert.deepEqual(printing.subcategories.map((sub) => sub.id), ["printed-pieces", "signage"]);
 });
 
 test("catalog pages have unique titles and descriptions", () => {

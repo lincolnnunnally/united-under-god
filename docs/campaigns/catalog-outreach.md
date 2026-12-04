@@ -42,7 +42,7 @@ manufacturers but if those don't work ... we-succeed.org email addresses."
 
 | Who | From | State on 2026-12-03 |
 |---|---|---|
-| Churches and associations | a person's mailbox at churchconnect.cloud | Mail is set up (Spacemail DKIM). The domain had **two** SPF records, which makes SPF fail for every message; merged into one on 2026-12-03 and a monitor-only DMARC record added. Incoming mail is still split between Spacemail and DreamHost (both MX at priority 0), so some replies land at DreamHost. |
+| Churches and associations | a person's mailbox at churchconnect.cloud | Mail is set up (Spacemail DKIM). The domain had **two** SPF records, which makes SPF fail for every message; merged into one on 2026-12-03 and a monitor-only DMARC record added. On 2026-12-04 every DreamHost record was removed (owner: "we are only using Resend"), so incoming mail goes to Spacemail only, and SPF is `v=spf1 include:spf.spacemail.com ~all`. Program mail from the apps goes out through Resend. |
 | Dealers, manufacturers, leasing companies | the owner's unitedundergod.org mailbox | Works for recipients whose mail is not hosted by Google (`mail_host` column). |
 | Google-hosted dealers (`mail_host` = google) | we-succeed.org, once it has a mailbox | No mail set up yet: no MX, SPF or DKIM records. Until then, an address already used for real mail. |
 
@@ -225,7 +225,7 @@ put in it:
 
 - What we are asking and what it costs: https://www.unitedundergod.org/buying/sell-to-churches
 - Where they enter their catalog: https://www.unitedundergod.org/buying/prices (pick a catalog,
-  sign up once, then price item by item, upload a spreadsheet, or upload a PDF price list)
+  sign up once, then price item by item or upload a filled spreadsheet)
 
 What happens when they act, tested live on 2026-12-03 (a test dealer signed up, got the sign-in
 email, signed in, saved a copier price; the test rows were then deleted):
@@ -235,12 +235,21 @@ email, signed in, saved a copier price; the test rows were then deleted):
 | Reply to the owner's email | The reply, in the owner's own inbox |
 | Sign up | "New vendor sign-up: <company>" at lincoln@unitedundergod.org, with a desk link to approve |
 | Save prices | "Prices to review: <company>, <catalog>" (or "Prices listed" once approved) |
-| Upload a PDF price list in the portal | "Price list to enter: <company>", with a link to the file (open it signed in as staff) |
+| Upload a file in the portal (brochure, PDF price list) | "<kind> uploaded: <company>", with a link to the file (open it signed in as staff) |
 
 The sign-in email comes from no-reply@emails.unitedundergod.org with replies going to the owner.
 Its link works once, for 20 minutes; a dealer who comes back later asks for a new one on the
 same page. Nothing is listed until the owner approves the company on /buying/desk, so approve
-quickly. PDF uploads are capped at 5 MB; a bigger catalog goes in as a spreadsheet, or by reply.
+quickly.
+
+Entering prices is the dealer's job, not ours (owner, 2026-12-04). A PDF price list stays on the
+dealer's page as a reference only: churches search and compare entered prices, not PDFs. Do not
+offer to enter a dealer's prices for them.
+
+A copier dealer's part, said plainly in the email and on the copier catalog: the price of the
+equipment (to buy, or to lease), installation, maintenance (a service agreement, priced per page),
+and each toner cartridge. Churches order from the dealer directly; the dealer delivers, installs,
+and services, and pays the program fee on what churches pay it.
 
 ## What to record
 

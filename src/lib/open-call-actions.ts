@@ -85,8 +85,8 @@ export const submitOpenCallFn = createServerFn({ method: "POST" })
   .validator(
     z.object({
       categoryId: z.string().max(80),
-      lines: z.array(line.extend({ itemId: z.string().max(80) })).max(120),
-      added: z.array(line.extend({ name: z.string().max(400) })).max(60).optional().default([]),
+      lines: z.array(line.extend({ itemId: z.string().max(80) })).max(1000),
+      added: z.array(line.extend({ name: z.string().max(400) })).max(400).optional().default([]),
       priceContact: z.object({
         name: z.string().max(400),
         title: z.string().max(400),

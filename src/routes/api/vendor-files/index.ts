@@ -27,7 +27,7 @@ function sameSite(request: Request) {
   }
 }
 
-/** The owner hears of every finished upload; an uploaded price list waits on us to enter it. Never fails the upload. */
+/** The owner hears of every finished upload. Never fails the upload. */
 async function tellOwner(sql: Awaited<ReturnType<typeof getSql>>, vendorId: string, fileId: string) {
   try {
     const [vendor] = await sql<{ company: string; status: string }>`
