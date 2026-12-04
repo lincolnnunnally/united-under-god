@@ -5,6 +5,7 @@ import { CovenantBadge } from "@/components/report-problem";
 import { PreferredBadge, RankingDisclosure, ReviewLine, ScoreLine } from "@/components/vendor-ranking";
 import type { CatalogVendorsView } from "@/lib/public-vendor-actions";
 import { getSpendCategory } from "@/lib/church-spend";
+import { describeStates, type CatalogSupplier } from "@/lib/catalog-slots";
 import { FILE_KIND_LABELS, fileSize, type FileKind } from "@/lib/vendor-files";
 import type { CatalogVendor, ViewerCatalogVendor } from "@/lib/vendor-listing";
 import { isRankedCategory } from "@/lib/vendor-rank";
@@ -20,13 +21,17 @@ export function CatalogVendors({
   categoryName,
   read,
   serves = () => true,
+  suppliers = [],
 }: {
   categoryId: string;
   categoryName: string;
   read: CatalogVendorsView;
   /** The buyer's "where are you?" filter on the catalog page. */
   serves?: (vendorId: string) => boolean;
+  /** Program suppliers the owner chose, by state (owner, 2026-12-04). */
+  suppliers?: CatalogSupplier[];
 }) {
+  const supplied = new Map(suppliers.map((row) => [row.vendorId, row.states]));
   // Licensed catalogs (insurance, benefits, banking, payroll and tax, audit) are not ranked.
   if (!isRankedCategory(getSpendCategory(categoryId))) return null;
   if (!read.ranked && !read.unavailable) return null;
@@ -38,7 +43,7 @@ export function CatalogVendors({
         <p className="mt-4 max-w-2xl text-muted">
           {read.unavailable || read.count === 0
             ? "Every approved vendor serving this catalog is listed here."
-            : `${read.count} approved ${read.count === 1 ? "vendor serves" : "vendors serve"} this catalog. Vendors with a record are ranked; churches still buy from whichever vendor they choose.`}
+            : `${read.count} approved ${read.count === 1 ? "vendor serves" : "vendors serve"} this catalog. Vendors with a record are ranked; churches still buy from whichever vendor they choose.${suppliers.length ? " Where we have named a program supplier, it is the one vendor listed in its states." : ""}`}
         </p>
         <RankingDisclosure className="mt-3" />
         {read.unavailable ? (
@@ -54,7 +59,12 @@ export function CatalogVendors({
           <>
             <ol className="mt-8 grid gap-4">
               {read.vendors.filter((vendor) => serves(vendor.id)).map((vendor) => (
-                <VendorCard key={vendor.id} vendor={vendor} filesVisible={read.filesVisible} />
+                <VendorCard
+                  key={vendor.id}
+                  vendor={vendor}
+                  filesVisible={read.filesVisible}
+                  suppliedStates={supplied.get(vendor.id)}
+                />
               ))}
             </ol>
             {read.member ? null : (
@@ -75,7 +85,15 @@ export function CatalogVendors({
  * business, where it serves, and its standing (owner, 2026-12-02). Contacts and
  * files come only for a signed-in account; a locked card arrives without them.
  */
-function VendorCard({ vendor, filesVisible }: { vendor: ViewerCatalogVendor; filesVisible: boolean }) {
+function VendorCard({
+  vendor,
+  filesVisible,
+  suppliedStates,
+}: {
+  vendor: ViewerCatalogVendor;
+  filesVisible: boolean;
+  suppliedStates?: string[];
+}) {
   return (
     <li className="rounded-xl bg-cream p-5 shadow-[var(--shadow-border)]" data-catalog-vendor="">
       <div className="flex flex-wrap items-center gap-2">
@@ -88,6 +106,11 @@ function VendorCard({ vendor, filesVisible }: { vendor: ViewerCatalogVendor; fil
           {vendor.company}
         </Link>
         {vendor.preferred ? <PreferredBadge /> : null}
+        {suppliedStates?.length ? (
+          <span className="inline-flex items-center rounded-full bg-forest px-2.5 py-0.5 text-xs font-semibold text-paper" data-supplier-badge="">
+            Program supplier in {describeStates(suppliedStates)}
+          </span>
+        ) : null}
       </div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
         <ScoreLine score={vendor.score} newToProgram={vendor.newToProgram} />

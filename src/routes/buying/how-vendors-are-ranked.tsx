@@ -47,9 +47,10 @@ function RankingPage() {
           </nav>
           <h1 className="mt-6 text-4xl">How vendors are ranked</h1>
           <p className="mt-5 text-muted">
-            Every approved vendor that serves a buying catalog is listed in it. Vendors with a
-            record are ranked, and the vendor at the top is marked Preferred. Churches always buy
-            from whichever vendor they choose.
+            Every approved vendor that serves a buying catalog is listed in it, except in the states
+            where we name a program supplier (below). Vendors with a record are ranked, and the
+            vendor at the top is marked Preferred. Churches always buy from whichever vendor they
+            choose.
           </p>
           <RankingDisclosure className="mt-4" />
         </div>
@@ -110,6 +111,15 @@ function RankingPage() {
           recorded with its reason. A hidden review's ratings still count in the score. A review
           shows the church's name only if the church chooses; otherwise it says it came from a
           program church.
+        </p>
+
+        <h2 className="mt-12 text-2xl">Program suppliers</h2>
+        <p className="mt-3 text-muted">
+          In some catalogs we name one program supplier for the states it can service, chosen for its
+          prices, its service, and what we hear from churches. In those states it is the one vendor
+          listed for that catalog. In every other state, every approved vendor that serves it is
+          listed and ranked as above, so local and regional vendors cover what the supplier does
+          not. The catalog page says where each program supplier serves.
         </p>
 
         <h2 className="mt-12 text-2xl">What is not ranked</h2>

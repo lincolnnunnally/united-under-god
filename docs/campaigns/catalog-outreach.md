@@ -251,6 +251,29 @@ equipment (to buy, or to lease), installation, maintenance (a service agreement,
 and each toner cartridge. Churches order from the dealer directly; the dealer delivers, installs,
 and services, and pays the program fee on what churches pay it.
 
+## Vendor slots and program suppliers (owner, 2026-12-04)
+
+The owner may make one dealer the sole supplier of a catalog in the states it can service (first
+case: a large copier dealer, if its prices for equipment, service and toner are good enough). On
+`/buying/desk`, under **Vendor slots**:
+
+- **Name a program supplier**: pick an approved vendor in the catalog and the states it supplies
+  alone (they start as the states it serves). Two suppliers cannot share a state in one catalog.
+  In those states churches see that vendor's prices and listing only; every other state lists
+  every approved vendor that serves it, so local and regional dealers cover the rest. **End** puts
+  the state back to everyone.
+- **Close to new vendors**: new sign-ups, category requests and first price lists for that catalog
+  are refused with "not taking new vendors right now" plus the owner's note. Vendors already in
+  it keep their listing and can still lower prices. **Open** reverses it.
+
+Territory is by state. A vendor's cities, counties or ZIP codes (its "places") are shown on its
+listing but are not used to decide who a church sees.
+
+Before writing to a dealer in a catalog that has a program supplier, do not use Email 1's "There's
+no single winner" line for a dealer whose states are all supplied: it is not true there. Say instead
+that the catalog has a program supplier in those states and is taking vendors for the others (or
+that it is closed, if it is).
+
 ## What to record
 
 When a note is sent, mark it (`campaign_status` in the CSV). Watch `/buying/prices` for vendors
