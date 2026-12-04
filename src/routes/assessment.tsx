@@ -46,6 +46,9 @@ function AssessmentPage() {
             where you could save. Each finding comes with a simple next step.
             It’s free, and it’s not a grade.
           </p>
+          <Button asChild className="mt-8">
+            <Link to="/buying/price-check">Check your prices now</Link>
+          </Button>
         </div>
       </section>
 

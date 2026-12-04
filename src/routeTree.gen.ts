@@ -90,6 +90,8 @@ import { Route as BuyingCasesIdRouteImport } from './routes/buying/cases/$id'
 import { Route as BuyingMediateIdRouteImport } from './routes/buying/mediate/$id'
 import { Route as BuyingNeedIndexRouteImport } from './routes/buying/need/index'
 import { Route as BuyingNeedTokenRouteImport } from './routes/buying/need/$token'
+import { Route as BuyingPriceCheckIndexRouteImport } from './routes/buying/price-check/index'
+import { Route as BuyingPriceCheckTokenRouteImport } from './routes/buying/price-check/$token'
 import { Route as BuyingPricesIndexRouteImport } from './routes/buying/prices/index'
 import { Route as BuyingPricesCategoryRouteImport } from './routes/buying/prices/$category'
 import { Route as BuyingReviewIdRouteImport } from './routes/buying/review/$id'
@@ -508,6 +510,16 @@ const BuyingNeedTokenRoute = BuyingNeedTokenRouteImport.update({
   path: '/need/$token',
   getParentRoute: () => BuyingRouteRoute,
 } as any)
+const BuyingPriceCheckIndexRoute = BuyingPriceCheckIndexRouteImport.update({
+  id: '/price-check/',
+  path: '/price-check/',
+  getParentRoute: () => BuyingRouteRoute,
+} as any)
+const BuyingPriceCheckTokenRoute = BuyingPriceCheckTokenRouteImport.update({
+  id: '/price-check/$token',
+  path: '/price-check/$token',
+  getParentRoute: () => BuyingRouteRoute,
+} as any)
 const BuyingPricesIndexRoute = BuyingPricesIndexRouteImport.update({
   id: '/prices/',
   path: '/prices/',
@@ -638,6 +650,7 @@ export interface FileRoutesByFullPath {
   '/buying/cases/$id': typeof BuyingCasesIdRoute
   '/buying/mediate/$id': typeof BuyingMediateIdRoute
   '/buying/need/$token': typeof BuyingNeedTokenRoute
+  '/buying/price-check/$token': typeof BuyingPriceCheckTokenRoute
   '/buying/prices/$category': typeof BuyingPricesCategoryRoute
   '/buying/review/$id': typeof BuyingReviewIdRoute
   '/buying/vendor/$id': typeof BuyingVendorIdRoute
@@ -647,6 +660,7 @@ export interface FileRoutesByFullPath {
   '/api/vendor-files/': typeof ApiVendorFilesIndexRoute
   '/avl/guides/': typeof AvlGuidesIndexRoute
   '/buying/need/': typeof BuyingNeedIndexRoute
+  '/buying/price-check/': typeof BuyingPriceCheckIndexRoute
   '/buying/prices/': typeof BuyingPricesIndexRoute
   '/church-av/$state/': typeof ChurchAvStateIndexRoute
   '/church-av/help/': typeof ChurchAvHelpIndexRoute
@@ -727,6 +741,7 @@ export interface FileRoutesByTo {
   '/buying/cases/$id': typeof BuyingCasesIdRoute
   '/buying/mediate/$id': typeof BuyingMediateIdRoute
   '/buying/need/$token': typeof BuyingNeedTokenRoute
+  '/buying/price-check/$token': typeof BuyingPriceCheckTokenRoute
   '/buying/prices/$category': typeof BuyingPricesCategoryRoute
   '/buying/review/$id': typeof BuyingReviewIdRoute
   '/buying/vendor/$id': typeof BuyingVendorIdRoute
@@ -736,6 +751,7 @@ export interface FileRoutesByTo {
   '/api/vendor-files': typeof ApiVendorFilesIndexRoute
   '/avl/guides': typeof AvlGuidesIndexRoute
   '/buying/need': typeof BuyingNeedIndexRoute
+  '/buying/price-check': typeof BuyingPriceCheckIndexRoute
   '/buying/prices': typeof BuyingPricesIndexRoute
   '/church-av/$state': typeof ChurchAvStateIndexRoute
   '/church-av/help': typeof ChurchAvHelpIndexRoute
@@ -821,6 +837,7 @@ export interface FileRoutesById {
   '/buying/cases/$id': typeof BuyingCasesIdRoute
   '/buying/mediate/$id': typeof BuyingMediateIdRoute
   '/buying/need/$token': typeof BuyingNeedTokenRoute
+  '/buying/price-check/$token': typeof BuyingPriceCheckTokenRoute
   '/buying/prices/$category': typeof BuyingPricesCategoryRoute
   '/buying/review/$id': typeof BuyingReviewIdRoute
   '/buying/vendor/$id': typeof BuyingVendorIdRoute
@@ -830,6 +847,7 @@ export interface FileRoutesById {
   '/api/vendor-files/': typeof ApiVendorFilesIndexRoute
   '/avl/guides/': typeof AvlGuidesIndexRoute
   '/buying/need/': typeof BuyingNeedIndexRoute
+  '/buying/price-check/': typeof BuyingPriceCheckIndexRoute
   '/buying/prices/': typeof BuyingPricesIndexRoute
   '/church-av/$state/': typeof ChurchAvStateIndexRoute
   '/church-av/help/': typeof ChurchAvHelpIndexRoute
@@ -916,6 +934,7 @@ export interface FileRouteTypes {
     | '/buying/cases/$id'
     | '/buying/mediate/$id'
     | '/buying/need/$token'
+    | '/buying/price-check/$token'
     | '/buying/prices/$category'
     | '/buying/review/$id'
     | '/buying/vendor/$id'
@@ -925,6 +944,7 @@ export interface FileRouteTypes {
     | '/api/vendor-files/'
     | '/avl/guides/'
     | '/buying/need/'
+    | '/buying/price-check/'
     | '/buying/prices/'
     | '/church-av/$state/'
     | '/church-av/help/'
@@ -1005,6 +1025,7 @@ export interface FileRouteTypes {
     | '/buying/cases/$id'
     | '/buying/mediate/$id'
     | '/buying/need/$token'
+    | '/buying/price-check/$token'
     | '/buying/prices/$category'
     | '/buying/review/$id'
     | '/buying/vendor/$id'
@@ -1014,6 +1035,7 @@ export interface FileRouteTypes {
     | '/api/vendor-files'
     | '/avl/guides'
     | '/buying/need'
+    | '/buying/price-check'
     | '/buying/prices'
     | '/church-av/$state'
     | '/church-av/help'
@@ -1098,6 +1120,7 @@ export interface FileRouteTypes {
     | '/buying/cases/$id'
     | '/buying/mediate/$id'
     | '/buying/need/$token'
+    | '/buying/price-check/$token'
     | '/buying/prices/$category'
     | '/buying/review/$id'
     | '/buying/vendor/$id'
@@ -1107,6 +1130,7 @@ export interface FileRouteTypes {
     | '/api/vendor-files/'
     | '/avl/guides/'
     | '/buying/need/'
+    | '/buying/price-check/'
     | '/buying/prices/'
     | '/church-av/$state/'
     | '/church-av/help/'
@@ -1740,6 +1764,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BuyingNeedTokenRouteImport
       parentRoute: typeof BuyingRouteRoute
     }
+    '/buying/price-check/': {
+      id: '/buying/price-check/'
+      path: '/price-check'
+      fullPath: '/buying/price-check/'
+      preLoaderRoute: typeof BuyingPriceCheckIndexRouteImport
+      parentRoute: typeof BuyingRouteRoute
+    }
+    '/buying/price-check/$token': {
+      id: '/buying/price-check/$token'
+      path: '/price-check/$token'
+      fullPath: '/buying/price-check/$token'
+      preLoaderRoute: typeof BuyingPriceCheckTokenRouteImport
+      parentRoute: typeof BuyingRouteRoute
+    }
     '/buying/prices/': {
       id: '/buying/prices/'
       path: '/prices'
@@ -1890,10 +1928,12 @@ interface BuyingRouteRouteChildren {
   BuyingCasesIdRoute: typeof BuyingCasesIdRoute
   BuyingMediateIdRoute: typeof BuyingMediateIdRoute
   BuyingNeedTokenRoute: typeof BuyingNeedTokenRoute
+  BuyingPriceCheckTokenRoute: typeof BuyingPriceCheckTokenRoute
   BuyingPricesCategoryRoute: typeof BuyingPricesCategoryRoute
   BuyingReviewIdRoute: typeof BuyingReviewIdRoute
   BuyingVendorIdRoute: typeof BuyingVendorIdRoute
   BuyingNeedIndexRoute: typeof BuyingNeedIndexRoute
+  BuyingPriceCheckIndexRoute: typeof BuyingPriceCheckIndexRoute
   BuyingPricesIndexRoute: typeof BuyingPricesIndexRoute
 }
 
@@ -1912,10 +1952,12 @@ const BuyingRouteRouteChildren: BuyingRouteRouteChildren = {
   BuyingCasesIdRoute: BuyingCasesIdRoute,
   BuyingMediateIdRoute: BuyingMediateIdRoute,
   BuyingNeedTokenRoute: BuyingNeedTokenRoute,
+  BuyingPriceCheckTokenRoute: BuyingPriceCheckTokenRoute,
   BuyingPricesCategoryRoute: BuyingPricesCategoryRoute,
   BuyingReviewIdRoute: BuyingReviewIdRoute,
   BuyingVendorIdRoute: BuyingVendorIdRoute,
   BuyingNeedIndexRoute: BuyingNeedIndexRoute,
+  BuyingPriceCheckIndexRoute: BuyingPriceCheckIndexRoute,
   BuyingPricesIndexRoute: BuyingPricesIndexRoute,
 }
 

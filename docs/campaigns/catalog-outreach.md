@@ -218,6 +218,42 @@ writing to anyone.
 Don't send this note until at least one copier dealer has published a price in the catalog, so the
 link shows what it promises.
 
+## Email 5: the free price check (from ChurchConnect)
+
+Owner, 2026-12-04: churches, offices and ministries pay too much and don't know it, because they stay
+with one supplier for years. The price check (`/buying/price-check`) lets them type what they pay and
+see, line by line, where a program price is lower and how to get it. A good price they already have can
+become a lead: with the agreement they tick, we may ask that supplier to offer it to other churches. We
+never name the church or say what it pays. A line with no program price becomes a need with one click,
+which brings vendors real bids.
+
+**Same audience as Email 4, and the same rule:** no cold email to the directory. Send it to churches
+that use ChurchConnect or wrote to us, and give it to associations and statewide bodies to pass on
+(it fits under Email 2: "Would it help if I shared this with your pastors?"). Check
+`outreach_suppressions` first.
+
+**Subject:** Is {church} paying too much for paper and toner?
+
+> Hi {first name},
+>
+> I'm Lincoln Nunnally with ChurchConnect. Most churches buy paper, toner, and supplies from the same
+> place for years and never find out what other churches pay.
+>
+> We made a free price check. Type in what you pay from your last few bills, and it shows you line by
+> line where you could pay less and how to get that price:
+> https://www.unitedundergod.org/buying/price-check
+>
+> What you share helps other churches too. If you already have a good price, we may ask that supplier
+> to offer it to other churches. We never name your church or tell anyone what you pay.
+>
+> Lincoln Nunnally
+> ChurchConnect · 703 Green Street, Vidalia, GA 30474
+> If you'd rather not hear from us, reply "no thanks" and we won't write again.
+
+Words: never promise an amount or a percentage of savings in the email itself; the page shows only real
+figures from published program prices. Until a catalog has prices, most lines will show "no program price
+yet" and offer quotes. That is still useful, and it is what turns a church's need into a vendor's bid.
+
 ## When dealer executives answer (owner, 2026-12-03)
 
 The owner is writing one email to executives at large office-technology dealers. The two links to
