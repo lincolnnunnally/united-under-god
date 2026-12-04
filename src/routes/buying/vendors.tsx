@@ -16,6 +16,8 @@ import { submitVendorSignup } from "@/lib/vendor-actions";
 import { readFirstVisit } from "@/lib/first-visit";
 import { HEARD_FROM_OPTIONS, LICENSED_VENDOR_NOTE, US_STATES, vendorCategoryOptions } from "@/lib/vendor-store";
 import { getSpendCategory } from "@/lib/church-spend";
+import { catalogControlsFn } from "@/lib/catalog-slot-actions";
+import type { CatalogControls } from "@/lib/catalog-slots";
 import { requestPortalLinkFn } from "@/lib/portal-actions";
 import { safePortalNext } from "@/lib/portal-next";
 import { AGREE_LABEL, VENDOR_TERMS_VERSION } from "@/lib/vendor-terms";
@@ -28,6 +30,8 @@ export const Route = createFileRoute("/buying/vendors")({
     const next = typeof search.next === "string" ? safePortalNext(search.next) : "";
     return { ...(category ? { category } : {}), ...(next ? { next } : {}) };
   },
+  // Catalogs closed to new vendors (owner, 2026-12-04) cannot be picked.
+  loader: async () => ({ controls: await catalogControlsFn({ data: {} }) }),
   component: VendorSignupPage,
   head: () =>
     pageHead({
@@ -40,6 +44,7 @@ export const Route = createFileRoute("/buying/vendors")({
 
 function VendorSignupPage() {
   const search = Route.useSearch();
+  const { controls } = Route.useLoaderData();
   return (
     <SiteShell>
       <section className="border-b border-rule bg-cream">
@@ -109,7 +114,7 @@ function VendorSignupPage() {
       </section>
       <VendorPromise />
       <section className="mx-auto max-w-3xl px-5 py-12 md:px-8">
-        <VendorSignupForm category={search.category ?? ""} next={search.next ?? ""} />
+        <VendorSignupForm category={search.category ?? ""} next={search.next ?? ""} controls={controls} />
       </section>
     </SiteShell>
   );
@@ -132,11 +137,25 @@ function Field({
   );
 }
 
-function VendorSignupForm({ category, next }: { category: string; next: string }) {
+function VendorSignupForm({
+  category,
+  next,
+  controls,
+}: {
+  category: string;
+  next: string;
+  controls: CatalogControls;
+}) {
   const options = vendorCategoryOptions();
-  // Arriving from a catalog's price call, that catalog starts picked.
+  const closed = (id: string) => controls[id]?.enrollment === "closed";
+  // Arriving from a catalog's price call, that catalog starts picked (unless it is closed).
   const [picked, setPicked] = useState<Set<string>>(
-    () => new Set(options.find((row) => row.category.id === category)?.subcategories.map((row) => row.key) ?? []),
+    () =>
+      new Set(
+        closed(category)
+          ? []
+          : (options.find((row) => row.category.id === category)?.subcategories.map((row) => row.key) ?? []),
+      ),
   );
   const [linkSent, setLinkSent] = useState(false);
   const [states, setStates] = useState<Set<string>>(new Set());
@@ -267,6 +286,7 @@ function VendorSignupForm({ category, next }: { category: string; next: string }
             const keys = subcategories.map((row) => row.key);
             const count = keys.filter((key) => picked.has(key)).length;
             const all = count === keys.length;
+            const shut = closed(category.id);
             return (
               <details
                 key={category.id}
@@ -274,34 +294,43 @@ function VendorSignupForm({ category, next }: { category: string; next: string }
               >
                 <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2">
                   <span className="font-medium">{category.name}</span>
-                  <span className="text-sm text-muted">{count ? `${count} picked` : ""}</span>
+                  <span className="text-sm text-muted">
+                    {shut ? "Not taking new vendors" : count ? `${count} picked` : ""}
+                  </span>
                 </summary>
-                <div className="grid gap-1 pb-2">
-                  <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-[var(--color-forest)]"
-                      checked={all}
-                      onChange={(event) =>
-                        setPicked((set) => toggle(set, keys, event.target.checked))
-                      }
-                    />
-                    All of {category.name}
-                  </label>
-                  {subcategories.map(({ key, sub }) => (
-                    <label key={key} className="flex min-h-11 items-center gap-2 pl-6 text-sm">
+                {shut ? (
+                  <p className="pb-3 text-sm text-muted">
+                    This catalog is not taking new vendors right now.
+                    {controls[category.id]?.note ? ` ${controls[category.id]!.note}` : ""}
+                  </p>
+                ) : (
+                  <div className="grid gap-1 pb-2">
+                    <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
                       <input
                         type="checkbox"
                         className="size-4 accent-[var(--color-forest)]"
-                        checked={picked.has(key)}
+                        checked={all}
                         onChange={(event) =>
-                          setPicked((set) => toggle(set, [key], event.target.checked))
+                          setPicked((set) => toggle(set, keys, event.target.checked))
                         }
                       />
-                      {sub.name}
+                      All of {category.name}
                     </label>
-                  ))}
-                </div>
+                    {subcategories.map(({ key, sub }) => (
+                      <label key={key} className="flex min-h-11 items-center gap-2 pl-6 text-sm">
+                        <input
+                          type="checkbox"
+                          className="size-4 accent-[var(--color-forest)]"
+                          checked={picked.has(key)}
+                          onChange={(event) =>
+                            setPicked((set) => toggle(set, [key], event.target.checked))
+                          }
+                        />
+                        {sub.name}
+                      </label>
+                    ))}
+                  </div>
+                )}
               </details>
             );
           })}

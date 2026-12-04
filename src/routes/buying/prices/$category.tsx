@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSpendCategory } from "@/lib/church-spend";
+import { catalogControlsFn } from "@/lib/catalog-slot-actions";
+import { closedMessage, controlFor, describeStates, type CatalogControl } from "@/lib/catalog-slots";
 import { openCallCategories, openCallPath } from "@/lib/open-call-catalog";
 import { readOpenCallFn, submitOpenCallFn } from "@/lib/open-call-actions";
 import type { OpenCallView } from "@/lib/open-calls";
@@ -25,7 +27,11 @@ export const Route = createFileRoute("/buying/prices/$category")({
   loader: async ({ params }) => {
     const category = getSpendCategory(params.category);
     if (!category || !openCallCategories().some((row) => row.id === category.id)) throw notFound();
-    return { categoryId: category.id, read: await readOpenCallFn({ data: { categoryId: category.id } }) };
+    const [read, controls] = await Promise.all([
+      readOpenCallFn({ data: { categoryId: category.id } }),
+      catalogControlsFn({ data: { categoryId: category.id } }),
+    ]);
+    return { categoryId: category.id, read, control: controlFor(controls, category.id) };
   },
   component: PriceCallPage,
   head: ({ loaderData }) => {
@@ -43,7 +49,7 @@ export const Route = createFileRoute("/buying/prices/$category")({
 });
 
 function PriceCallPage() {
-  const { categoryId, read } = Route.useLoaderData();
+  const { categoryId, read, control } = Route.useLoaderData();
   const category = getSpendCategory(categoryId)!;
   return (
     <SiteShell>
@@ -58,10 +64,25 @@ function PriceCallPage() {
           </nav>
           <h1 className="mt-5 max-w-3xl text-4xl">Your prices for {category.name.toLowerCase()}</h1>
           <p className="mt-4 max-w-2xl text-muted">
-            Every approved vendor’s prices are listed side by side, so there is no single winner.
+            {control.suppliers.length
+              ? "Every approved vendor’s prices are listed side by side in the states that have no program supplier."
+              : "Every approved vendor’s prices are listed side by side, so there is no single winner."}{" "}
             Your competitors are invited too: give your best price. Price what you carry and leave
             the rest blank.
           </p>
+          {control.suppliers.map((supplier) => (
+            <p key={supplier.id} className="mt-4 max-w-2xl rounded-xl bg-paper p-4 text-sm text-ink shadow-[var(--shadow-border)]">
+              <span className="font-medium">Program supplier.</span> In {describeStates(supplier.states, 8)},{" "}
+              {supplier.company} is the one vendor churches see for this catalog. Prices from other
+              vendors are listed for every other state.
+            </p>
+          ))}
+          {control.enrollment === "closed" ? (
+            <p className="mt-4 max-w-2xl rounded-xl bg-paper p-4 text-sm text-ink shadow-[var(--shadow-border)]" data-enrollment="closed">
+              {closedMessage(categoryId, control.note)} Vendors already in it can sign in and update
+              their prices.
+            </p>
+          ) : null}
           {category.subcategories
             .filter((sub) => sub.requires && sub.requires.kind !== "licensed")
             .map((sub) => (
@@ -76,7 +97,15 @@ function PriceCallPage() {
         {read.state === "unavailable" ? (
           <p className="text-muted">This page could not load just now. Please try again shortly.</p>
         ) : read.state === "signed_out" ? (
-          <SignedOut categoryId={categoryId} />
+          <SignedOut categoryId={categoryId} control={control} />
+        ) : read.view.closed ? (
+          <p className="max-w-2xl text-muted" role="status">
+            {read.view.closed} The catalogs that are open are on{" "}
+            <Link to="/buying/prices" className="text-forest underline-offset-4 hover:underline">
+              the price calls page
+            </Link>
+            .
+          </p>
         ) : (
           <PriceForm initial={read.view} />
         )}
@@ -85,7 +114,7 @@ function PriceCallPage() {
   );
 }
 
-function SignedOut({ categoryId }: { categoryId: string }) {
+function SignedOut({ categoryId, control }: { categoryId: string; control: CatalogControl }) {
   const next = openCallPath(categoryId);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -113,15 +142,28 @@ function SignedOut({ categoryId }: { categoryId: string }) {
     <div className="grid gap-6 md:grid-cols-2">
       <div className="rounded-xl bg-cream p-6 shadow-[var(--shadow-border)]">
         <h2 className="font-display text-2xl">New to the program</h2>
-        <p className="mt-3 text-sm text-muted">
-          Sign up once: your company, what you supply, where you serve, and a few words about who
-          you are. Then we email you a link to come back and enter your prices.
-        </p>
-        <Button asChild className="mt-5">
-          <Link to="/buying/vendors" search={{ category: categoryId, next }}>
-            Sign up as a vendor
-          </Link>
-        </Button>
+        {control.enrollment === "closed" ? (
+          <p className="mt-3 text-sm text-muted">
+            This catalog is not taking new vendors right now.{control.note ? ` ${control.note}` : ""}{" "}
+            Other catalogs may be:{" "}
+            <Link to="/buying/prices" className="text-forest underline-offset-4 hover:underline">
+              see which are open
+            </Link>
+            .
+          </p>
+        ) : (
+          <>
+            <p className="mt-3 text-sm text-muted">
+              Sign up once: your company, what you supply, where you serve, and a few words about who
+              you are. Then we email you a link to come back and enter your prices.
+            </p>
+            <Button asChild className="mt-5">
+              <Link to="/buying/vendors" search={{ category: categoryId, next }}>
+                Sign up as a vendor
+              </Link>
+            </Button>
+          </>
+        )}
       </div>
       <form className="rounded-xl bg-cream p-6 shadow-[var(--shadow-border)]" onSubmit={(event) => void onSubmit(event)}>
         <h2 className="font-display text-2xl">Already signed up</h2>

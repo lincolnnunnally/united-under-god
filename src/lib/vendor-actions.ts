@@ -3,6 +3,7 @@ import { z } from "zod";
 import { DbUnavailableError, getSql } from "@/lib/db";
 import { INQUIRY_UNREACHABLE } from "@/lib/desk";
 import { sendHardcodedOwnerEmail } from "@/lib/desk-mail";
+import { assertTakingVendors } from "@/lib/catalog-slots";
 import { isBuyingDbUnavailable } from "@/lib/source-store";
 import {
   cleanVendorSignup,
@@ -91,6 +92,15 @@ export const submitVendorSignup = createServerFn({ method: "POST" })
         ok: false,
         error: err instanceof Error ? err.message : "Check the form and try again.",
       };
+    }
+    // A catalog closed to new vendors (owner, 2026-12-04) cannot be signed up for.
+    // If the database is down, the sign-up still goes to the owner by email below.
+    try {
+      await assertTakingVendors(await publicSql(), [], vendor.categories);
+    } catch (err) {
+      if (err instanceof Error && !("code" in err) && !(err instanceof DbUnavailableError)) {
+        return { ok: false, error: err.message };
+      }
     }
     const ip = await callerIp();
     const now = new Date();

@@ -1,5 +1,6 @@
 import type { Sql } from "./db.ts";
 import { getSpendCategory } from "./church-spend.ts";
+import { closedMessage, controlFor, readCatalogControls } from "./catalog-slots.ts";
 import { callItems } from "./open-call-catalog.ts";
 import { requireAttestedContact, type PriceContact } from "./price-contact.ts";
 import { cleanPrice, createBid, publishAward } from "./source-store.ts";
@@ -148,7 +149,23 @@ export type OpenCallView = {
   defaultContact: PriceContact;
   /** True when the vendor's prices go live as soon as they are saved. */
   live: boolean;
+  /** Why this vendor cannot price this catalog (closed to new vendors), or "". */
+  closed: string;
 };
+
+/**
+ * The catalog is closed to new vendors (owner, 2026-12-04) and this vendor is
+ * not in it yet: no category in it and no prices sent to it. The message, or "".
+ */
+async function closedToVendor(sql: Sql, categoryId: string, vendorId: string, hasQuote: boolean) {
+  const control = controlFor(await readCatalogControls(sql, categoryId), categoryId);
+  if (control.enrollment === "open" || hasQuote) return "";
+  const rows = await sql`select categories from source_vendors where id = ${vendorId}`;
+  const raw = rows[0]?.categories;
+  const keys: string[] = Array.isArray(raw) ? raw.map(String) : typeof raw === "string" ? JSON.parse(raw || "[]") : [];
+  if (keys.some((key) => key.startsWith(`${categoryId}/`))) return "";
+  return closedMessage(categoryId, control.note);
+}
 
 /** Is this vendor's open-call pricing published straight away? Approved and on the current terms. */
 async function vendorStanding(sql: Sql, vendorId: string) {
@@ -185,8 +202,10 @@ export async function readOpenCall(sql: Sql, categoryId: string, vendorId: strin
   const quotes = await sql`select * from source_quotes where bid_id = ${bidId} and vendor_id = ${vendorId}`;
   const quote = quotes[0];
   const lines = quote ? await sql`select * from source_quote_lines where quote_id = ${text(quote.id)}` : [];
+  const closed = await closedToVendor(sql, category.id, vendorId, Boolean(quote));
   return {
     bidId,
+    closed,
     company: standing.company,
     categoryId: category.id,
     categoryName: category.name,
@@ -270,6 +289,9 @@ export async function submitOpenCallPrices(
   if (!category) throw new Error("That catalog does not exist.");
   const bidId = await ensureOpenCall(sql, category.id);
   const standing = await vendorStanding(sql, vendorId);
+  const sent = await sql`select id from source_quotes where bid_id = ${bidId} and vendor_id = ${vendorId} limit 1`;
+  const closed = await closedToVendor(sql, category.id, vendorId, sent.length > 0);
+  if (closed) throw new Error(closed);
 
   const items = await sql<{ id: string; added_by_vendor: string }>`
     select id, added_by_vendor from source_bid_items where bid_id = ${bidId}

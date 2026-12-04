@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { roundedDown } from "@/lib/church-market";
 import { readChurchMarketFn } from "@/lib/market-actions";
 import { openCallCountsFn } from "@/lib/open-call-actions";
+import { catalogControlsFn } from "@/lib/catalog-slot-actions";
+import { controlFor, describeStates } from "@/lib/catalog-slots";
 import { callItems, openCallCategories } from "@/lib/open-call-catalog";
 import { pageHead } from "@/lib/seo";
 import { FEES } from "@/lib/vendor-terms";
@@ -19,8 +21,12 @@ import { FEES } from "@/lib/vendor-terms";
  */
 export const Route = createFileRoute("/buying/prices/")({
   loader: async () => {
-    const [counts, market] = await Promise.all([openCallCountsFn(), readChurchMarketFn()]);
-    return { counts: counts.counts, churches: market.market?.total ?? 0 };
+    const [counts, market, controls] = await Promise.all([
+      openCallCountsFn(),
+      readChurchMarketFn(),
+      catalogControlsFn({ data: {} }),
+    ]);
+    return { counts: counts.counts, churches: market.market?.total ?? 0, controls };
   },
   component: PriceCallsPage,
   head: () =>
@@ -33,8 +39,9 @@ export const Route = createFileRoute("/buying/prices/")({
 });
 
 function PriceCallsPage() {
-  const { counts, churches } = Route.useLoaderData();
+  const { counts, churches, controls } = Route.useLoaderData();
   const catalogs = openCallCategories();
+  const anySupplier = Object.values(controls).some((control) => control.suppliers.length > 0);
   return (
     <SiteShell>
       <section className="border-b border-rule bg-cream">
@@ -56,10 +63,13 @@ function PriceCallsPage() {
             without running their own bids. Pick a catalog, enter your prices, and we list them.
           </p>
           <ul className="mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">
-            <Point title="There is no single winner">
+            <Point title={anySupplier ? "Most catalogs have no single winner" : "There is no single winner"}>
               Every approved vendor’s prices are listed side by side. Buyers choose by price, by
               where you serve, and by who you are: some want the lowest price, some a family-owned or
               local company.
+              {anySupplier
+                ? " Where we have named one program supplier for an area, the catalog says so below."
+                : ""}
             </Point>
             <Point title="Give your best price">
               We invite your competitors to the same catalogs. Buyers see every price, so the best
@@ -112,6 +122,7 @@ function PriceCallsPage() {
           <ul className="mt-8 grid gap-4 sm:grid-cols-2">
             {catalogs.map((category) => {
               const vendors = counts[category.id] ?? 0;
+              const control = controlFor(controls, category.id);
               return (
                 <li key={category.id} className="flex flex-col rounded-xl bg-cream p-5 shadow-[var(--shadow-border)]">
                   <h3 className="font-display text-xl">{category.name}</h3>
@@ -119,6 +130,17 @@ function PriceCallsPage() {
                     {callItems(category).length} items to price
                     {vendors ? ` · ${vendors} ${vendors === 1 ? "vendor has" : "vendors have"} priced it` : ""}
                   </p>
+                  {control.enrollment === "closed" ? (
+                    <p className="mt-2 text-sm text-ink" data-enrollment="closed">
+                      Not taking new vendors right now.{control.note ? ` ${control.note}` : ""} Vendors
+                      already in it can still update their prices.
+                    </p>
+                  ) : null}
+                  {control.suppliers.map((supplier) => (
+                    <p key={supplier.id} className="mt-2 text-sm text-muted">
+                      Program supplier in {describeStates(supplier.states)}: {supplier.company}.
+                    </p>
+                  ))}
                   <div className="mt-4 flex flex-wrap gap-3">
                     <Button asChild>
                       <Link to="/buying/prices/$category" params={{ category: category.id }}>
