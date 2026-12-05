@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { LEGAL } from "@/lib/content";
 import { pageHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/give/thanks")({
+export const Route = createFileRoute("/give_/thanks")({
   component: GiveThanks,
   head: () => pageHead({ title: "Thank you | United Under God", path: "/give/thanks", noindex: true }),
 });

@@ -70,7 +70,7 @@ import { Route as ChurchAvNewBuildingRouteImport } from './routes/church-av/new-
 import { Route as ChurchAvSoundRouteImport } from './routes/church-av/sound'
 import { Route as ChurchAvTraditionalRouteImport } from './routes/church-av/traditional'
 import { Route as ChurchAvVideoRouteImport } from './routes/church-av/video'
-import { Route as GiveThanksRouteImport } from './routes/give.thanks'
+import { Route as GiveThanksRouteImport } from './routes/give_.thanks'
 import { Route as MembershipIndexRouteImport } from './routes/membership/index'
 import { Route as MembershipWelcomeRouteImport } from './routes/membership/welcome'
 import { Route as VerseIndexRouteImport } from './routes/verse/index'
@@ -410,9 +410,9 @@ const ChurchAvVideoRoute = ChurchAvVideoRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const GiveThanksRoute = GiveThanksRouteImport.update({
-  id: '/thanks',
-  path: '/thanks',
-  getParentRoute: () => GiveRoute,
+  id: '/give_/thanks',
+  path: '/give/thanks',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const MembershipIndexRoute = MembershipIndexRouteImport.update({
   id: '/membership/',
@@ -578,7 +578,7 @@ export interface FileRoutesByFullPath {
   '/donate': typeof DonateRoute
   '/fellowship': typeof FellowshipRoute
   '/food-donors': typeof FoodDonorsRoute
-  '/give': typeof GiveRouteWithChildren
+  '/give': typeof GiveRoute
   '/happenings': typeof HappeningsRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
@@ -668,7 +668,7 @@ export interface FileRoutesByTo {
   '/donate': typeof DonateRoute
   '/fellowship': typeof FellowshipRoute
   '/food-donors': typeof FoodDonorsRoute
-  '/give': typeof GiveRouteWithChildren
+  '/give': typeof GiveRoute
   '/happenings': typeof HappeningsRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
@@ -763,7 +763,7 @@ export interface FileRoutesById {
   '/donate': typeof DonateRoute
   '/fellowship': typeof FellowshipRoute
   '/food-donors': typeof FoodDonorsRoute
-  '/give': typeof GiveRouteWithChildren
+  '/give': typeof GiveRoute
   '/happenings': typeof HappeningsRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
@@ -806,7 +806,7 @@ export interface FileRoutesById {
   '/church-av/sound': typeof ChurchAvSoundRoute
   '/church-av/traditional': typeof ChurchAvTraditionalRoute
   '/church-av/video': typeof ChurchAvVideoRoute
-  '/give/thanks': typeof GiveThanksRoute
+  '/give_/thanks': typeof GiveThanksRoute
   '/membership/welcome': typeof MembershipWelcomeRoute
   '/verse/$slug': typeof VerseSlugRoute
   '/admin/': typeof AdminIndexRoute
@@ -1086,7 +1086,7 @@ export interface FileRouteTypes {
     | '/church-av/sound'
     | '/church-av/traditional'
     | '/church-av/video'
-    | '/give/thanks'
+    | '/give_/thanks'
     | '/membership/welcome'
     | '/verse/$slug'
     | '/admin/'
@@ -1138,7 +1138,7 @@ export interface RootRouteChildren {
   DonateRoute: typeof DonateRoute
   FellowshipRoute: typeof FellowshipRoute
   FoodDonorsRoute: typeof FoodDonorsRoute
-  GiveRoute: typeof GiveRouteWithChildren
+  GiveRoute: typeof GiveRoute
   HappeningsRoute: typeof HappeningsRoute
   JoinRoute: typeof JoinRoute
   LoginRoute: typeof LoginRoute
@@ -1163,6 +1163,7 @@ export interface RootRouteChildren {
   ChurchAvSoundRoute: typeof ChurchAvSoundRoute
   ChurchAvTraditionalRoute: typeof ChurchAvTraditionalRoute
   ChurchAvVideoRoute: typeof ChurchAvVideoRoute
+  GiveThanksRoute: typeof GiveThanksRoute
   MembershipWelcomeRoute: typeof MembershipWelcomeRoute
   VerseSlugRoute: typeof VerseSlugRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
@@ -1613,12 +1614,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChurchAvVideoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/give/thanks': {
-      id: '/give/thanks'
-      path: '/thanks'
+    '/give_/thanks': {
+      id: '/give_/thanks'
+      path: '/give/thanks'
       fullPath: '/give/thanks'
       preLoaderRoute: typeof GiveThanksRouteImport
-      parentRoute: typeof GiveRoute
+      parentRoute: typeof rootRouteImport
     }
     '/membership/': {
       id: '/membership/'
@@ -1943,16 +1944,6 @@ const BuyingRouteRouteWithChildren = BuyingRouteRoute._addFileChildren(
   BuyingRouteRouteChildren,
 )
 
-interface GiveRouteChildren {
-  GiveThanksRoute: typeof GiveThanksRoute
-}
-
-const GiveRouteChildren: GiveRouteChildren = {
-  GiveThanksRoute: GiveThanksRoute,
-}
-
-const GiveRouteWithChildren = GiveRoute._addFileChildren(GiveRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
@@ -1966,7 +1957,7 @@ const rootRouteChildren: RootRouteChildren = {
   DonateRoute: DonateRoute,
   FellowshipRoute: FellowshipRoute,
   FoodDonorsRoute: FoodDonorsRoute,
-  GiveRoute: GiveRouteWithChildren,
+  GiveRoute: GiveRoute,
   HappeningsRoute: HappeningsRoute,
   JoinRoute: JoinRoute,
   LoginRoute: LoginRoute,
@@ -1991,6 +1982,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChurchAvSoundRoute: ChurchAvSoundRoute,
   ChurchAvTraditionalRoute: ChurchAvTraditionalRoute,
   ChurchAvVideoRoute: ChurchAvVideoRoute,
+  GiveThanksRoute: GiveThanksRoute,
   MembershipWelcomeRoute: MembershipWelcomeRoute,
   VerseSlugRoute: VerseSlugRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,
