@@ -58,23 +58,6 @@ function longDate(iso: string) {
   });
 }
 
-/** Words onto lines no wider than `width`. */
-function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
-  const lines: string[] = [];
-  let line = "";
-  for (const word of text.split(" ")) {
-    const next = line ? `${line} ${word}` : word;
-    if (font.widthOfTextAtSize(next, size) <= width || !line) {
-      line = next;
-    } else {
-      lines.push(line);
-      line = word;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
 /** A long reference (a Checkout session id) broken into pieces that fit. */
 function chunk(text: string, font: PDFFont, size: number, width: number): string[] {
   const out: string[] = [];
@@ -88,6 +71,32 @@ function chunk(text: string, font: PDFFont, size: number, width: number): string
   }
   if (piece) out.push(piece);
   return out;
+}
+
+/**
+ * Words onto lines no wider than `width`. A word wider than the line on its own (an email
+ * address has no spaces; a name can be one long word) is broken into pieces that fit.
+ */
+export function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (font.widthOfTextAtSize(next, size) <= width) {
+      line = next;
+      continue;
+    }
+    if (line) lines.push(line);
+    if (font.widthOfTextAtSize(word, size) <= width) {
+      line = word;
+    } else {
+      const pieces = chunk(word, font, size, width);
+      line = pieces.pop() ?? "";
+      lines.push(...pieces);
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
 }
 
 /** The file name a donor saves: "United-Under-God-receipt-2026-12-05.pdf". */
