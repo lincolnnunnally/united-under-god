@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 import { getSql } from "@/lib/db";
+import { sendResendText } from "@/lib/desk-mail";
+import { giftFromSession, sendReceiptOnce } from "@/lib/donation-receipt";
 import { stripeConfig, verifyStripeSignature } from "@/lib/membership";
 import { applyStripeEvent, type StripeEvent } from "@/lib/membership-store";
 
@@ -10,7 +12,9 @@ const safeEqual = (a: string, b: string) =>
   a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 /**
- * Stripe webhook for member church subscriptions.
+ * Stripe webhook for member church subscriptions, and for gifts on /give: a paid donation
+ * checkout gets United Under God's own receipt here (donation-receipt.ts). The hourly
+ * /api/cron/donation-receipts sweep sends any this misses.
  *
  * Add in the Stripe dashboard: https://www.unitedundergod.org/api/stripe/webhook
  * Events: checkout.session.completed, customer.subscription.created,
@@ -47,8 +51,21 @@ export const Route = createFileRoute("/api/stripe/webhook")({
         if (!event?.id || !event?.type || !event?.data?.object) {
           return Response.json({ ok: false, message: "Invalid event." }, { status: 400 });
         }
+        const sql = await getSql();
+        const gift =
+          event.type === "checkout.session.completed" ? giftFromSession(event.data.object) : null;
+        if (gift) {
+          const sent = await sendReceiptOnce(sql, gift, (mail) =>
+            sendResendText({ ...mail, apiKey: process.env.RESEND_API_KEY }),
+          ).catch(() => "failed" as const);
+          if (sent === "failed") {
+            // 500 makes Stripe retry; the hourly sweep is the second net.
+            console.error("[donation] receipt did not send; Stripe will retry");
+            return Response.json({ ok: false, message: "Receipt not sent; Stripe will retry." }, { status: 500 });
+          }
+        }
         try {
-          const result = await applyStripeEvent(await getSql(), event);
+          const result = await applyStripeEvent(sql, event);
           return Response.json({ ok: true, ...result });
         } catch (err) {
           // 500 makes Stripe retry; the event was not recorded as processed.

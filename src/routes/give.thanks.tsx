@@ -19,8 +19,8 @@ function GiveThanks() {
         <h1 className="mt-3 text-4xl">Thank you.</h1>
         <p className="mt-5 text-lg text-muted">
           Your gift goes into the work — tools churches actually use, meals in
-          Vidalia, and people on mission. A receipt with EIN {LEGAL.ein} comes
-          from Stripe to the email you gave.
+          Vidalia, and people on mission. Your receipt, with our EIN {LEGAL.ein},
+          is on its way to the email you gave. Keep it for your taxes.
         </p>
         <p className="mt-4 text-muted">
           Nothing here was behind that gift. The seal stays free. The library

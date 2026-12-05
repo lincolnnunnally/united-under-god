@@ -77,6 +77,7 @@ import { Route as VerseIndexRouteImport } from './routes/verse/index'
 import { Route as VerseSlugRouteImport } from './routes/verse/$slug'
 import { Route as ApiAdminStatsRouteImport } from './routes/api/admin/stats'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiCronDonationReceiptsRouteImport } from './routes/api/cron/donation-receipts'
 import { Route as ApiCronPriceReviewRouteImport } from './routes/api/cron/price-review'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
 import { Route as ApiVendorFilesIndexRouteImport } from './routes/api/vendor-files/index'
@@ -443,6 +444,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCronDonationReceiptsRoute = ApiCronDonationReceiptsRouteImport.update({
+  id: '/api/cron/donation-receipts',
+  path: '/api/cron/donation-receipts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCronPriceReviewRoute = ApiCronPriceReviewRouteImport.update({
   id: '/api/cron/price-review',
   path: '/api/cron/price-review',
@@ -628,6 +634,7 @@ export interface FileRoutesByFullPath {
   '/verse/': typeof VerseIndexRoute
   '/api/admin/stats': typeof ApiAdminStatsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/donation-receipts': typeof ApiCronDonationReceiptsRoute
   '/api/cron/price-review': typeof ApiCronPriceReviewRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/vendor-files/$id': typeof ApiVendorFilesIdRoute
@@ -717,6 +724,7 @@ export interface FileRoutesByTo {
   '/verse': typeof VerseIndexRoute
   '/api/admin/stats': typeof ApiAdminStatsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/donation-receipts': typeof ApiCronDonationReceiptsRoute
   '/api/cron/price-review': typeof ApiCronPriceReviewRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/vendor-files/$id': typeof ApiVendorFilesIdRoute
@@ -811,6 +819,7 @@ export interface FileRoutesById {
   '/verse/': typeof VerseIndexRoute
   '/api/admin/stats': typeof ApiAdminStatsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/donation-receipts': typeof ApiCronDonationReceiptsRoute
   '/api/cron/price-review': typeof ApiCronPriceReviewRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/vendor-files/$id': typeof ApiVendorFilesIdRoute
@@ -906,6 +915,7 @@ export interface FileRouteTypes {
     | '/verse/'
     | '/api/admin/stats'
     | '/api/auth/$'
+    | '/api/cron/donation-receipts'
     | '/api/cron/price-review'
     | '/api/stripe/webhook'
     | '/api/vendor-files/$id'
@@ -995,6 +1005,7 @@ export interface FileRouteTypes {
     | '/verse'
     | '/api/admin/stats'
     | '/api/auth/$'
+    | '/api/cron/donation-receipts'
     | '/api/cron/price-review'
     | '/api/stripe/webhook'
     | '/api/vendor-files/$id'
@@ -1088,6 +1099,7 @@ export interface FileRouteTypes {
     | '/verse/'
     | '/api/admin/stats'
     | '/api/auth/$'
+    | '/api/cron/donation-receipts'
     | '/api/cron/price-review'
     | '/api/stripe/webhook'
     | '/api/vendor-files/$id'
@@ -1159,6 +1171,7 @@ export interface RootRouteChildren {
   VerseIndexRoute: typeof VerseIndexRoute
   ApiAdminStatsRoute: typeof ApiAdminStatsRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiCronDonationReceiptsRoute: typeof ApiCronDonationReceiptsRoute
   ApiCronPriceReviewRoute: typeof ApiCronPriceReviewRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   ApiVendorFilesIdRoute: typeof ApiVendorFilesIdRoute
@@ -1649,6 +1662,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cron/donation-receipts': {
+      id: '/api/cron/donation-receipts'
+      path: '/api/cron/donation-receipts'
+      fullPath: '/api/cron/donation-receipts'
+      preLoaderRoute: typeof ApiCronDonationReceiptsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/cron/price-review': {
       id: '/api/cron/price-review'
       path: '/api/cron/price-review'
@@ -1979,6 +1999,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerseIndexRoute: VerseIndexRoute,
   ApiAdminStatsRoute: ApiAdminStatsRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiCronDonationReceiptsRoute: ApiCronDonationReceiptsRoute,
   ApiCronPriceReviewRoute: ApiCronPriceReviewRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   ApiVendorFilesIdRoute: ApiVendorFilesIdRoute,
