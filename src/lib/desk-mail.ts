@@ -25,6 +25,8 @@ export function resendMessage(args: {
   subject: string;
   text: string;
   from?: string;
+  /** Files as Resend takes them: a name and base64 content (a donation receipt's PDF). */
+  attachments?: { filename: string; content: string }[];
 }) {
   const from = args.from?.trim() || deskFromAddress();
   return {
@@ -33,6 +35,7 @@ export function resendMessage(args: {
     reply_to: DESK_REPLY_TO,
     subject: args.subject,
     text: args.text,
+    ...(args.attachments?.length ? { attachments: args.attachments } : {}),
   };
 }
 
@@ -46,6 +49,7 @@ export async function sendResendText(args: {
   text: string;
   apiKey?: string;
   from?: string;
+  attachments?: { filename: string; content: string }[];
   fetchImpl?: typeof fetch;
 }): Promise<{ ok: boolean; error: string }> {
   const key = args.apiKey?.trim();
@@ -63,6 +67,7 @@ export async function sendResendText(args: {
           subject: args.subject,
           text: args.text,
           from: args.from,
+          attachments: args.attachments,
         }),
       ),
     });
