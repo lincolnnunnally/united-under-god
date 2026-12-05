@@ -1,5 +1,6 @@
 import type { Sql } from "./db.ts";
 import { EIN, LEGAL_NAME, money } from "./giving-shared.ts";
+import { receiptFileName, receiptPdf } from "./receipt-pdf.ts";
 
 /**
  * Donation receipts. A gift on /give is a Stripe Checkout session with metadata kind=donation
@@ -100,7 +101,7 @@ export function receiptEmail(gift: Gift) {
         ? `Thank you for your monthly gift. This is the receipt for your first gift of ${amount}.`
         : `Thank you for your gift of ${amount}.`,
       "",
-      "Keep this email for your tax records.",
+      "Keep this email for your tax records. A printable PDF copy is attached.",
       "",
       `Organization: ${LEGAL_NAME}`,
       `EIN: ${EIN}`,
@@ -119,7 +120,32 @@ export function receiptEmail(gift: Gift) {
   };
 }
 
-export type SendReceipt = (mail: { to: string; subject: string; text: string }) => Promise<{ ok: boolean; error: string }>;
+export type ReceiptAttachment = { filename: string; content: string };
+
+export type ReceiptMail = { to: string; subject: string; text: string; attachments?: ReceiptAttachment[] };
+
+export type SendReceipt = (mail: ReceiptMail) => Promise<{ ok: boolean; error: string }>;
+
+/**
+ * The receipt email with its printable PDF (receipt-pdf.ts) attached, base64 as Resend takes it.
+ * If the PDF cannot be made, the email still goes: the receipt is the email; the PDF is its copy.
+ */
+export async function receiptMail(gift: Gift): Promise<ReceiptMail> {
+  const mail = receiptEmail(gift);
+  try {
+    const bytes = await receiptPdf(gift);
+    return {
+      ...mail,
+      attachments: [{ filename: receiptFileName(gift), content: Buffer.from(bytes).toString("base64") }],
+    };
+  } catch {
+    console.error("[donation] receipt PDF failed; sending the email without it");
+    return {
+      ...mail,
+      text: mail.text.replace(" A printable PDF copy is attached.", ""),
+    };
+  }
+}
 
 export type ReceiptResult = "sent" | "already-sent" | "failed";
 
@@ -152,7 +178,7 @@ export async function sendReceiptOnce(
   if (!claimed[0]) return "already-sent";
   let out: { ok: boolean; error: string };
   try {
-    out = await send(receiptEmail(gift));
+    out = await send(await receiptMail(gift));
   } catch {
     out = { ok: false, error: "send threw" };
   }
