@@ -19,11 +19,13 @@ const RULE = rgb(0.6, 0.52, 0.4);
 const STONE = rgb(0.66, 0.55, 0.38);
 
 /**
- * The battle-standard seal as line art: the three paths of public/favicon.svg (ring, shield-U,
- * spear-cross), without its dark tile. Their own coordinates run about x 326-626, y 90-473.
+ * The battle-standard seal as line art: the shield-U and spear-cross paths of public/favicon.svg,
+ * without its dark tile, inside a full ring. (The favicon's ring is an open arc with a gap at the
+ * bottom; at receipt size the gap read as cut off, so the owner asked for it closed, 2026-12-05.)
+ * In the favicon's coordinates the ring is centred at (476, 270), radii 222 to 242.
  */
+const RING = { cx: 476, cy: 270, outer: 242, inner: 222 };
 const SEAL_PATHS = [
-  "M385.7 472.8L340.7 470.6A242 242 0 1 1 611.3 470.6L566.3 472.8L580.2 466A222 222 0 1 0 371.8 466Z",
   "M382 150L326 150L335 159L335 338C335 392 400 432 476 466C552 432 617 392 617 338L617 159L626 150L570 150L570 325Q570 375 492.5 402L459.5 402Q382 375 382 325Z",
   "M476 90L492.5 107L492.5 176L543 176L543 207L492.5 207L492.5 410L459.5 410L459.5 207L409 207L409 176L459.5 176L459.5 107Z",
 ];
@@ -123,11 +125,20 @@ export async function receiptPdf(gift: Gift, issuedAt: Date = new Date()): Promi
     page.drawLine({ start: { x: left, y }, end: { x: right, y }, thickness, color: RULE });
   };
 
-  // The seal at the top right, about 54 points tall, clear of the rule below the header.
-  const sealScale = 0.14;
-  const sealTop = 742;
+  // The seal at the top right, about 63 points tall, clear of the rule below the header.
+  const sealScale = 0.13;
+  const ringTop = 752;
+  const originX = right - (RING.cx + RING.outer) * sealScale;
+  const originY = ringTop + (RING.cy - RING.outer) * sealScale;
+  page.drawCircle({
+    x: originX + RING.cx * sealScale,
+    y: originY - RING.cy * sealScale,
+    size: ((RING.outer + RING.inner) / 2) * sealScale,
+    borderWidth: (RING.outer - RING.inner) * sealScale,
+    borderColor: STONE,
+  });
   for (const path of SEAL_PATHS) {
-    page.drawSvgPath(path, { x: right - 626 * sealScale, y: sealTop + 90 * sealScale, scale: sealScale, color: STONE });
+    page.drawSvgPath(path, { x: originX, y: originY, scale: sealScale, color: STONE });
   }
   text(LEGAL_NAME, { size: 20, font: bold });
   y -= 18;
