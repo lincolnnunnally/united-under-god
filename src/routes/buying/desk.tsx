@@ -30,6 +30,7 @@ import {
 import { VendorsSection, InvitePanel } from "@/components/source-vendors";
 import { CasesSection } from "@/components/source-cases";
 import { NeedsSection } from "@/components/source-needs";
+import { PriceChecksSection } from "@/components/source-price-checks";
 import { ProgramSection } from "@/components/source-program";
 import { PriceSection } from "@/components/source-prices";
 import { CatalogSlotsSection } from "@/components/source-catalog-slots";
@@ -136,6 +137,8 @@ function SourceDesk() {
       {desk ? <CoverageView desk={desk} /> : null}
 
       {desk ? <NeedsSection bids={desk.bids} onBidsChanged={() => apply()} /> : null}
+
+      {desk ? <PriceChecksSection bids={desk.bids} /> : null}
 
       {desk ? <VendorsSection desk={desk} onRun={run} /> : null}
 
