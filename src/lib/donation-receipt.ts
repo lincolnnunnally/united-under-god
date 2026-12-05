@@ -35,10 +35,29 @@ function record(value: unknown): Record<string, unknown> {
 }
 
 /**
- * A paid donation from a Checkout session, or null for anything else (a member church's checkout,
- * an unpaid or expired session, no email to send to).
+ * When the gift was paid, in Unix seconds: the charge (one-time gift) or the paid invoice (first
+ * month of a monthly gift), when the sweep expanded them. The session's own `created` is when the
+ * donor opened Checkout, which can be the day before; it is only the last resort.
  */
-export function giftFromSession(session: StripeSession): Gift | null {
+function paidSeconds(session: StripeSession): number {
+  const intent = record(session.payment_intent);
+  const charge = record(intent.latest_charge);
+  const invoice = record(session.invoice);
+  return (
+    Number(charge.created) ||
+    Number(record(invoice.status_transitions).paid_at) ||
+    Number(intent.created) ||
+    Number(session.created) ||
+    0
+  );
+}
+
+/**
+ * A paid donation from a Checkout session, or null for anything else (a member church's checkout,
+ * an unpaid or expired session, no email to send to). `paidAt` (Unix seconds) is the payment time
+ * when the caller knows it: the webhook passes the event's time, which is when Checkout completed.
+ */
+export function giftFromSession(session: StripeSession, paidAt?: number): Gift | null {
   const metadata = record(session.metadata);
   if (text(metadata.kind) !== "donation") return null;
   if (text(session.status) && text(session.status) !== "complete") return null;
@@ -47,14 +66,14 @@ export function giftFromSession(session: StripeSession): Gift | null {
   const amountCents = Math.round(Number(session.amount_total) || 0);
   const sessionId = text(session.id);
   if (!sessionId || !email.includes("@") || amountCents <= 0) return null;
-  const created = Number(session.created) || 0;
+  const seconds = Number(paidAt) || paidSeconds(session);
   return {
     sessionId,
     email,
     name: text(metadata.donor_name).trim(),
     amountCents,
     monthly: text(session.mode) === "subscription",
-    paidAt: new Date((created || Date.now() / 1000) * 1000).toISOString(),
+    paidAt: new Date((seconds || Date.now() / 1000) * 1000).toISOString(),
   };
 }
 
@@ -104,16 +123,30 @@ export type SendReceipt = (mail: { to: string; subject: string; text: string }) 
 
 export type ReceiptResult = "sent" | "already-sent" | "failed";
 
+/** A claim that never finished (the function stopped mid-send) may be taken again after this. */
+export const STALE_CLAIM_MINUTES = 10;
+
 /**
- * Send the receipt for one gift, once. The row is claimed before the email goes, so a webhook
- * and the sweep at the same moment cannot both send it; if the email fails the claim is removed
- * so the next try sends it.
+ * Send the receipt for one gift, once. A sender first claims the gift, so a webhook and the sweep
+ * at the same moment cannot both send it; only after the email is accepted is the row marked sent.
+ * If the email fails the claim is released; if the function stops before that, the claim goes
+ * stale and the next sweep takes it again.
  */
-export async function sendReceiptOnce(sql: Sql, gift: Gift, send: SendReceipt): Promise<ReceiptResult> {
+export async function sendReceiptOnce(
+  sql: Sql,
+  gift: Gift,
+  send: SendReceipt,
+  now: Date = new Date(),
+): Promise<ReceiptResult> {
+  const stamp = now.toISOString();
+  const staleBefore = new Date(now.getTime() - STALE_CLAIM_MINUTES * 60_000).toISOString();
   const claimed = await sql<{ session_id: string }>`
-    insert into uug_donation_receipts (session_id, email, amount_cents, monthly, paid_at)
-    values (${gift.sessionId}, ${gift.email}, ${gift.amountCents}, ${gift.monthly}, ${gift.paidAt})
-    on conflict (session_id) do nothing
+    insert into uug_donation_receipts
+      (session_id, email, amount_cents, monthly, paid_at, sent, claimed_at, sent_at)
+    values
+      (${gift.sessionId}, ${gift.email}, ${gift.amountCents}, ${gift.monthly}, ${gift.paidAt}, ${false}, ${stamp}, ${stamp})
+    on conflict (session_id) do update set claimed_at = excluded.claimed_at
+      where uug_donation_receipts.sent = false and uug_donation_receipts.claimed_at < ${staleBefore}
     returning session_id
   `;
   if (!claimed[0]) return "already-sent";
@@ -124,9 +157,16 @@ export async function sendReceiptOnce(sql: Sql, gift: Gift, send: SendReceipt): 
     out = { ok: false, error: "send threw" };
   }
   if (!out.ok) {
-    await sql`delete from uug_donation_receipts where session_id = ${gift.sessionId}`;
+    // Best effort: if this delete fails too, the claim goes stale and is taken again.
+    await sql`delete from uug_donation_receipts where session_id = ${gift.sessionId} and sent = false`.catch(
+      () => undefined,
+    );
     return "failed";
   }
+  await sql`
+    update uug_donation_receipts set sent = true, sent_at = ${new Date().toISOString()}
+    where session_id = ${gift.sessionId}
+  `;
   return "sent";
 }
 
@@ -149,6 +189,9 @@ export async function recentGifts(
     url.searchParams.set("limit", "100");
     url.searchParams.set("created[gte]", String(since));
     url.searchParams.set("status", "complete");
+    // The payment time for the receipt date (paidSeconds).
+    url.searchParams.append("expand[]", "data.payment_intent.latest_charge");
+    url.searchParams.append("expand[]", "data.invoice");
     if (after) url.searchParams.set("starting_after", after);
     const res = await (opts.fetchImpl ?? fetch)(url, { headers: { Authorization: `Bearer ${secretKey}` } });
     if (!res.ok) throw new Error(`Stripe answered ${res.status} listing checkout sessions`);

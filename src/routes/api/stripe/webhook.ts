@@ -53,7 +53,9 @@ export const Route = createFileRoute("/api/stripe/webhook")({
         }
         const sql = await getSql();
         const gift =
-          event.type === "checkout.session.completed" ? giftFromSession(event.data.object) : null;
+          event.type === "checkout.session.completed"
+            ? giftFromSession(event.data.object, Number(event.created) || undefined)
+            : null;
         if (gift) {
           const sent = await sendReceiptOnce(sql, gift, (mail) =>
             sendResendText({ ...mail, apiKey: process.env.RESEND_API_KEY }),
