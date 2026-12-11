@@ -79,6 +79,8 @@ const line = z.object({
   unit: z.string().max(100).optional().default(""),
   minOrder: z.string().max(200).optional().default(""),
   notes: z.string().max(1000).optional().default(""),
+  publicPrice: z.string().max(40).optional().default(""),
+  publicSource: z.string().max(800).optional().default(""),
 });
 
 export const submitOpenCallFn = createServerFn({ method: "POST" })

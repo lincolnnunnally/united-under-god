@@ -23,6 +23,7 @@ import {
 import { vendorStanding } from "@/lib/case-store";
 import { CONSEQUENCE_LABELS, VENDOR_TERMS_VERSION } from "@/lib/vendor-terms";
 import { cn } from "@/lib/utils";
+import { VettingPanel, VettingSummary } from "@/components/vendor-vetting-panel";
 
 type Run = (work: () => Promise<DeskView>) => Promise<boolean>;
 
@@ -106,6 +107,7 @@ function VendorCard({ vendor, desk, onRun }: { vendor: VendorRow; desk: DeskView
             {vendor.status}
             {vendor.consequence !== "none" ? ` · ${CONSEQUENCE_LABELS[vendor.consequence]}` : ""}
           </p>
+          <VettingSummary vetting={desk.vetting[vendor.id]} />
           <p className="mt-1 text-sm text-muted">
             {vendor.contactName} · {vendor.email} · {vendor.phone}
             {vendor.website ? (
@@ -159,6 +161,10 @@ function VendorCard({ vendor, desk, onRun }: { vendor: VendorRow; desk: DeskView
           </Button>
         </div>
       </div>
+      <details className="mt-3" open={vendor.status === "pending"}>
+        <summary className="min-h-11 cursor-pointer py-2 text-sm text-forest">Vetting checklist</summary>
+        <VettingPanel vendor={vendor} desk={desk} onRun={onRun} />
+      </details>
       {editing ? (
         <VendorEditor vendor={vendor} onRun={onRun} onDone={() => setEditing(false)} />
       ) : null}

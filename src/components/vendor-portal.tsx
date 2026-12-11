@@ -17,6 +17,7 @@ import {
   savePortalPriceContactFn,
   submitPortalPriceUpdateFn,
   savePortalProfileFn,
+  savePortalReferencesFn,
   setPortalOfferFn,
   signOutPortalFn,
   submitPortalReportFn,
@@ -34,6 +35,7 @@ import {
 import { US_STATES, describeCategories, vendorCategoryOptions } from "@/lib/vendor-store";
 import { AGREE_LABEL, VENDOR_TERMS_VERSION, termsChange } from "@/lib/vendor-terms";
 import { MIN_RECORD } from "@/lib/vendor-rank";
+import { STAGE_LABELS } from "@/lib/vendor-vetting";
 
 type Ok = Extract<PortalRead, { state: "ok" }>;
 type Write = Promise<{ ok: true; read: PortalRead } | { ok: false; error: string }>;
@@ -103,6 +105,7 @@ export function VendorPortal({ initial }: { initial: Ok }) {
         </Button>
       </div>
       {view.vendor.needsTerms ? <TermsBanner run={run} /> : null}
+      <Vetting read={read} run={run} />
       <Standing read={read} />
       <Invites read={read} />
       <Prices read={read} run={run} />
@@ -353,6 +356,81 @@ function TermsBanner({ run }: { run: (work: () => Write) => Promise<string> }) {
             {busy ? "Saving…" : "Accept"}
           </Button>
         </div>
+      </form>
+    </Card>
+  );
+}
+
+/**
+ * The vendor's vetting checklist: what is confirmed, what is missing, and what
+ * to do next. Churches see the Vetted mark once every line is met.
+ */
+function Vetting({ read, run }: { read: Ok; run: Run }) {
+  const vetting = read.vetting;
+  const [references, setReferences] = useState(vetting?.references ?? "");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  if (!vetting) return null;
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    const error = await run(() => savePortalReferencesFn({ data: { references } }));
+    setNote(error || "Saved. We will call them.");
+    setBusy(false);
+  }
+
+  const open = vetting.checks.filter((check) => check.state !== "met" && check.state !== "na");
+  return (
+    <Card title="Getting vetted" id="vetting">
+      <p className="mt-2 max-w-2xl text-sm text-muted">
+        We tell churches we have vetted our vendors and worked to get them better prices. Each line below is
+        part of that. When every line is met, churches see your company marked Vetted by United Under God, with
+        how much they save against your public prices.
+      </p>
+      <p className="mt-3 text-sm" data-vetting-stage={vetting.stage}>
+        <span className="font-medium">{STAGE_LABELS[vetting.stage]}</span>
+        <span className="text-muted">
+          {" "}
+          · {vetting.score} of 100{vetting.grade ? ` (${vetting.grade})` : ""}
+          {open.length ? ` · ${open.length} ${open.length === 1 ? "step" : "steps"} to go` : ""}
+        </span>
+      </p>
+      <ul className="mt-4 grid gap-3">
+        {vetting.checks.map((check) => (
+          <li key={check.key} className="rounded-lg bg-paper p-4 shadow-[var(--shadow-border)]" data-check={check.key}>
+            <p className="font-medium">
+              {check.state === "met" ? "✓ " : ""}
+              {check.label}
+            </p>
+            <p className="mt-1 text-sm text-muted">{check.status}</p>
+            {check.next ? <p className="mt-1 text-sm text-ink">{check.next}</p> : null}
+            {check.key === "pricing" && check.state !== "met" ? (
+              <p className="mt-1 text-sm">
+                <Link to="/buying/prices" className="text-forest underline-offset-4 hover:underline">
+                  Open your catalog prices
+                </Link>
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <form className="mt-5 grid max-w-2xl gap-2" onSubmit={(event) => void onSubmit(event)}>
+        <Label htmlFor="vetting-references">Two church or nonprofit references</Label>
+        <Textarea
+          id="vetting-references"
+          rows={4}
+          value={references}
+          placeholder={"Grace Fellowship, Pastor Jane Smith, 555-0100\nHope Food Pantry, John Doe, john@example.org"}
+          onChange={(event) => setReferences(event.target.value)}
+        />
+        <p className="text-xs text-subtle">Name, organization, and a phone or email for each. Only our staff see this.</p>
+        <div>
+          <Button type="submit" disabled={busy}>
+            {busy ? "Saving…" : "Save references"}
+          </Button>
+        </div>
+        <Note text={note} />
       </form>
     </Card>
   );
