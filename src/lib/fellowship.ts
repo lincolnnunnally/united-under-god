@@ -269,11 +269,44 @@ export function thresholdNotice(
  * owner is emailed once: notified_at is claimed with a single conditional
  * update, so two sign-ups at the same moment still send one email.
  */
+/**
+ * A one-on-one is two people, so each one-on-one area is split into pairs: "<area>#1", "<area>#2",
+ * and so on. A person joins the first pair in the area that has one person and has not started;
+ * someone already in a pair keeps it; otherwise a new pair opens. Every other meetup keeps one
+ * group per area.
+ */
+export async function pairFor(sql: Sql, area: { key: string; label: string }, person: { email: string; phone: string }) {
+  const rows = await sql<{ area_key: string; people: string[] }>`
+    select i.area_key, array_agg(distinct coalesce(nullif(i.email, ''), i.phone)) as people
+    from uug_fellowship_interest i
+    left join uug_fellowship_areas a on a.area_key = i.area_key
+    where i.area_key like ${`${area.key}#%`} and coalesce(a.status, 'gathering') <> 'started'
+    group by i.area_key
+  `;
+  const me = person.email || person.phone;
+  const pairs = rows
+    .map((row) => ({ key: row.area_key, people: (row.people ?? []).filter(Boolean), n: Number(row.area_key.split("#").pop()) || 0 }))
+    .sort((a, b) => a.n - b.n);
+  const mine = pairs.find((pair) => pair.people.includes(me));
+  const open = mine ?? pairs.find((pair) => pair.people.length < 2);
+  const all = await sql<{ n: number }>`
+    select count(distinct area_key)::int as n from uug_fellowship_interest where area_key like ${`${area.key}#%`}
+  `;
+  const n = open ? open.n : Number(all[0]?.n ?? 0) + 1;
+  return {
+    key: `${area.key}#${n}`,
+    label: area.label.replace(/\)$/, ` #${n})`),
+  };
+}
+
 export async function addFellowshipInterest(
   sql: Sql,
   input: FellowshipInput & { area: { key: string; label: string } },
   opts: { userId: string | null; isMember: boolean; threshold: number; notifyOwner: NotifyOwner },
 ): Promise<{ id: string; areaKey: string; count: number; notified: boolean }> {
+  if (input.kind === "one-on-one") {
+    input = { ...input, area: await pairFor(sql, input.area, input) };
+  }
   const id = crypto.randomUUID();
   await sql`
     insert into uug_fellowship_interest (

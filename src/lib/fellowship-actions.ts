@@ -13,6 +13,7 @@ import {
   markAreaEmailed,
   markAreaStarted,
   meetupEmail,
+  uniquePastors,
   type FellowshipArea,
 } from "@/lib/fellowship";
 import { viewerMiddleware } from "@/lib/membership-actions";
@@ -113,6 +114,12 @@ export const emailFellowshipGroup = createServerFn({ method: "POST" })
       return { ok: false as const, error: "Mark the group started with a place and time first." };
     }
     const pastors = await listAreaPastors(sql, area.key);
+    if (area.kind === "one-on-one" && uniquePastors(pastors).length > 2) {
+      return {
+        ok: false as const,
+        error: "This one-on-one has more than two people. Email each pair yourself, or ask us to split it.",
+      };
+    }
     const to = pastors.map((p) => p.email).filter((e) => e.includes("@"));
     if (!to.length) return { ok: false as const, error: "No one in this area left an email." };
     const mail = meetupEmail(area, data.note);

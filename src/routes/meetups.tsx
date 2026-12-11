@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { InquiryDone } from "@/components/inquiry-done";
 import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
@@ -160,6 +160,11 @@ function MeetupForm({ kind, onKind }: { kind: MeetupKind; onKind: (kind: MeetupK
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const choices = MEETUP_KINDS.filter((item) => item.id !== "pastor-coffee");
+  // Choosing another meetup after a sign-up opens a fresh form for it.
+  useEffect(() => {
+    setDone(null);
+    setError("");
+  }, [kind]);
   const chosen = MEETUP_KINDS.find((item) => item.id === kind) ?? choices[0];
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {

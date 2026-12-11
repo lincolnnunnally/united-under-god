@@ -220,3 +220,47 @@ test("the group email names the meetup, and a one-on-one says it is the two of y
   const pastorMail = meetupEmail({ key: "zip3:304", label: "ZIP 304xx", meetingPlace: "Cafe", meetingTime: "Tue" }, "");
   assert.match(pastorMail.text, /^Pastor,/);
 });
+
+test("one-on-one sign-ups are paired off two at a time", async () => {
+  const sql = await fresh();
+  const sent: ThresholdNotice[] = [];
+  const opts = {
+    userId: null,
+    isMember: false,
+    threshold: DEFAULT_FELLOWSHIP_THRESHOLD,
+    notifyOwner: async (notice: ThresholdNotice) => {
+      sent.push(notice);
+    },
+  };
+  const keys: string[] = [];
+  for (let n = 1; n <= 5; n += 1) {
+    const out = await addFellowshipInterest(sql, clean(pastor(n, { kind: "one-on-one" })), opts);
+    keys.push(out.areaKey);
+  }
+  assert.deepEqual(keys, [
+    "one-on-one|zip3:304#1",
+    "one-on-one|zip3:304#1",
+    "one-on-one|zip3:304#2",
+    "one-on-one|zip3:304#2",
+    "one-on-one|zip3:304#3",
+  ]);
+  // Two full pairs, two notices; the fifth person waits for a partner.
+  assert.equal(sent.length, 2);
+  assert.match(sent[0].subject, /^One-on-one: 2 people near ZIP 304xx \(One-on-one #1\)/);
+
+  // Signing up again keeps a person in their own pair.
+  const again = await addFellowshipInterest(sql, clean(pastor(5, { kind: "one-on-one", name: "Pastor Five again" })), opts);
+  assert.equal(again.areaKey, "one-on-one|zip3:304#3");
+
+  // A sixth person completes pair #3; a started pair takes no one new.
+  await markAreaStarted(sql, "one-on-one|zip3:304#3", { place: "Cafe", time: "Tue" });
+  const seventh = await addFellowshipInterest(sql, clean(pastor(7, { kind: "one-on-one" })), opts);
+  assert.equal(seventh.areaKey, "one-on-one|zip3:304#4");
+
+  const areas = await listFellowshipAreas(sql, DEFAULT_FELLOWSHIP_THRESHOLD);
+  for (const area of areas.filter((a) => a.kind === "one-on-one")) {
+    assert.ok(area.count <= 2, `${area.key} has ${area.count}`);
+  }
+  const mail = meetupEmail({ ...areas.find((a) => a.key === "one-on-one|zip3:304#1")!, meetingPlace: "Cafe", meetingTime: "Tue" }, "");
+  assert.equal(mail.subject, "One-on-one near ZIP 304xx: Tue");
+});
