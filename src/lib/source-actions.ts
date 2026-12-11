@@ -57,6 +57,14 @@ import {
   type CommitteePerson,
   type MediatorSendResult,
 } from "@/lib/case-store";
+import {
+  readVettingInputs,
+  setVendorCheck,
+  saveResearch,
+  vettingFor,
+  type ResearchRow,
+  type Vetting,
+} from "@/lib/vendor-vetting";
 
 /** The desk: bids and quotes, plus the vendor list, the invitation log, and cases. */
 export type DeskView = SourceDesk & {
@@ -69,6 +77,14 @@ export type DeskView = SourceDesk & {
   covenantLinks: CovenantLinkRow[];
   /** False when migrations/0008_source_vendor_cases.sql is not applied yet. */
   casesReady: boolean;
+  /** Each vendor's vetting grade, by vendor id. */
+  vetting: Record<string, Vetting>;
+  /** Each vendor's latest research run, by vendor id. */
+  research: Record<string, ResearchRow>;
+  /** False until migrations/0023_vendor_vetting.sql is applied. */
+  vettingReady: boolean;
+  /** True when AI research can run (an Anthropic key is set). */
+  aiReady: boolean;
 };
 
 const createBidInput = z.object({
@@ -183,7 +199,25 @@ function missingTable(err: unknown) {
   return Boolean(err && typeof err === "object" && "code" in err && String(err.code) === "42P01");
 }
 
+async function withVetting(sql: Sql, view: Omit<DeskView, "vetting" | "research" | "vettingReady" | "aiReady">): Promise<DeskView> {
+  const { aiConfigured } = await import("@/lib/ai.server");
+  const inputs = await readVettingInputs(sql, view.vendors.map((vendor) => vendor.id));
+  const vetting: Record<string, Vetting> = {};
+  for (const vendor of view.vendors) vetting[vendor.id] = vettingFor(vendor, inputs);
+  return {
+    ...view,
+    vetting,
+    research: Object.fromEntries(inputs.research),
+    vettingReady: inputs.ready,
+    aiReady: aiConfigured(),
+  };
+}
+
 async function deskView(sql: Sql): Promise<DeskView> {
+  return withVetting(sql, await deskBase(sql));
+}
+
+async function deskBase(sql: Sql) {
   try {
     // Entries published before references existed get their reference and term.
     await ensureBookTerms(sql);
@@ -564,3 +598,46 @@ export type {
   SourceBid,
   SourceDesk,
 } from "@/lib/source-store";
+
+const vendorCheckInput = z.object({
+  vendorId: z.string().max(80),
+  key: z.string().max(40),
+  state: z.string().max(20),
+  note: z.string().max(2000).optional().default(""),
+  sourceUrl: z.string().max(800).optional().default(""),
+});
+
+/** Staff decide one vetting check for a vendor. */
+export const setVendorCheckFn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(vendorCheckInput)
+  .handler(async ({ data, context }) => {
+    await assertStaff(context.userId);
+    const sql = await deskSql();
+    await setVendorCheck(sql, { ...data, userId: context.userId });
+    return deskView(sql);
+  });
+
+/**
+ * Research a vendor: domain age and website always; a web search for reviews and
+ * public prices when AI is set up. Saved for staff to read; no check changes.
+ */
+export const researchVendorFn = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(z.object({ vendorId: z.string().max(80) }))
+  .handler(async ({ data, context }) => {
+    await assertStaff(context.userId);
+    const sql = await deskSql();
+    const vendor = (await listVendors(sql)).find((row) => row.id === data.vendorId);
+    if (!vendor) throw new Error("That vendor is not on the list.");
+    const described = await sql`select description from source_vendors where id = ${vendor.id}`;
+    const { researchVendor } = await import("@/lib/vendor-research.server");
+    const { findings, model } = await researchVendor(sql, {
+      ...vendor,
+      description: String(described[0]?.description ?? ""),
+    });
+    await saveResearch(sql, { vendorId: vendor.id, model, findings, userId: context.userId });
+    return deskView(sql);
+  });
+
+export type { ResearchRow, Vetting } from "@/lib/vendor-vetting";

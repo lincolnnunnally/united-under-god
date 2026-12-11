@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { BecomeMemberCta, MemberLockedLine } from "@/components/member-gate";
 import { VendorTraitTags } from "@/components/vendor-traits";
 import { CovenantBadge } from "@/components/report-problem";
-import { PreferredBadge, RankingDisclosure, ReviewLine, ScoreLine } from "@/components/vendor-ranking";
+import { PreferredBadge, RankingDisclosure, ReviewLine, ScoreLine, VettedBadge } from "@/components/vendor-ranking";
 import type { CatalogVendorsView } from "@/lib/public-vendor-actions";
 import { getSpendCategory } from "@/lib/church-spend";
 import { describeStates, type CatalogSupplier } from "@/lib/catalog-slots";
@@ -106,6 +106,7 @@ function VendorCard({
           {vendor.company}
         </Link>
         {vendor.preferred ? <PreferredBadge /> : null}
+        <VettedBadge vetting={vendor.vetting} />
         {suppliedStates?.length ? (
           <span className="inline-flex items-center rounded-full bg-forest px-2.5 py-0.5 text-xs font-semibold text-paper" data-supplier-badge="">
             Program supplier in {describeStates(suppliedStates)}

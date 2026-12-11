@@ -13,6 +13,7 @@ import {
 } from "./vendor-rank.ts";
 import { listVendorFiles, type VendorFileRow } from "./vendor-files.ts";
 import { vendorReviewSummary, type PublicReview } from "./review-store.ts";
+import { publicVetting, readVettingInputs, vettingFor, type PublicVetting } from "./vendor-vetting.ts";
 
 /**
  * What a church sees of program vendors: each catalog's ranked list and each
@@ -58,6 +59,8 @@ export type CatalogVendor = {
   covenant: boolean;
   reviewCount: number;
   reviewAverage: number;
+  /** The Vetted mark and the saving against the vendor's own public prices. */
+  vetting: PublicVetting;
   files: PublicFile[];
 };
 
@@ -164,6 +167,10 @@ export async function readCatalogVendors(
       )
     : [];
   const terms = new Map(data.vendors.map((vendor) => [vendor.id, vendor.termsVersion]));
+  const vettingInputs = await readVettingInputs(
+    sql,
+    ranked.map((row) => row.id),
+  );
   return {
     ranked: true,
     filesVisible: options.canViewFiles,
@@ -192,6 +199,7 @@ export async function readCatalogVendors(
         covenant: acceptedCovenant(terms.get(row.id) ?? ""),
         reviewCount: (data.reviews.get(row.id) ?? []).length,
         reviewAverage: averageOverall(data, row.id),
+        vetting: publicVetting(vettingFor({ id: row.id, termsVersion: terms.get(row.id) ?? "" }, vettingInputs)),
         files: files
           .filter((file) => file.vendorId === row.id && (!file.category || file.category === category.id))
           .map(publicFile),
@@ -222,6 +230,7 @@ export type VendorProfile = {
   reviewCount: number;
   reviewAverage: number;
   reviews: PublicReview[];
+  vetting: PublicVetting;
   files: PublicFile[];
   filesVisible: boolean;
 };
@@ -251,6 +260,7 @@ export async function readVendorProfile(
   });
   const reviews = await vendorReviewSummary(sql, vendorId);
   const files = options.canViewFiles ? await listVendorFiles(sql, [vendorId]) : [];
+  const vettingInputs = await readVettingInputs(sql, [vendorId]);
   return {
     id: vendorId,
     company: vendor.company,
@@ -265,6 +275,7 @@ export async function readVendorProfile(
     reviewCount: reviews.count,
     reviewAverage: reviews.average,
     reviews: reviews.published,
+    vetting: publicVetting(vettingFor({ id: vendorId, termsVersion: vendor.termsVersion }, vettingInputs)),
     files: files.map(publicFile),
     filesVisible: options.canViewFiles,
   };
@@ -297,6 +308,7 @@ const OPEN_CATALOG_FIELDS = [
   "covenant",
   "reviewCount",
   "reviewAverage",
+  "vetting",
 ] as const;
 
 export type LockedCatalogVendor = Pick<CatalogVendor, (typeof OPEN_CATALOG_FIELDS)[number]> & {
@@ -355,6 +367,7 @@ const OPEN_PROFILE_FIELDS = [
   "reviewCount",
   "reviewAverage",
   "reviews",
+  "vetting",
 ] as const;
 
 export type LockedVendorProfile = Pick<VendorProfile, (typeof OPEN_PROFILE_FIELDS)[number]> & {

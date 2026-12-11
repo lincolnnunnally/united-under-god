@@ -16,6 +16,7 @@ import { attestationText, type PriceContact } from "@/lib/price-contact";
 import { buildSheetCsv, matchSheet, parseCsv, type SheetLine } from "@/lib/price-sheet";
 import { pageHead } from "@/lib/seo";
 import { FEES } from "@/lib/vendor-terms";
+import { PUBLIC_PRICE_ASK } from "@/lib/vendor-vetting";
 
 /**
  * One catalog's open price call (owner, 2026-12-02). A signed-out vendor signs
@@ -258,7 +259,8 @@ function PriceForm({ initial }: { initial: OpenCallView }) {
       }
       setLines((map) => {
         const next = new Map(map);
-        for (const [id, line] of match.lines) next.set(id, line);
+        // A sheet carries no public price: keep the one already typed for that item.
+        for (const [id, line] of match.lines) next.set(id, { ...next.get(id), ...line });
         return next;
       });
       setAdded((rows) => [
@@ -324,6 +326,9 @@ function PriceForm({ initial }: { initial: OpenCallView }) {
             vendor portal
           </Link>
           .
+        </p>
+        <p className="mt-2 text-muted">
+          {PUBLIC_PRICE_ASK}
         </p>
       </div>
 
@@ -456,7 +461,7 @@ function ItemRow({
 }) {
   const id = `item-${item.id}`;
   return (
-    <div className="grid gap-3 rounded-xl bg-paper p-4 shadow-[var(--shadow-border)] md:grid-cols-[1.4fr_1fr_0.6fr]">
+    <div className="grid gap-3 rounded-xl bg-paper p-4 shadow-[var(--shadow-border)] md:grid-cols-[1.4fr_1fr_0.6fr_0.6fr]">
       <div>
         <p className="font-medium">{item.name}</p>
         <p className="text-xs text-muted">
@@ -482,13 +487,26 @@ function ItemRow({
           onChange={(e) => onChange(item.id, "unitPrice", e.target.value)}
         />
       </div>
-      <details className="md:col-span-3">
+      <div className="grid gap-1">
+        <Label htmlFor={`${id}-public`} className="text-xs">
+          Your public price
+        </Label>
+        <Input
+          id={`${id}-public`}
+          inputMode="decimal"
+          placeholder="0.00"
+          value={line.publicPrice ?? ""}
+          onChange={(e) => onChange(item.id, "publicPrice", e.target.value)}
+        />
+      </div>
+      <details className="md:col-span-4">
         <summary className="flex min-h-11 cursor-pointer items-center text-sm text-forest">
-          Unit, item number, minimum, notes
+          Where your public price is posted, unit, item number, minimum, notes
         </summary>
         <div className="grid gap-3 pb-1 sm:grid-cols-2">
           {(
             [
+              ["publicSource", "Where your public price is posted (link)"],
               ["unit", `Your unit (if not per ${item.unit || "unit"})`],
               ["sku", "Your item #"],
               ["minOrder", "Minimum order"],
@@ -499,7 +517,7 @@ function ItemRow({
               <Label htmlFor={`${id}-${field}`} className="text-xs">
                 {label}
               </Label>
-              <Input id={`${id}-${field}`} value={line[field]} onChange={(e) => onChange(item.id, field, e.target.value)} />
+              <Input id={`${id}-${field}`} value={line[field] ?? ""} onChange={(e) => onChange(item.id, field, e.target.value)} />
             </div>
           ))}
         </div>
@@ -515,7 +533,7 @@ function AddedRow({ row, onChange, onRemove }: { row: Added; onChange: (row: Add
       <Label htmlFor={`${id}-${name}`} className="text-xs">
         {label}
       </Label>
-      <Input id={`${id}-${name}`} value={row[name]} onChange={(e) => onChange({ ...row, [name]: e.target.value })} {...props} />
+      <Input id={`${id}-${name}`} value={row[name] ?? ""} onChange={(e) => onChange({ ...row, [name]: e.target.value })} {...props} />
     </div>
   );
   return (
@@ -523,6 +541,8 @@ function AddedRow({ row, onChange, onRemove }: { row: Added; onChange: (row: Add
       {field("name", "Item")}
       {field("product", "Your product (brand, model)")}
       {field("unitPrice", "Price (USD)", { inputMode: "decimal", placeholder: "0.00" })}
+      {field("publicPrice", "Your public price", { inputMode: "decimal", placeholder: "0.00" })}
+      {field("publicSource", "Where it is posted (link)")}
       {field("unit", "Unit")}
       {field("sku", "Your item #")}
       {field("notes", "Notes for buyers")}

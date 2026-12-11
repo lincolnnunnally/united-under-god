@@ -19,6 +19,9 @@ export type SheetLine = {
   unit: string;
   minOrder: string;
   notes: string;
+  /** Typed on the form only; the spreadsheet does not carry it. */
+  publicPrice?: string;
+  publicSource?: string;
 };
 
 export const SHEET_HEADERS = [

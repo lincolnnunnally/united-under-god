@@ -134,6 +134,10 @@ export type OpenCallLine = {
   unit: string;
   minOrder: string;
   notes: string;
+  /** The vendor's own public price for this item ('' if not given): vetting compares with it. */
+  publicPrice?: string;
+  /** Where that public price is posted: a link, or "our printed price list". */
+  publicSource?: string;
 };
 
 export type OpenCallView = {
@@ -227,6 +231,8 @@ export async function readOpenCall(sql: Sql, categoryId: string, vendorId: strin
             unit: text(row.unit),
             minOrder: text(row.min_order),
             notes: text(row.notes),
+            publicPrice: text(row.public_price),
+            publicSource: text(row.public_source),
           })),
           priceContact: {
             name: text(quote.price_contact_name),
@@ -270,6 +276,8 @@ function cleanLine(line: Partial<OpenCallLine>) {
     unit: oneLine(line.unit, 40),
     minOrder: oneLine(line.minOrder, 80),
     notes: oneLine(line.notes, 400),
+    publicPrice: cleanPrice(line.publicPrice ?? ""),
+    publicSource: oneLine(line.publicSource, 400),
   };
 }
 
@@ -394,6 +402,19 @@ export async function submitOpenCallPrices(
         unit_price = excluded.unit_price, notes = excluded.notes, product = excluded.product,
         sku = excluded.sku, unit = excluded.unit, min_order = excluded.min_order
     `;
+    // Public prices (0023), written separately so a save still works before that migration.
+    await sql`
+      update source_quote_lines l set public_price = t.public_price, public_source = t.public_source
+      from unnest(
+        ${rows.map(([itemId]) => itemId)}::text[],
+        ${column((line) => line.publicPrice)}::text[],
+        ${column((line) => line.publicSource)}::text[]
+      ) as t(item_id, public_price, public_source)
+      where l.quote_id = ${quoteId} and l.item_id = t.item_id
+    `.catch((err: unknown) => {
+      const code = err && typeof err === "object" && "code" in err ? String(err.code) : "";
+      if (code !== "42703") throw err;
+    });
   }
 
   const priced = [...lines.values()].filter((line) => line.unitPrice).length;
