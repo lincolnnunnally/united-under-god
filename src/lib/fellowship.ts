@@ -1,13 +1,73 @@
 /**
- * Pastor fellowship: weekly coffee meetups that start when enough pastors in
- * one area are in. Pure helpers plus the store (migrations/0011).
+ * Meetups: people near each other say "I'm in", and when enough in one area are in, the owner is
+ * emailed, picks a place and a time on the desk, and emails the group. Pure helpers plus the store
+ * (migrations/0011, 0022).
+ *
+ * It began as pastor fellowship (a weekly pastor coffee). Owner (2026-12-11): United Under God
+ * equips people for "a loving, compassionate, caring connection, which leads to belonging", so
+ * the same engine now runs every kind of meetup, each under its own name. "Sometimes the best
+ * meetings are with the fewest people, even one on one": a group starts at two.
  */
 import type { Sql } from "./db.ts";
 
 export const FELLOWSHIP_LEAD =
   "Pastors often lead alone. When enough pastors near you are in, we start a weekly coffee meetup.";
 
-export const DEFAULT_FELLOWSHIP_THRESHOLD = 5;
+export const DEFAULT_FELLOWSHIP_THRESHOLD = 2;
+
+/** "Meetups" is the umbrella; each kind keeps its own name. pastor-coffee is the original. */
+export const MEETUP_KINDS = [
+  {
+    id: "pastor-coffee",
+    name: "Pastor coffee",
+    who: "Pastors",
+    line: "A standing coffee with the pastors near you. No agenda, no program. Pastors often lead alone.",
+  },
+  {
+    id: "coffee",
+    name: "Coffee & connect",
+    who: "Anyone",
+    line: "Coffee with a few people near you, to talk, listen, and get to know each other.",
+  },
+  {
+    id: "serve",
+    name: "Serve day",
+    who: "Anyone",
+    line: "A few hours working side by side for your town: a cleanup, a repair, a meal for a neighbor.",
+  },
+  {
+    id: "volunteer",
+    name: "Volunteer together",
+    who: "Anyone",
+    line: "Go as a group to help at a festival, a church event, or the food pantry.",
+  },
+  {
+    id: "one-on-one",
+    name: "One-on-one",
+    who: "Anyone",
+    line: "Meet one person near you for coffee or a walk. Sometimes the best meeting is two people.",
+  },
+] as const;
+
+export type MeetupKind = (typeof MEETUP_KINDS)[number]["id"];
+
+export function meetupKind(id: unknown) {
+  return MEETUP_KINDS.find((kind) => kind.id === id) ?? MEETUP_KINDS[0];
+}
+
+/**
+ * Areas are kept per kind. Pastor coffee keeps the plain area key it always had (ZIP3 or city);
+ * any other kind is "<kind>|<area key>", so the same town can have a coffee group and a serve day.
+ */
+export function meetupAreaFor(kind: MeetupKind, area: { key: string; label: string }) {
+  if (kind === "pastor-coffee") return area;
+  return { key: `${kind}|${area.key}`, label: `${area.label} (${meetupKind(kind).name})` };
+}
+
+export function kindOfAreaKey(areaKey: string): MeetupKind {
+  const prefix = areaKey.includes("|") ? areaKey.split("|")[0] : "pastor-coffee";
+  return meetupKind(prefix).id;
+}
 
 export const FELLOWSHIP_DAYS = [
   "Any day",
@@ -63,6 +123,10 @@ export function areaFor(input: { city: string; state: string; zip: string }):
 }
 
 export type FellowshipInput = {
+  /** Which meetup; blank is pastor coffee (the /fellowship form). */
+  kind?: string;
+  /** "What do you enjoy, or want to talk about?" so people with something in common can meet. */
+  about?: string;
   name: string;
   church: string;
   email: string;
@@ -85,6 +149,7 @@ export type FellowshipPastor = FellowshipInput & {
 export type FellowshipArea = {
   key: string;
   label: string;
+  kind: MeetupKind;
   count: number;
   members: number;
   status: "gathering" | "started";
@@ -111,12 +176,17 @@ export function cleanFellowshipInput(input: FellowshipInput):
     zip: clip(input.zip, 10),
     preferredDay: clip(input.preferredDay, 40),
     preferredTime: clip(input.preferredTime, 40),
+    kind: meetupKind(input.kind || "pastor-coffee").id as MeetupKind,
+    about: clip(input.about ?? "", 300),
   };
+  if (input.kind && !MEETUP_KINDS.some((kind) => kind.id === input.kind)) {
+    return { error: "Choose a kind of meetup." };
+  }
   if (!out.name) return { error: "Please give your name." };
   if (!out.email.includes("@") && !out.phone) return { error: "An email or phone lets us reach you." };
-  const area = areaFor(out);
-  if (!area) return { error: "Please give a ZIP code, or your city and state." };
-  return { ...out, area };
+  const place = areaFor(out);
+  if (!place) return { error: "Please give a ZIP code, or your city and state." };
+  return { ...out, area: meetupAreaFor(out.kind, place) };
 }
 
 const text = (value: unknown) => (value == null ? "" : String(value));
@@ -136,6 +206,8 @@ function mapPastor(row: Record<string, unknown>): FellowshipPastor {
     zip: text(row.zip),
     preferredDay: text(row.preferred_day),
     preferredTime: text(row.preferred_time),
+    kind: text(row.kind) || "pastor-coffee",
+    about: text(row.about),
     areaKey: text(row.area_key),
     areaLabel: text(row.area_label),
     isMember: bool(row.is_member),
@@ -162,17 +234,27 @@ export function uniquePastors(pastors: FellowshipPastor[]): FellowshipPastor[] {
   return [...byPerson.values()];
 }
 
-export function thresholdNotice(area: { label: string }, all: FellowshipPastor[]): ThresholdNotice {
+export function thresholdNotice(
+  area: { label: string; key?: string },
+  all: FellowshipPastor[],
+): ThresholdNotice {
   const pastors = uniquePastors(all);
+  const kind = meetupKind(area.key ? kindOfAreaKey(area.key) : "pastor-coffee");
   const lines = pastors.map(
     (p) =>
       `- ${p.name}${p.church ? `, ${p.church}` : ""} · ${[p.email, p.phone].filter(Boolean).join(" · ")}` +
-      ` · prefers ${p.preferredDay || "any day"}, ${p.preferredTime || "any time"}`,
+      ` · prefers ${p.preferredDay || "any day"}, ${p.preferredTime || "any time"}` +
+      (p.about ? `\n  Enjoys: ${p.about}` : ""),
   );
+  const pastorCoffee = kind.id === "pastor-coffee";
   return {
-    subject: `Pastor fellowship: ${pastors.length} pastors near ${area.label} are in`,
+    subject: pastorCoffee
+      ? `Pastor fellowship: ${pastors.length} pastors near ${area.label} are in`
+      : `${kind.name}: ${pastors.length} people near ${area.label} are in`,
     text: [
-      `${pastors.length} pastors near ${area.label} want a weekly coffee meetup.`,
+      pastorCoffee
+        ? `${pastors.length} pastors near ${area.label} want a weekly coffee meetup.`
+        : `${pastors.length} people near ${area.label} want to meet: ${kind.line}`,
       "",
       ...lines,
       "",
@@ -187,20 +269,54 @@ export function thresholdNotice(area: { label: string }, all: FellowshipPastor[]
  * owner is emailed once: notified_at is claimed with a single conditional
  * update, so two sign-ups at the same moment still send one email.
  */
+/**
+ * A one-on-one is two people, so each one-on-one area is split into pairs: "<area>#1", "<area>#2",
+ * and so on. A person joins the first pair in the area that has one person and has not started;
+ * someone already in a pair keeps it; otherwise a new pair opens. Every other meetup keeps one
+ * group per area.
+ */
+export async function pairFor(sql: Sql, area: { key: string; label: string }, person: { email: string; phone: string }) {
+  const rows = await sql<{ area_key: string; people: string[] }>`
+    select i.area_key, array_agg(distinct coalesce(nullif(i.email, ''), i.phone)) as people
+    from uug_fellowship_interest i
+    left join uug_fellowship_areas a on a.area_key = i.area_key
+    where i.area_key like ${`${area.key}#%`} and coalesce(a.status, 'gathering') <> 'started'
+    group by i.area_key
+  `;
+  const me = person.email || person.phone;
+  const pairs = rows
+    .map((row) => ({ key: row.area_key, people: (row.people ?? []).filter(Boolean), n: Number(row.area_key.split("#").pop()) || 0 }))
+    .sort((a, b) => a.n - b.n);
+  const mine = pairs.find((pair) => pair.people.includes(me));
+  const open = mine ?? pairs.find((pair) => pair.people.length < 2);
+  const all = await sql<{ n: number }>`
+    select count(distinct area_key)::int as n from uug_fellowship_interest where area_key like ${`${area.key}#%`}
+  `;
+  const n = open ? open.n : Number(all[0]?.n ?? 0) + 1;
+  return {
+    key: `${area.key}#${n}`,
+    label: area.label.replace(/\)$/, ` #${n})`),
+  };
+}
+
 export async function addFellowshipInterest(
   sql: Sql,
   input: FellowshipInput & { area: { key: string; label: string } },
   opts: { userId: string | null; isMember: boolean; threshold: number; notifyOwner: NotifyOwner },
 ): Promise<{ id: string; areaKey: string; count: number; notified: boolean }> {
+  if (input.kind === "one-on-one") {
+    input = { ...input, area: await pairFor(sql, input.area, input) };
+  }
   const id = crypto.randomUUID();
   await sql`
     insert into uug_fellowship_interest (
       id, user_id, name, church, email, phone, city, state, zip,
-      area_key, area_label, preferred_day, preferred_time, is_member
+      area_key, area_label, preferred_day, preferred_time, is_member, kind, about
     ) values (
       ${id}, ${opts.userId}, ${input.name}, ${input.church}, ${input.email}, ${input.phone},
       ${input.city}, ${input.state}, ${input.zip}, ${input.area.key}, ${input.area.label},
-      ${input.preferredDay}, ${input.preferredTime}, ${opts.isMember}
+      ${input.preferredDay}, ${input.preferredTime}, ${opts.isMember},
+      ${input.kind || "pastor-coffee"}, ${input.about ?? ""}
     )
   `;
   await sql`
@@ -218,7 +334,7 @@ export async function addFellowshipInterest(
     if (claimed.length) {
       const pastors = await listAreaPastors(sql, input.area.key);
       try {
-        await opts.notifyOwner(thresholdNotice({ label: input.area.label }, pastors));
+        await opts.notifyOwner(thresholdNotice({ label: input.area.label, key: input.area.key }, pastors));
         notified = true;
       } catch {
         // The claim stays: the desk shows the area as ready either way.
@@ -247,6 +363,7 @@ export async function listFellowshipAreas(sql: Sql, threshold: number): Promise<
     return {
       key,
       label: text(row.label),
+      kind: kindOfAreaKey(key),
       count: people.size,
       members: uniquePastors(mine).filter((p) => p.isMember).length,
       status: text(row.status) === "started" ? "started" : "gathering",
@@ -280,23 +397,50 @@ export async function markAreaStarted(
   return rows.length > 0;
 }
 
-export function meetupEmail(area: { label: string; meetingPlace: string; meetingTime: string }, note: string) {
+export function meetupEmail(
+  area: { label: string; meetingPlace: string; meetingTime: string; key?: string },
+  note: string,
+) {
+  const kind = meetupKind(area.key ? kindOfAreaKey(area.key) : "pastor-coffee");
+  if (kind.id === "pastor-coffee") {
+    return {
+      subject: `Pastor coffee near ${area.label}: ${area.meetingTime}`,
+      text: [
+        "Pastor,",
+        "",
+        `Enough pastors near ${area.label} said yes, so the weekly coffee is starting.`,
+        "",
+        `Where: ${area.meetingPlace}`,
+        `When: ${area.meetingTime}`,
+        ...(note.trim() ? ["", note.trim()] : []),
+        "",
+        "No agenda to prepare. Come as you are, and bring a pastor friend if you like.",
+        "Reply to this email if the time does not work and we will hear it.",
+        "",
+        "United Under God",
+        "https://www.unitedundergod.org/fellowship",
+      ].join("\n"),
+    };
+  }
+  const place = area.label.replace(/ \([^)]*\)$/, "");
   return {
-    subject: `Pastor coffee near ${area.label}: ${area.meetingTime}`,
+    subject: `${kind.name} near ${place}: ${area.meetingTime}`,
     text: [
-      "Pastor,",
+      "Hello,",
       "",
-      `Enough pastors near ${area.label} said yes, so the weekly coffee is starting.`,
+      kind.id === "one-on-one"
+        ? `Someone near ${place} also said yes to meeting one-on-one, so we set a time for the two of you.`
+        : `Enough people near ${place} said yes, so the ${kind.name.toLowerCase()} is on.`,
       "",
       `Where: ${area.meetingPlace}`,
       `When: ${area.meetingTime}`,
       ...(note.trim() ? ["", note.trim()] : []),
       "",
-      "No agenda to prepare. Come as you are, and bring a pastor friend if you like.",
+      "Come as you are. Nothing to prepare, and no one is selling anything.",
       "Reply to this email if the time does not work and we will hear it.",
       "",
       "United Under God",
-      "https://www.unitedundergod.org/fellowship",
+      "https://www.unitedundergod.org/meetups",
     ].join("\n"),
   };
 }

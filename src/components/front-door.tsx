@@ -55,7 +55,7 @@ export function Doors({ className }: { className?: string }) {
         <h2 id="doors-heading" className="mt-3 text-3xl">
           Which of these are you?
         </h2>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {DOORS.map((door) => (
             <li key={door.id}>
               <CardLink to={door.to} onClick={() => uugChoice("door", door.id)} className={CARD}>
