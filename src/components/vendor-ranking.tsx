@@ -37,7 +37,7 @@ export function VettedBadge({ vetting, className }: { vetting: PublicVetting | u
       title={savingSentence(vetting)}
       data-vetted-badge=""
     >
-      Vetted · saves {Math.round(vetting.averageSaving * 100)}%
+      {vetting.compared ? `Vetted · saves ${Math.round(vetting.averageSaving * 100)}%` : "Vetted"}
     </span>
   );
 }

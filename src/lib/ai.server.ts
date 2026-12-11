@@ -77,6 +77,7 @@ export async function researchWithWebSearch(args: {
   const totals = { input: 0, output: 0, searches: 0 };
   const sources = new Map<string, ResearchSource>();
   let text = "";
+  let finished = false;
   // The whole request stays inside the platform's 300-second function limit.
   const deadline = Date.now() + 230_000;
   try {
@@ -112,10 +113,14 @@ export async function researchWithWebSearch(args: {
       if (message.stop_reason === "refusal") {
         throw new Error("The research helper declined this one. Research it by hand.");
       }
-      if (message.stop_reason !== "pause_turn") break;
+      if (message.stop_reason !== "pause_turn") {
+        finished = true;
+        break;
+      }
       messages.push({ role: "assistant", content: message.content });
       text = "";
     }
+    if (!finished) throw new Error("The research did not finish in time. Try again, or research it by hand.");
     await logCall(args.sql, { feature: args.feature, model, ...totals, ok: true, error: "" });
     return { ok: true, text, sources: [...sources.values()], model };
   } catch (err) {

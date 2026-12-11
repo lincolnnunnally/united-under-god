@@ -7,6 +7,7 @@ import { cleanPrice, createBid, publishAward } from "./source-store.ts";
 import { DEFAULT_TERM_MONTHS, isoDay, nextReference, termDates } from "./price-term.ts";
 import { defaultPriceContact, itemSpecs } from "./vendor-store.ts";
 import { needsCovenant } from "./vendor-terms.ts";
+import { reopenPriceCheck } from "./vendor-vetting.ts";
 
 /**
  * Open price calls (owner, 2026-12-02). One standing bid per catalog that any
@@ -389,6 +390,21 @@ export async function submitOpenCallPrices(
   const rows = [...lines];
   const column = (pick: (line: ReturnType<typeof cleanLine>) => string) => rows.map(([, line]) => pick(line));
   if (rows.length) {
+    // What a pricing spot-check was made on; a change sends that check back to staff.
+    const before = new Map(
+      (
+        await sql`
+          select item_id, unit_price, public_price, public_source from source_quote_lines where quote_id = ${quoteId}
+        `.catch((err: unknown) => {
+          const code = err && typeof err === "object" && "code" in err ? String(err.code) : "";
+          if (code !== "42703") throw err;
+          return [];
+        })
+      ).map((row) => [text(row.item_id), `${text(row.unit_price)}|${text(row.public_price)}|${text(row.public_source)}`]),
+    );
+    const changed = rows.some(
+      ([itemId, line]) => (before.get(itemId) ?? "||") !== `${line.unitPrice}|${line.publicPrice}|${line.publicSource}`,
+    );
     await sql`
       insert into source_quote_lines (id, quote_id, item_id, unit_price, notes, product, sku, unit, min_order)
       select t.id, ${quoteId}, t.item_id, t.unit_price, t.notes, t.product, t.sku, t.unit, t.min_order
@@ -415,6 +431,7 @@ export async function submitOpenCallPrices(
       const code = err && typeof err === "object" && "code" in err ? String(err.code) : "";
       if (code !== "42703") throw err;
     });
+    if (changed) await reopenPriceCheck(sql, vendorId);
   }
 
   const priced = [...lines.values()].filter((line) => line.unitPrice).length;

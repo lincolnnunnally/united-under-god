@@ -1,3 +1,6 @@
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
+import { privateAddress } from "@/lib/public-address";
 import type { Sql } from "@/lib/db";
 import { researchWithWebSearch } from "@/lib/ai.server";
 import { describeCategories, type VendorRow } from "@/lib/vendor-store";
@@ -38,12 +41,56 @@ export async function domainCreated(domain: string): Promise<string> {
   }
 }
 
+/**
+ * The vendor gave this address, so the server only asks public hosts on the
+ * normal web ports, and checks every redirect the same way before following it.
+ */
+async function publicUrl(raw: string): Promise<URL | null> {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  if (url.port && url.port !== "80" && url.port !== "443") return null;
+  if (url.username || url.password) return null;
+  try {
+    const host = url.hostname.replace(/^\[|\]$/g, "");
+    const addresses = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
+    if (!addresses.length || addresses.some((entry) => privateAddress(entry.address))) return null;
+  } catch {
+    return null;
+  }
+  return url;
+}
+
 async function websiteAnswers(website: string): Promise<{ status: number; error: string }> {
   if (!website) return { status: 0, error: "No website given." };
-  const url = /^https?:\/\//i.test(website) ? website : `https://${website}`;
+  let next = /^https?:\/\//i.test(website) ? website : `https://${website}`;
   try {
-    const response = await fetchWithTimeout(url, { headers: { "user-agent": "UnitedUnderGod-VendorCheck/1.0" } });
-    return { status: response.status, error: "" };
+    for (let hop = 0; hop < 5; hop += 1) {
+      const url = await publicUrl(next);
+      if (!url) return { status: 0, error: "Not a public web address." };
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+      try {
+        const response = await fetch(url, {
+          headers: { "user-agent": "UnitedUnderGod-VendorCheck/1.0" },
+          redirect: "manual",
+          signal: controller.signal,
+        });
+        const location = response.headers.get("location");
+        if (response.status >= 300 && response.status < 400 && location) {
+          next = new URL(location, url).toString();
+          continue;
+        }
+        return { status: response.status, error: "" };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    return { status: 0, error: "Too many redirects." };
   } catch (err) {
     return { status: 0, error: err instanceof Error && err.name === "AbortError" ? "Timed out." : "Did not answer." };
   }

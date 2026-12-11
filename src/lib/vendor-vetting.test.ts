@@ -171,7 +171,50 @@ test("public prices saved with open-call prices feed the grade; staff checks and
     await setVendorCheck(sql, { vendorId: id, key, state: "met", userId: "staff" });
   }
   await updateVendor(sql, id, { status: "approved" }, "staff");
+  // Before anything is published, the mark shows without a saving.
+  assert.deepEqual((await readVendorProfile(sql, id, { canViewFiles: false }))?.vetting, { vetted: true, averageSaving: 0, compared: 0 });
+  // Saving the same prices once approved publishes them; nothing changed, so the spot-check stands.
+  const unchanged = await submitOpenCallPrices(sql, id, {
+    categoryId: "office-supplies",
+    lines: [
+      { itemId: items[0]!.id, unitPrice: "45.00", publicPrice: "$52.00", publicSource: "https://hartwell.example/paper" },
+      { itemId: items[1]!.id, unitPrice: "9", publicPrice: "10" },
+      { itemId: items[2]!.id, unitPrice: "18", publicPrice: "20" },
+    ],
+    ...ATTESTED,
+  });
+  assert.equal(unchanged.published, 3);
   const profile = await readVendorProfile(sql, id, { canViewFiles: false });
   assert.equal(profile?.vetting.vetted, true);
   assert.ok((profile?.vetting.averageSaving ?? 0) >= PRICE_BAR);
+  // The saving churches see comes from published prices, not quotes still waiting.
+  const published = (await readVettingInputs(sql, [id])).published.get(id);
+  assert.equal(published?.verdict, "meets");
+
+  // Raising a public price after the spot-check sends the pricing check back to staff.
+  await submitOpenCallPrices(sql, id, {
+    categoryId: "office-supplies",
+    lines: [
+      { itemId: items[0]!.id, unitPrice: "45.00", publicPrice: "$520.00", publicSource: "https://hartwell.example/paper" },
+      { itemId: items[1]!.id, unitPrice: "9", publicPrice: "10" },
+      { itemId: items[2]!.id, unitPrice: "18", publicPrice: "20" },
+    ],
+    ...ATTESTED,
+  });
+  const reopened = vettingFor({ id, termsVersion: VENDOR_TERMS_VERSION }, await readVettingInputs(sql, [id]));
+  assert.equal(reopened.checks.find((check) => check.key === "pricing")!.state, "missing");
+  assert.notEqual(reopened.stage, "vetted");
+  assert.equal((await readVendorProfile(sql, id, { canViewFiles: false }))?.vetting.vetted, false);
+});
+
+test("a vetted vendor with nothing published shows the mark without a saving", () => {
+  const good = comparePrices([line("a", "9", "10"), line("b", "17", "20"), line("c", "4.50", "5")]);
+  const vetted = gradeVendor({
+    termsVersion: VENDOR_TERMS_VERSION,
+    stored: stored("identity", "reviews", "references", "insurance", "pricing"),
+    prices: good,
+    references: "",
+  });
+  assert.deepEqual(publicVetting(vetted), { vetted: true, averageSaving: 0, compared: 0 });
+  assert.equal(publicVetting(vetted, good).compared, 3);
 });

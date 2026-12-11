@@ -352,14 +352,27 @@ export function gradeVendor(args: {
 /** What a church sees: only a vetted vendor gets the mark and the saving. */
 export type PublicVetting = { vetted: boolean; averageSaving: number; compared: number };
 
-export function publicVetting(vetting: Vetting | undefined): PublicVetting {
+/**
+ * The saving churches are told is figured from published program prices only
+ * (the buying book a church can actually order from), never from prices still
+ * waiting for staff. Until published prices meet the bar, a vetted vendor shows
+ * the mark without a number.
+ */
+export function publicVetting(vetting: Vetting | undefined, published?: PriceComparison): PublicVetting {
   if (!vetting || vetting.stage !== "vetted") return { vetted: false, averageSaving: 0, compared: 0 };
-  return { vetted: true, averageSaving: vetting.prices.averageSaving, compared: vetting.prices.compared };
+  if (!published || published.verdict !== "meets") return { vetted: true, averageSaving: 0, compared: 0 };
+  return { vetted: true, averageSaving: published.averageSaving, compared: published.compared };
+}
+
+/** What churches see for one vendor, from loaded inputs. */
+export function publicVettingFor(vendor: { id: string; termsVersion: string }, inputs: VettingInputs): PublicVetting {
+  return publicVetting(vettingFor(vendor, inputs), inputs.published.get(vendor.id));
 }
 
 export function savingSentence(item: PublicVetting): string {
   if (!item.vetted) return "";
-  return `Vetted by United Under God. Program prices average ${pct(item.averageSaving)} below this vendor's own public prices, on ${item.compared} items checked.`;
+  if (!item.compared) return "Vetted by United Under God: identity, reviews, references and pricing checked.";
+  return `Vetted by United Under God. Published program prices average ${pct(item.averageSaving)} below this vendor's own public prices, on ${item.compared} items checked.`;
 }
 
 /** "example.com" from a website, for the domain-age lookup ('' when there is none). */
@@ -493,6 +506,8 @@ function cleanState(raw: string): CheckState {
 export type VettingInputs = {
   stored: Map<string, StoredCheck[]>;
   prices: Map<string, PriceComparison>;
+  /** Published, unexpired program prices against the same public prices (what churches are told). */
+  published: Map<string, PriceComparison>;
   references: Map<string, string>;
   research: Map<string, ResearchRow>;
   /** False until migrations/0023_vendor_vetting.sql is applied. */
@@ -528,6 +543,7 @@ export async function readVettingInputs(sql: Sql, ids?: string[]): Promise<Vetti
   const empty: VettingInputs = {
     stored: new Map(),
     prices: new Map(),
+    published: new Map(),
     references: new Map(),
     research: new Map(),
     ready: false,
@@ -544,6 +560,16 @@ export async function readVettingInputs(sql: Sql, ids?: string[]): Promise<Vetti
       join source_quotes q on q.id = l.quote_id
       join source_bid_items i on i.id = l.item_id
       where q.vendor_id <> '' and l.unit_price <> ''
+        and (${all} = 'all' or q.vendor_id = any(${only}::text[]))
+    `;
+    const book = await sql`
+      select q.vendor_id, b.title as description, b.unit_price, l.public_price, l.public_source,
+        coalesce(to_jsonb(b) ->> 'expires_on', '') as expires_on
+      from source_buying_book b
+      join source_awards a on a.id = b.award_id
+      join source_quote_lines l on l.quote_id = a.quote_id and l.item_id = a.item_id
+      join source_quotes q on q.id = a.quote_id
+      where q.vendor_id <> '' and b.unit_price <> ''
         and (${all} = 'all' or q.vendor_id = any(${only}::text[]))
     `;
     const refs = await sql`
@@ -583,6 +609,22 @@ export async function readVettingInputs(sql: Sql, ids?: string[]): Promise<Vetti
       byVendor.set(vendorId, list);
     }
     for (const [vendorId, list] of byVendor) out.prices.set(vendorId, comparePrices(list));
+    const today = new Date().toISOString().slice(0, 10);
+    const bookByVendor = new Map<string, { item: string; unitPrice: string; publicPrice: string; publicSource: string }[]>();
+    for (const row of book) {
+      const ends = text(row.expires_on);
+      if (ends && ends < today) continue;
+      const vendorId = text(row.vendor_id);
+      const list = bookByVendor.get(vendorId) ?? [];
+      list.push({
+        item: text(row.description),
+        unitPrice: text(row.unit_price),
+        publicPrice: text(row.public_price),
+        publicSource: text(row.public_source),
+      });
+      bookByVendor.set(vendorId, list);
+    }
+    for (const [vendorId, list] of bookByVendor) out.published.set(vendorId, comparePrices(list));
     for (const row of refs) out.references.set(text(row.id), text(row.vetting_references));
     for (const row of research) {
       out.research.set(text(row.vendor_id), {
@@ -632,6 +674,26 @@ export async function setVendorCheck(
       state = excluded.state, note = excluded.note, source_url = excluded.source_url,
       checked_by = excluded.checked_by, checked_at = excluded.checked_at
   `;
+}
+
+/**
+ * A vendor changed the prices a pricing spot-check was made on: the check goes
+ * back to staff. Returns true when a met check was reopened.
+ */
+export async function reopenPriceCheck(sql: Sql, vendorId: string): Promise<boolean> {
+  try {
+    const rows = await sql`
+      update source_vendor_checks set state = 'missing',
+        note = ${"Prices changed after the spot-check. Check the public prices again."},
+        checked_by = '', checked_at = now()
+      where vendor_id = ${vendorId} and check_key = 'pricing' and state = 'met'
+      returning vendor_id
+    `;
+    return rows.length > 0;
+  } catch (err) {
+    if (tableMissing(err)) return false;
+    throw err;
+  }
 }
 
 /** The vendor names its references in the portal. */

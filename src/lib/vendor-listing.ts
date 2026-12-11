@@ -13,7 +13,7 @@ import {
 } from "./vendor-rank.ts";
 import { listVendorFiles, type VendorFileRow } from "./vendor-files.ts";
 import { vendorReviewSummary, type PublicReview } from "./review-store.ts";
-import { publicVetting, readVettingInputs, vettingFor, type PublicVetting } from "./vendor-vetting.ts";
+import { publicVettingFor, readVettingInputs, type PublicVetting } from "./vendor-vetting.ts";
 
 /**
  * What a church sees of program vendors: each catalog's ranked list and each
@@ -199,7 +199,7 @@ export async function readCatalogVendors(
         covenant: acceptedCovenant(terms.get(row.id) ?? ""),
         reviewCount: (data.reviews.get(row.id) ?? []).length,
         reviewAverage: averageOverall(data, row.id),
-        vetting: publicVetting(vettingFor({ id: row.id, termsVersion: terms.get(row.id) ?? "" }, vettingInputs)),
+        vetting: publicVettingFor({ id: row.id, termsVersion: terms.get(row.id) ?? "" }, vettingInputs),
         files: files
           .filter((file) => file.vendorId === row.id && (!file.category || file.category === category.id))
           .map(publicFile),
@@ -275,7 +275,7 @@ export async function readVendorProfile(
     reviewCount: reviews.count,
     reviewAverage: reviews.average,
     reviews: reviews.published,
-    vetting: publicVetting(vettingFor({ id: vendorId, termsVersion: vendor.termsVersion }, vettingInputs)),
+    vetting: publicVettingFor({ id: vendorId, termsVersion: vendor.termsVersion }, vettingInputs),
     files: files.map(publicFile),
     filesVisible: options.canViewFiles,
   };
