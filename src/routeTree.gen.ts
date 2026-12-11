@@ -25,6 +25,7 @@ import { Route as GiveRouteImport } from './routes/give'
 import { Route as HappeningsRouteImport } from './routes/happenings'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MeetupsRouteImport } from './routes/meetups'
 import { Route as MissionRouteImport } from './routes/mission'
 import { Route as OrganizationsRouteImport } from './routes/organizations'
 import { Route as PantryRouteImport } from './routes/pantry'
@@ -182,6 +183,11 @@ const JoinRoute = JoinRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeetupsRoute = MeetupsRouteImport.update({
+  id: '/meetups',
+  path: '/meetups',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MissionRoute = MissionRouteImport.update({
@@ -594,6 +600,7 @@ export interface FileRoutesByFullPath {
   '/happenings': typeof HappeningsRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/meetups': typeof MeetupsRoute
   '/mission': typeof MissionRoute
   '/organizations': typeof OrganizationsRoute
   '/pantry': typeof PantryRoute
@@ -686,6 +693,7 @@ export interface FileRoutesByTo {
   '/happenings': typeof HappeningsRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/meetups': typeof MeetupsRoute
   '/mission': typeof MissionRoute
   '/organizations': typeof OrganizationsRoute
   '/pantry': typeof PantryRoute
@@ -783,6 +791,7 @@ export interface FileRoutesById {
   '/happenings': typeof HappeningsRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/meetups': typeof MeetupsRoute
   '/mission': typeof MissionRoute
   '/organizations': typeof OrganizationsRoute
   '/pantry': typeof PantryRoute
@@ -881,6 +890,7 @@ export interface FileRouteTypes {
     | '/happenings'
     | '/join'
     | '/login'
+    | '/meetups'
     | '/mission'
     | '/organizations'
     | '/pantry'
@@ -973,6 +983,7 @@ export interface FileRouteTypes {
     | '/happenings'
     | '/join'
     | '/login'
+    | '/meetups'
     | '/mission'
     | '/organizations'
     | '/pantry'
@@ -1069,6 +1080,7 @@ export interface FileRouteTypes {
     | '/happenings'
     | '/join'
     | '/login'
+    | '/meetups'
     | '/mission'
     | '/organizations'
     | '/pantry'
@@ -1166,6 +1178,7 @@ export interface RootRouteChildren {
   HappeningsRoute: typeof HappeningsRoute
   JoinRoute: typeof JoinRoute
   LoginRoute: typeof LoginRoute
+  MeetupsRoute: typeof MeetupsRoute
   MissionRoute: typeof MissionRoute
   OrganizationsRoute: typeof OrganizationsRoute
   PantryRoute: typeof PantryRoute
@@ -1321,6 +1334,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meetups': {
+      id: '/meetups'
+      path: '/meetups'
+      fullPath: '/meetups'
+      preLoaderRoute: typeof MeetupsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mission': {
@@ -2003,6 +2023,7 @@ const rootRouteChildren: RootRouteChildren = {
   HappeningsRoute: HappeningsRoute,
   JoinRoute: JoinRoute,
   LoginRoute: LoginRoute,
+  MeetupsRoute: MeetupsRoute,
   MissionRoute: MissionRoute,
   OrganizationsRoute: OrganizationsRoute,
   PantryRoute: PantryRoute,

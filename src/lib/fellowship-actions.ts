@@ -19,6 +19,8 @@ import { viewerMiddleware } from "@/lib/membership-actions";
 import { isMissingTable } from "@/lib/membership-store";
 
 const interestInput = z.object({
+  kind: z.string().max(40).optional().default(""),
+  about: z.string().max(1000).optional().default(""),
   name: z.string().max(400),
   church: z.string().max(400).optional().default(""),
   email: z.string().max(400).optional().default(""),
@@ -31,7 +33,7 @@ const interestInput = z.object({
   hp: z.string().optional().default(""),
 });
 
-/** Public: a pastor says "I'm in." Members and non-members alike. */
+/** Public: someone says "I'm in" to a meetup (a pastor on /fellowship, anyone on /meetups). */
 export const submitFellowshipInterest = createServerFn({ method: "POST" })
   .middleware([viewerMiddleware])
   .validator(interestInput)
@@ -49,7 +51,7 @@ export const submitFellowshipInterest = createServerFn({ method: "POST" })
             subject: notice.subject,
             text: notice.text,
             apiKey: process.env.RESEND_API_KEY,
-            logKind: "fellowship",
+            logKind: clean.kind === "pastor-coffee" ? "fellowship" : `meetup-${clean.kind}`,
             logLabel: "routes",
           }),
       });

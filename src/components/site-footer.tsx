@@ -65,6 +65,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link to="/meetups" className="text-muted hover:text-ink">
+                Meetups
+              </Link>
+            </li>
+            <li>
               <Link to="/fellowship" className="text-muted hover:text-ink">
                 Pastor fellowship
               </Link>
