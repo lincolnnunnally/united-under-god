@@ -250,6 +250,36 @@ function InquiryCard({
             <dd>{row.message}</dd>
           </div>
         ) : null}
+        {row.status === "spam" && !details.spamReasons ? (
+          <div className="sm:col-span-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onPatch({ status: "new" })}
+              className="min-h-11 rounded-md bg-forest px-3 text-sm font-medium text-paper"
+            >
+              Not spam: move to New and send the usual email
+            </button>
+          </div>
+        ) : null}
+        {details.spamReasons ? (
+          <div className="sm:col-span-2">
+            <dt className="font-medium text-ink">Held as spam</dt>
+            <dd>
+              {details.spamReasons}. No one was emailed.
+              {row.status === "spam" ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onPatch({ status: "new" })}
+                  className="mt-2 block min-h-11 rounded-md bg-forest px-3 text-sm font-medium text-paper"
+                >
+                  Not spam: move to New and send the usual email
+                </button>
+              ) : null}
+            </dd>
+          </div>
+        ) : null}
       </dl>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
