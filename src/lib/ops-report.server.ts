@@ -108,14 +108,14 @@ export async function readOpsStats(): Promise<OpsStats> {
       () =>
         sql<{ n: number }>`
           select count(*)::int as n from inquiries
-          where created_at > now() - interval '7 days'
+          where status <> 'spam' and created_at > now() - interval '7 days'
         `,
     ),
     count(
       () =>
         sql<{ n: number }>`
           select count(*)::int as n from inquiries
-          where created_at > now() - interval '14 days'
+          where status <> 'spam' and created_at > now() - interval '14 days'
             and created_at <= now() - interval '7 days'
         `,
     ),
@@ -123,7 +123,7 @@ export async function readOpsStats(): Promise<OpsStats> {
       () =>
         sql<{ n: number }>`
           select count(*)::int as n from inquiries
-          where created_at > now() - interval '30 days'
+          where status <> 'spam' and created_at > now() - interval '30 days'
         `,
     ),
     (async () => {

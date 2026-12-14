@@ -250,6 +250,14 @@ function InquiryCard({
             <dd>{row.message}</dd>
           </div>
         ) : null}
+        {details.spamReasons ? (
+          <div className="sm:col-span-2">
+            <dt className="font-medium text-ink">Held as spam</dt>
+            <dd>
+              {details.spamReasons}. No one was emailed. If this is a real person, set the status to New.
+            </dd>
+          </div>
+        ) : null}
       </dl>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">

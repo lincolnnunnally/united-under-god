@@ -32,6 +32,7 @@ export const INQUIRY_STATUSES = [
   { id: "scheduled", label: "Scheduled" },
   { id: "done", label: "Done — showed up" },
   { id: "no_show", label: "Did not show" },
+  { id: "spam", label: "Spam (no one emailed)" },
 ] as const;
 
 // Owner (2026-10-30): lincoln@unitedundergod.org is the admin; the Gmail
@@ -191,6 +192,7 @@ export function inquiryBody(row: {
     row.scheduled_for ? `Scheduled: ${row.scheduled_for}` : "",
     row.assigned_name ? `Assigned to: ${row.assigned_name}` : "",
     row.message ? `Notes: ${row.message}` : "",
+    details.spamReasons ? `Held as spam: ${details.spamReasons}` : "",
     "",
     `Open the desk: ${DESK_URL}`,
   ];
