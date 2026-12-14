@@ -17,6 +17,7 @@ import {
   type OpsStats,
 } from "@/lib/ops-report.server";
 import {
+  INQUIRY_UNREACHABLE,
   SUPER_EMAILS,
   coversKind,
   kindsFromSubmission,
@@ -258,7 +259,9 @@ export const submitInquiry = createServerFn({ method: "POST" })
           )
         `;
       } catch (err) {
-        console.error("[desk] spam inquiry not saved", err);
+        // Not saved and not emailed: let the sender try again rather than lose it.
+        console.error("[desk] held inquiry not saved", err);
+        return { ok: false as const, saved: false as const, emailed: false as const, error: INQUIRY_UNREACHABLE };
       }
       return { ok: true as const, id, saved: true, emailed: false };
     }

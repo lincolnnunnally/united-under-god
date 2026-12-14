@@ -34,3 +34,18 @@ test("a link in the name, or several links, is flagged", () => {
   assert.equal(screenSubmission({ name: "Best deals www.cheap.shop", message: "" }).spam, true);
   assert.equal(screenSubmission({ name: "Ann", message: "see https://a.example and https://b.example" }).spam, true);
 });
+
+test("links and lines our own pages add never count", () => {
+  const planner = [
+    "Church Room Planner answers: - Worship style: Traditional - Seats: 150 to 300",
+    "",
+    "Committee summary: https://www.unitedundergod.org/church-av/planner/summary?style=traditional&seats=150",
+    "",
+    "Sent from: Church sound page (https://www.unitedundergod.org/church-av/planner)",
+  ].join("\n");
+  assert.equal(screenSubmission({ name: "Pastor Ann", message: planner }).spam, false);
+  const preview = "Quick question about pickup.\n\nSent from: Give page (https://united-under-god-git-x.vercel.app/give)";
+  assert.equal(screenSubmission({ name: "Ann", message: preview }).spam, false);
+  const ad = "Long time no talk! have a look: https://tanthroughswim.store\n\nSent from: Volunteer page (https://www.unitedundergod.org/volunteer)";
+  assert.equal(screenSubmission({ name: "Dyan", message: ad }).spam, true);
+});

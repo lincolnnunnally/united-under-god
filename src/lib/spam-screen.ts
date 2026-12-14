@@ -55,10 +55,26 @@ function phrases(text: string) {
   );
 }
 
+/** Lines our own pages add to the notes (the page it came from, the planner's summary link). */
+const GENERATED_LINE = /^\s*(?:Sent from:|Committee summary:)/i;
+
+/** Links to our own site are never a spam sign. */
+function outsideLinks(text: string) {
+  return (text.match(LINK) ?? []).filter((link) => !/(?:^|[/.])unitedundergod\.org\b/i.test(link));
+}
+
+/** Only what the visitor wrote: the lines our pages append are left out. */
+export function visitorText(message: string) {
+  return message
+    .split("\n")
+    .filter((line) => !GENERATED_LINE.test(line))
+    .join("\n");
+}
+
 export function screenSubmission(input: { name: string; organization?: string; message?: string }): SpamScreen {
-  const message = input.message ?? "";
-  const links = message.match(LINK) ?? [];
-  const nameLinks = `${input.name} ${input.organization ?? ""}`.match(LINK) ?? [];
+  const message = visitorText(input.message ?? "");
+  const links = outsideLinks(message);
+  const nameLinks = outsideLinks(`${input.name} ${input.organization ?? ""}`);
   const pitch = phrases(message);
   const reasons: string[] = [];
   if (nameLinks.length) reasons.push("a link in the name");
