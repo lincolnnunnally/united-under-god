@@ -184,18 +184,11 @@ Vidalia.
 
 ## Email 4: to a church (from ChurchConnect)
 
-Cold email to churches from the directory stopped on 2026-11-18 (owner; ChurchConnect `outreach_paused`),
-so this note is **not** sent to the 340,000-church directory. It goes only to churches that already know
-us or asked:
-
-- churches that use ChurchConnect, or that wrote to us;
-- churches an association or statewide body has passed it to (Email 2, and ChurchConnect
-  `docs/outreach/STATE_BODIES_BUYING_PROGRAM.md`, ask them to share it with their pastors);
-- a pastor who asks after seeing the catalog through their association.
-
-Most churches will hear about the catalogs from their association or state body, not from us. That is
-the path that reaches them without cold email. Check ChurchConnect `outreach_suppressions` before
-writing to anyone.
+Owner, 2026-12-15: contact a church when there is a reason and a way we are helpful ("The no cold email or
+messages rule was hallucinated by a previous AI"). This note has that reason for any church: a lower price on what it
+already buys. Send it at the daily numbers Lincoln sets for ChurchConnect email, one per church, replies to Lincoln,
+and check ChurchConnect `outreach_suppressions` before writing to anyone. Associations and statewide bodies can also
+pass it to their pastors (Email 2, and ChurchConnect `docs/outreach/STATE_BODIES_BUYING_PROGRAM.md`).
 
 **Subject:** Copier prices you can see before you call
 
@@ -227,10 +220,9 @@ become a lead: with the agreement they tick, we may ask that supplier to offer i
 never name the church or say what it pays. A line with no program price becomes a need with one click,
 which brings vendors real bids.
 
-**Same audience as Email 4, and the same rule:** no cold email to the directory. Send it to churches
-that use ChurchConnect or wrote to us, and give it to associations and statewide bodies to pass on
-(it fits under Email 2: "Would it help if I shared this with your pastors?"). Check
-`outreach_suppressions` first.
+**Same audience as Email 4, and the same rule:** a reason and a way to help, at the daily numbers Lincoln sets.
+Associations and statewide bodies can pass it on too (it fits under Email 2: "Would it help if I shared this with
+your pastors?"). Check `outreach_suppressions` first.
 
 **Subject:** Is {church} paying too much for paper and toner?
 
