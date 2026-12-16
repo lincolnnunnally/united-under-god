@@ -148,7 +148,7 @@ export const INTENT_COPY: Record<
   },
   grocery: {
     title: "Donate unsold food",
-    lead: "For grocers, restaurants, and producers in Vidalia and Toombs County. Tell us what you can share. Pickup can be arranged.",
+    lead: "For grocers, restaurants, and producers. Tell us what you can share. Pickup can be arranged.",
     submit: "Set up food donation",
   },
   food: {

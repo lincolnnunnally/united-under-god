@@ -178,7 +178,7 @@ export function InvolvementForm({
             id={`${intent}-city`}
             name="city"
             autoComplete="address-level2"
-            placeholder="Vidalia, Toombs County…"
+            placeholder="Your city or county"
             defaultValue={defaultCity}
           />
         </Field>

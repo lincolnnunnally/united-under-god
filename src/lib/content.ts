@@ -2,7 +2,7 @@ export const NAV = [
   { to: "/", label: "The movement" },
   { to: "/resources", label: "Resources" },
   { to: "/mission", label: "Live on Mission" },
-  { to: "/pantry", label: "Vidalia pantry" },
+  { to: "/pantry", label: "Food pantries" },
   { to: "/organizations", label: "For organizations" },
   { to: "/membership", label: "Member churches" },
   { to: "/bible", label: "Bible" },
@@ -73,7 +73,7 @@ export const GIVE_WAYS = [
   {
     id: "money" as const,
     title: "Money",
-    body: "Gifts fund the Vidalia pantry, the tools churches use, and the work of keeping this movement honest and moving. A little, given together, feeds people this week.",
+    body: "Gifts fund food pantries, the tools churches use, and the work of keeping this movement honest and moving. A little, given together, feeds people this week.",
   },
   {
     id: "goods" as const,
@@ -241,8 +241,8 @@ export const APPS: {
       slug: "plenty",
       name: "Plenty",
       href: "https://plenty.unitedundergod.org",
-      who: "Neighbors in Vidalia who need groceries, and the people who help.",
-      blurb: "The Vidalia food pantry. Get food, volunteer a shift, or give. Grocers schedule food pickups here.",
+      who: "Food pantries, the neighbors they serve, and the people who help.",
+      blurb: "The food pantry app. Get food, volunteer a shift, or give. Pantries run check-in, inventory, and volunteers. Grocers schedule food pickups here.",
     },
     {
       slug: "pastors-circle",
@@ -256,7 +256,7 @@ export const APPS: {
       name: "Outreach",
       href: "https://live-on-mission.com/outreach",
       who: "Churches that want to meet the neighbors around their building.",
-      blurb: "A Neighbor Gift Drop, a Block Party, or the Vidalia Serve Day. Send a request and we plan it with you.",
+      blurb: "A Neighbor Gift Drop, a Block Party, or a Serve Day. Send a request and we plan it with you.",
     },
     {
       slug: "church-sound-video",
@@ -466,7 +466,7 @@ export const DONOR_PATHS: {
 
 export const HAPPENINGS = [
   {
-    title: "Help open the Vidalia food pantry",
+    title: "Help open a food pantry",
     when: "Saturdays",
     need: "Packers, shelf-builders, and anyone with a truck",
     desk: "ChurchConnect",

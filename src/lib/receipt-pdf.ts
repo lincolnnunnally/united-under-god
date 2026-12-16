@@ -187,7 +187,7 @@ export async function receiptPdf(gift: Gift, issuedAt: Date = new Date()): Promi
   const statement = [
     `${LEGAL_NAME} is a tax-exempt organization under section 501(c)(3) of the Internal Revenue Code. EIN ${EIN}.`,
     "No goods or services were provided in exchange for this contribution.",
-    "Thank you. Your gift goes into the work: tools churches use, meals in Vidalia, and people on mission.",
+    "Thank you. Your gift goes into the work: tools churches use, meals through food pantries, and people on mission.",
   ];
   for (const paragraph of statement) {
     for (const line of wrap(paragraph, regular, 11, width)) {

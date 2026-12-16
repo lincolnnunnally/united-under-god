@@ -111,7 +111,7 @@ export function receiptEmail(gift: Gift) {
       "",
       `${LEGAL_NAME} is a 501(c)(3) nonprofit. No goods or services were provided in exchange for this contribution.`,
       "",
-      "Your gift goes into the work: tools churches use, meals in Vidalia, and people on mission.",
+      "Your gift goes into the work: tools churches use, meals through food pantries, and people on mission.",
       "",
       "Questions about your gift? Reply to this email.",
       "",
