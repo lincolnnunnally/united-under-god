@@ -10,6 +10,7 @@ export const DESK_KINDS = [
   { id: "mission", label: "Live on Mission" },
   { id: "av", label: "Church sound & video" },
   { id: "member", label: "Member churches" },
+  { id: "contact", label: "Contact us" },
 ] as const;
 
 export type DeskKind = (typeof DESK_KINDS)[number]["id"];
@@ -106,6 +107,7 @@ export function kindsFromSubmission(intent: string, categories: string): DeskKin
   if (intent === "mission") return ["mission"];
   if (intent === "av") return ["av"];
   if (intent === "member" || intent === "website") return ["member"];
+  if (intent === "contact") return ["contact"];
   return ["time"];
 }
 
@@ -219,6 +221,11 @@ export type InquiryNoticeRow = {
  * Goods pickups are accepted on this site (`/give` → goods). Food pickup
  * scheduling belongs to Plenty, so a food donor record is not an arrival.
  */
+/** A message from the Contact us page. Always reaches the owner inbox. */
+export function isContactMessage(kind: string) {
+  return kind === "contact";
+}
+
 export function isArrivalRequest(kind: string) {
   return kind.startsWith("goods-");
 }
@@ -287,6 +294,8 @@ export function buildInquiryNotice(args: {
   for (const email of args.extra ?? []) to.push(email);
   // OWNER_EMAIL is the literal lincoln@unitedundergod.org. Not an env var.
   if (isArrivalRequest(args.inquiry.kind)) to.push(OWNER_EMAIL);
+  // Owner (2026-12-16): Contact us messages go to lincoln@unitedundergod.org.
+  if (isContactMessage(args.inquiry.kind)) to.push(OWNER_EMAIL);
   const unique = [
     ...new Set(to.map((email) => email.trim().toLowerCase()).filter(Boolean)),
   ];

@@ -17,6 +17,7 @@ import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as AvlRouteRouteImport } from './routes/avl/route'
 import { Route as BibleRouteRouteImport } from './routes/bible/route'
 import { Route as BuyingRouteRouteImport } from './routes/buying/route'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DoctrineRouteImport } from './routes/doctrine'
 import { Route as DonateRouteImport } from './routes/donate'
 import { Route as FellowshipRouteImport } from './routes/fellowship'
@@ -143,6 +144,11 @@ const BibleRouteRoute = BibleRouteRouteImport.update({
 const BuyingRouteRoute = BuyingRouteRouteImport.update({
   id: '/buying',
   path: '/buying',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DoctrineRoute = DoctrineRouteImport.update({
@@ -592,6 +598,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/apps': typeof AppsRoute
   '/assessment': typeof AssessmentRoute
+  '/contact': typeof ContactRoute
   '/doctrine': typeof DoctrineRoute
   '/donate': typeof DonateRoute
   '/fellowship': typeof FellowshipRoute
@@ -685,6 +692,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/apps': typeof AppsRoute
   '/assessment': typeof AssessmentRoute
+  '/contact': typeof ContactRoute
   '/doctrine': typeof DoctrineRoute
   '/donate': typeof DonateRoute
   '/fellowship': typeof FellowshipRoute
@@ -783,6 +791,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/apps': typeof AppsRoute
   '/assessment': typeof AssessmentRoute
+  '/contact': typeof ContactRoute
   '/doctrine': typeof DoctrineRoute
   '/donate': typeof DonateRoute
   '/fellowship': typeof FellowshipRoute
@@ -882,6 +891,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/apps'
     | '/assessment'
+    | '/contact'
     | '/doctrine'
     | '/donate'
     | '/fellowship'
@@ -975,6 +985,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/apps'
     | '/assessment'
+    | '/contact'
     | '/doctrine'
     | '/donate'
     | '/fellowship'
@@ -1072,6 +1083,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/apps'
     | '/assessment'
+    | '/contact'
     | '/doctrine'
     | '/donate'
     | '/fellowship'
@@ -1170,6 +1182,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AppsRoute: typeof AppsRoute
   AssessmentRoute: typeof AssessmentRoute
+  ContactRoute: typeof ContactRoute
   DoctrineRoute: typeof DoctrineRoute
   DonateRoute: typeof DonateRoute
   FellowshipRoute: typeof FellowshipRoute
@@ -1278,6 +1291,13 @@ declare module '@tanstack/react-router' {
       path: '/buying'
       fullPath: '/buying'
       preLoaderRoute: typeof BuyingRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/doctrine': {
@@ -2015,6 +2035,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AppsRoute: AppsRoute,
   AssessmentRoute: AssessmentRoute,
+  ContactRoute: ContactRoute,
   DoctrineRoute: DoctrineRoute,
   DonateRoute: DonateRoute,
   FellowshipRoute: FellowshipRoute,
