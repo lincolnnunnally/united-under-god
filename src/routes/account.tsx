@@ -302,7 +302,7 @@ function AccountPage() {
         <aside className="mt-12 rounded-xl border border-rule bg-cream p-6">
           <h2 className="font-display text-xl">Food pantry neighbors</h2>
           <p className="mt-2 text-sm text-muted">
-            If you need groceries, donate food, or volunteer at the Vidalia
+            If you need groceries, donate food, or volunteer at a food
             pantry, that account lives on Plenty — not on this site.
           </p>
           <p className="mt-4">

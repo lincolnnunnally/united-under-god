@@ -1,5 +1,6 @@
 import type { Sql } from "./db.ts";
 import { safePortalNext } from "./portal-next.ts";
+import { assertTakingVendors } from "./catalog-slots.ts";
 import { getSpendCategory, isLicensed } from "./church-spend.ts";
 import {
   TOKEN_SHAPE,
@@ -266,6 +267,8 @@ export async function saveProfile(
   if (categories.length === 0) throw new Error("Pick at least one category you serve.");
   const approved = [...list(current.categories)].sort();
   const changed = categories.join("|") !== approved.join("|");
+  // A catalog closed to new vendors (owner, 2026-12-04) cannot be asked for.
+  if (changed) await assertTakingVendors(sql, approved, categories);
   await sql`
     update source_vendors set
       description = ${description}, traits = ${JSON.stringify(traits)}::jsonb,

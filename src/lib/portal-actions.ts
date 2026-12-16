@@ -26,6 +26,7 @@ import {
   submitUpdatedPrices,
   type VendorPriceRow,
 } from "@/lib/price-program";
+import { readVettingInputs, saveReferences, vettingFor, type Vetting } from "@/lib/vendor-vetting";
 
 /**
  * The vendor portal's server functions. Signing in is public; everything else
@@ -81,6 +82,8 @@ export type PortalRead =
       prices: VendorPriceRow[];
       /** The default price contact, prefilled on quotes. */
       priceContact: PriceContact;
+      /** This vendor's vetting checklist (null before 0023). */
+      vetting: Vetting | null;
     };
 
 /** Before 0012 there are no program prices to show: an empty list, not an error. */
@@ -94,13 +97,21 @@ async function pricesFor(sql: Awaited<ReturnType<typeof portalSql>>, vendorId: s
   }
 }
 
+/** Staff notes and source links stay on the desk; the vendor sees status and next steps. */
+function forVendor(vetting: Vetting): Vetting {
+  return { ...vetting, checks: vetting.checks.map((check) => ({ ...check, note: "", sourceUrl: "" })) };
+}
+
 async function readAll(vendorId: string): Promise<PortalRead> {
   const sql = await portalSql();
+  const view = await readPortal(sql, vendorId);
+  const inputs = await readVettingInputs(sql, [vendorId]);
   return {
     state: "ok",
-    view: await readPortal(sql, vendorId),
+    view,
     files: await listOwnFiles(sql, vendorId),
     ...(await pricesFor(sql, vendorId)),
+    vetting: inputs.ready ? forVendor(vettingFor({ id: vendorId, termsVersion: view.vendor.termsVersion }, inputs)) : null,
   };
 }
 
@@ -309,4 +320,11 @@ export const submitPortalPriceUpdateFn = createServerFn({ method: "POST" })
     portalWrite(async (vendorId) =>
       submitUpdatedPrices(await portalSql(), vendorId, { ...data, ip: await callerIp() }),
     ),
+  );
+
+/** The vendor names two church or nonprofit references for vetting. */
+export const savePortalReferencesFn = createServerFn({ method: "POST" })
+  .validator(z.object({ references: z.string().max(2000) }))
+  .handler(async ({ data }) =>
+    portalWrite(async (vendorId) => saveReferences(await portalSql(), vendorId, data.references)),
   );

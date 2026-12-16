@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/admin/fellowship")({
   component: FellowshipDeskPage,
   head: () => ({
-    meta: [{ title: "Pastor fellowship — Desk" }],
+    meta: [{ title: "Meetups — Desk" }],
   }),
 });
 
@@ -33,11 +33,12 @@ function FellowshipDeskPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl">Pastor fellowship</h1>
+      <h1 className="font-display text-3xl">Meetups and pastor fellowship</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Pastors who want a weekly coffee, grouped by area (ZIP3, or city and state). When an area
-        reaches {desk?.threshold ?? 5} pastors you get one email. Pick a place and a time, mark the
-        group started, then email them.
+        People who said they are in, grouped by meetup and area (ZIP3, or city and state). Pastor coffee
+        areas show the area alone; other meetups show their name after it. When a group reaches{" "}
+        {desk?.threshold ?? 2} people you get one email. Pick a place and a time, mark the group started,
+        then email them.
       </p>
       {error ? (
         <p className="mt-6 text-sm text-ink" role="alert">
@@ -148,6 +149,7 @@ function AreaCard({
                   {[p.email, p.phone].filter(Boolean).join(" · ")} · prefers{" "}
                   {p.preferredDay || "any day"}, {p.preferredTime || "any time"}
                 </div>
+                {p.about ? <div className="mt-1 text-ink">Enjoys: {p.about}</div> : null}
               </li>
             ))}
           </ul>

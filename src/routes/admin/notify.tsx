@@ -139,7 +139,7 @@ function RouteForm({ onSaved }: { onSaved: () => void }) {
           <Input
             id="route-label"
             name="label"
-            placeholder="Vidalia clothing store"
+            placeholder="Local clothing store"
           />
         </div>
         <div className="grid gap-1.5 sm:col-span-2">

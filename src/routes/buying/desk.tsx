@@ -30,8 +30,10 @@ import {
 import { VendorsSection, InvitePanel } from "@/components/source-vendors";
 import { CasesSection } from "@/components/source-cases";
 import { NeedsSection } from "@/components/source-needs";
+import { PriceChecksSection } from "@/components/source-price-checks";
 import { ProgramSection } from "@/components/source-program";
 import { PriceSection } from "@/components/source-prices";
+import { CatalogSlotsSection } from "@/components/source-catalog-slots";
 import { PriceContactFields } from "@/components/price-contact-fields";
 import { EMPTY_PRICE_CONTACT, attestationText, describePriceContact, type PriceContact } from "@/lib/price-contact";
 import { TERM_CHOICES, longDate } from "@/lib/price-term";
@@ -136,7 +138,11 @@ function SourceDesk() {
 
       {desk ? <NeedsSection bids={desk.bids} onBidsChanged={() => apply()} /> : null}
 
+      {desk ? <PriceChecksSection bids={desk.bids} /> : null}
+
       {desk ? <VendorsSection desk={desk} onRun={run} /> : null}
+
+      {desk ? <CatalogSlotsSection /> : null}
 
       {desk ? <CasesSection desk={desk} onRun={run} /> : null}
 

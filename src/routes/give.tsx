@@ -14,7 +14,7 @@ export const Route = createFileRoute("/give")({
   head: () =>
     pageHead({
       title: "Give time, money, or goods | United Under God (501(c)(3))",
-      description: "Give time, money, or goods to United Under God, Inc., a 501(c)(3) nonprofit (EIN 81-3554390). Gifts fund the Vidalia pantry, church tools, and people on mission.",
+      description: "Give time, money, or goods to United Under God, Inc., a 501(c)(3) nonprofit (EIN 81-3554390). Gifts fund food pantries, church tools, and people on mission.",
       path: "/give",
     }),
 });
@@ -104,7 +104,7 @@ function GivePage() {
             action.
           </h1>
           <p className="mt-5 max-w-2xl text-paper/85">
-            What you give feeds families in Vidalia, keeps helpful tools within
+            What you give feeds families, keeps helpful tools within
             reach of small churches, and helps ordinary people find ways to
             serve their neighbors.
           </p>

@@ -9,8 +9,8 @@ export const Route = createFileRoute("/happenings")({
   component: HappeningsPage,
   head: () =>
     pageHead({
-      title: "Ways to serve and events near Vidalia | United Under God",
-      description: "What is happening now: ways to serve, events, and where to go for food help, donated goods, church events, and volunteering in Vidalia, Georgia and beyond.",
+      title: "Ways to serve and events | United Under God",
+      description: "What is happening now: ways to serve, events, and where to go for food help, donated goods, church events, and volunteering.",
       path: "/happenings",
     }),
 });

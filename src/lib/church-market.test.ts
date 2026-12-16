@@ -93,7 +93,7 @@ test("the service-area picker sums the picked states", () => {
 test("program numbers come from the spend list", () => {
   const program = programNumbers();
   assert.equal(program.catalogs, SPEND_CATEGORIES.length);
-  assert.equal(program.catalogs, 30);
+  assert.equal(program.catalogs, 31);
   assert.equal(
     program.items,
     SPEND_CATEGORIES.reduce((sum, category) => sum + allItems(category).length, 0),

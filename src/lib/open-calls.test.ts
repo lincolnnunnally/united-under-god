@@ -54,7 +54,7 @@ async function anyVendor(sql: Sql) {
 
 test("every catalog with something to price has a call; licensed-only insurance goes by introduction", () => {
   const ids = openCallCategories().map((category) => category.id);
-  assert.equal(ids.length, 29);
+  assert.equal(ids.length, 30);
   assert.ok(!ids.includes("insurance"));
   assert.ok(ids.includes("office-supplies"));
   const office = getSpendCategory("office-supplies")!;
@@ -218,4 +218,36 @@ test("an approved vendor still on older terms waits; accepting the current terms
   await acceptTermsInPortal(sql, id, { agreed: true, termsVersion: VENDOR_TERMS_VERSION, ip: "" });
   assert.equal(await publishVendorOpenCalls(sql, id), 1, "what the portal's accept-terms action now calls");
   assert.equal((await listBook(sql))[0]!.unitPrice, "42.50");
+});
+
+test("openCallPricesNotice: a pending vendor's save points the owner to the desk", async () => {
+  const { openCallPricesNotice } = await import("./open-calls.ts");
+  const view = { company: "Acme Office", categoryId: "printing-copiers", categoryName: "Printing, copiers, and signage" };
+  const contact = { name: "Ann", title: "VP Sales", email: "ann@example.com", phone: "912-555-0100" };
+  const waiting = openCallPricesNotice(view, { priced: 3, published: 0, waiting: true }, contact, 1);
+  assert.equal(waiting.subject, "Prices to review: Acme Office, printing, copiers, and signage");
+  assert.match(waiting.text, /saved 3 prices/);
+  assert.match(waiting.text, /1 of them are items they added/);
+  assert.match(waiting.text, /buying\/desk/);
+  assert.match(waiting.text, /Ann · VP Sales · ann@example.com · 912-555-0100/);
+  const listed = openCallPricesNotice(view, { priced: 1, published: 1, waiting: false }, contact);
+  assert.equal(listed.subject, "Prices listed: Acme Office, printing, copiers, and signage");
+  assert.match(listed.text, /1 is listed now/);
+  assert.match(listed.text, /buying\/printing-copiers/);
+  assert.doesNotMatch(listed.text, /desk/);
+});
+
+test("a standing call follows the catalog: new items appear, dropped ones are hidden, in catalog order", async () => {
+  const sql = await freshProgramDb();
+  const id = await vendor(sql, "Acme Copiers", "acme@example.com");
+  const bidId = await ensureOpenCall(sql, "printing-copiers");
+  // As if the call had been opened before the catalog changed: one item gone, one old item still there.
+  await sql`delete from source_bid_items where bid_id = ${bidId} and catalog_item = 'copier-install'`;
+  await sql`insert into source_bid_items (id, bid_id, description, quantity, unit, catalog_item, sort_order, added_by_vendor)
+    values ('old-sign', ${bidId}, 'Outdoor monument or marquee sign', '1', 'per project', 'outdoor-sign', 99, '')`;
+  const view = await readOpenCall(sql, "printing-copiers", id);
+  const names = view.items.map((item) => item.name);
+  assert.ok(names.includes("Delivery, installation, network setup, and training"));
+  assert.ok(!names.includes("Outdoor monument or marquee sign"));
+  assert.deepEqual(names, callItems(getSpendCategory("printing-copiers")!).map((item) => item.name));
 });

@@ -65,6 +65,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link to="/meetups" className="text-muted hover:text-ink">
+                Meetups
+              </Link>
+            </li>
+            <li>
               <Link to="/fellowship" className="text-muted hover:text-ink">
                 Pastor fellowship
               </Link>
@@ -89,15 +94,20 @@ export function SiteFooter() {
                 What’s on
               </Link>
             </li>
+            <li>
+              <Link to="/contact" className="text-muted hover:text-ink">
+                Contact us
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
           <p className="text-xs font-semibold tracking-[0.16em] text-subtle uppercase">
-            Vidalia & beyond
+            How we help
           </p>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            Based in Vidalia, Georgia, serving churches and neighbors across
-            the region. Food help through Plenty, donated goods through
+            Serving churches and neighbors wherever they are. Food help
+            through Plenty, donated goods through
             Operate, church tools through ChurchConnect, and websites through
             EasyPeazy.
           </p>
@@ -144,6 +154,10 @@ export function SiteFooter() {
           {" · "}
           <Link to="/terms" className="underline-offset-4 hover:underline">
             Terms
+          </Link>
+          {" · "}
+          <Link to="/contact" className="underline-offset-4 hover:underline">
+            Contact
           </Link>
           {" · "}
           <Link to="/admin" className="underline-offset-4 hover:underline">

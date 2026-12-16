@@ -143,3 +143,17 @@ test("storage: chunks, count limit, only ready files from listed vendors are ser
   assert.equal(await readServableFile(sql, listed[0]!.id), null);
   assert.equal(await readServableFile(sql, "not-a-uuid"), null);
 });
+
+test("vendorFileNotice: an uploaded price list is a reference; the owner gets a link to the file", async () => {
+  const { vendorFileNotice } = await import("./vendor-files.ts");
+  const file = { id: "1b2c", kind: "price_sheet" as const, title: "2027 list", filename: "list.pdf", size: 2 * 1024 * 1024, category: "" };
+  const notice = vendorFileNotice({ company: "Acme Office", status: "pending" }, file);
+  assert.equal(notice.subject, "Price sheet uploaded: Acme Office");
+  assert.match(notice.text, /api\/vendor-files\/1b2c/);
+  assert.match(notice.text, /reference on their page only/);
+  assert.doesNotMatch(notice.text, /enter these prices/);
+  assert.match(notice.text, /pending; approve it/);
+  const brochure = vendorFileNotice({ company: "Acme Office", status: "approved" }, { ...file, kind: "brochure" });
+  assert.equal(brochure.subject, "Brochure uploaded: Acme Office");
+  assert.doesNotMatch(brochure.text, /approve it/);
+});

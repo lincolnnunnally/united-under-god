@@ -22,6 +22,8 @@ import {
 } from "@/lib/church-spend";
 import { listCatalogBookForViewer, type ViewerBookEntry } from "@/lib/membership-actions";
 import { readCatalogVendorsFn } from "@/lib/public-vendor-actions";
+import { catalogControlsFn } from "@/lib/catalog-slot-actions";
+import { controlFor, describeStates, shownTo, supplierIn } from "@/lib/catalog-slots";
 import { openCallCategories } from "@/lib/open-call-catalog";
 import { US_STATES } from "@/lib/vendor-store";
 import { absoluteUrl, pageHead, serviceJsonLd } from "@/lib/seo";
@@ -35,11 +37,12 @@ export const Route = createFileRoute("/buying/$category")({
     // Prices, vendors, and products are public (owner, 2026-12-02). How to
     // order (program reference, price contact, vendor email, files) comes back
     // only for a signed-in account; the server has already removed it otherwise.
-    const [read, vendors] = await Promise.all([
+    const [read, vendors, controls] = await Promise.all([
       listCatalogBookForViewer(),
       readCatalogVendorsFn({ data: { categoryId: category.id } }),
+      catalogControlsFn({ data: { categoryId: category.id } }),
     ]);
-    return { categoryId: category.id, ...read, vendors };
+    return { categoryId: category.id, ...read, vendors, control: controlFor(controls, category.id) };
   },
   component: CategoryPage,
   head: ({ loaderData }) => {
@@ -87,7 +90,7 @@ const STATUS_TEXT: Record<CatalogItemView["status"], string> = {
 };
 
 function CategoryPage() {
-  const { categoryId, entries, bidding, unavailable, member, vendors } = Route.useLoaderData();
+  const { categoryId, entries, bidding, unavailable, member, vendors, control } = Route.useLoaderData();
   const category = getSpendCategory(categoryId) as SpendCategory;
   const view = catalogView(category, entries, bidding);
   const mix = modelMix(allItems(category));
@@ -96,14 +99,11 @@ function CategoryPage() {
   const referralOnly = view.sections.every((section) => section.requires?.kind === "licensed");
   const takesPrices = openCallCategories().some((row) => row.id === category.id);
   // "Where are you?" (owner, 2026-12-02): show only vendors that serve the buyer's state.
+  // In a program supplier's states, only that supplier (owner, 2026-12-04).
   const [where, setWhere] = useState("");
   const area = new Map(vendors.vendors.map((vendor) => [vendor.id, vendor]));
-  const serves = (vendorId: string) => {
-    if (!where) return true;
-    const vendor = area.get(vendorId);
-    if (!vendor) return true;
-    return Boolean(vendor.nationwide) || (vendor.states ?? []).includes(where);
-  };
+  const serves = (vendorId: string) => shownTo(control, area.get(vendorId), vendorId, where);
+  const supplier = supplierIn(control, where);
 
   return (
     <SiteShell>
@@ -196,6 +196,19 @@ function CategoryPage() {
             </select>
           </label>
         </div>
+        {supplier ? (
+          <p className="mt-4 max-w-2xl rounded-xl bg-paper p-4 text-sm text-ink shadow-[var(--shadow-border)]" data-program-supplier="">
+            In {describeStates([where])}, {supplier.company} is the program supplier for{" "}
+            {category.name.toLowerCase()}. These are its prices.
+          </p>
+        ) : !where && control.suppliers.length ? (
+          <p className="mt-4 max-w-2xl text-sm text-muted" data-program-supplier="">
+            {control.suppliers
+              .map((row) => `${row.company} is the program supplier in ${describeStates(row.states)}`)
+              .join(". ")}
+            . Pick your state to see who serves you.
+          </p>
+        ) : null}
         <div className="mt-10 grid gap-12">
           {view.sections.map(({ sub, requires, items }) => (
             <div key={sub.id}>
@@ -237,7 +250,13 @@ function CategoryPage() {
         )}
       </section>
 
-      <CatalogVendors categoryId={category.id} categoryName={category.name} read={vendors} serves={serves} />
+      <CatalogVendors
+        categoryId={category.id}
+        categoryName={category.name}
+        read={vendors}
+        serves={serves}
+        suppliers={control.suppliers}
+      />
 
       <section className="border-t border-rule">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-2 md:px-8 md:py-20">

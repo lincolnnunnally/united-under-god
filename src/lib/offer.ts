@@ -13,7 +13,7 @@ import { MEMBER_PRICE_LABEL, MEMBERSHIP_FREE } from "./membership.ts";
 export const SANCTUARY_AVL_URL = "https://sanctuaryavl.unitedundergod.org/";
 
 export type Door = {
-  id: "church" | "organization" | "vendor" | "helper";
+  id: "church" | "organization" | "vendor" | "helper" | "meetups";
   who: string;
   promise: string;
   to: string;
@@ -49,6 +49,13 @@ export const DOORS: readonly Door[] = [
     promise: "Serve a neighbor this week, or give your time, money, or goods.",
     to: "/mission",
     cta: "Find a way to help",
+  },
+  {
+    id: "meetups",
+    who: "Someone looking for friends",
+    promise: "Meet people near you over coffee, a serve day, or one-on-one, and find where you belong.",
+    to: "/meetups",
+    cta: "Find a meetup",
   },
 ] as const;
 

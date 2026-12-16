@@ -5,6 +5,8 @@ import {
   OWNER_EMAIL,
   buildInquiryNotice,
   isArrivalRequest,
+  isContactMessage,
+  kindsFromSubmission,
   type InquiryNoticeRow,
 } from "./desk.ts";
 import {
@@ -193,5 +195,23 @@ describe("desk mail fail-safe", () => {
       attempted: 1,
     }));
     assert.deepEqual(result, { sent: 0, attempted: 1 });
+  });
+});
+
+describe("contact us messages", () => {
+  it("maps the contact intent to its own kind", () => {
+    assert.deepEqual(kindsFromSubmission("contact", ""), ["contact"]);
+  });
+
+  it("always emails the owner, once, with the usual subject", () => {
+    const notice = buildInquiryNotice({
+      inquiry: row({ kind: "contact", kinds: "contact", address: "", details: "{}" }),
+      routes: [{ email: OWNER_EMAIL, kinds: "all", role: "always" }],
+      staff: [],
+    });
+    assert.equal(isContactMessage("contact"), true);
+    assert.deepEqual(notice.to, ["lincoln@unitedundergod.org"]);
+    assert.equal(notice.subject, "United Under God — Contact us from Ada Pastor");
+    assert.match(notice.text, /Two couches, second floor/);
   });
 });

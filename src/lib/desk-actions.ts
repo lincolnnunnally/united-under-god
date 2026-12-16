@@ -7,6 +7,7 @@ import { sendHardcodedOwnerEmail } from "@/lib/desk-mail";
 import { sendAvConfirmation } from "@/lib/church-av-confirm";
 import { sendDeskEmails } from "@/lib/desk-mail.server";
 import { notifySavedInquiry, settleInquirySubmit } from "@/lib/desk-submit";
+import { screenSubmission } from "@/lib/spam-screen";
 import {
   DASHBOARD_ORIGIN,
   PUBLIC_URL,
@@ -16,6 +17,7 @@ import {
   type OpsStats,
 } from "@/lib/ops-report.server";
 import {
+  INQUIRY_UNREACHABLE,
   SUPER_EMAILS,
   coversKind,
   kindsFromSubmission,
@@ -240,6 +242,29 @@ export const submitInquiry = createServerFn({ method: "POST" })
       assigned_name: null,
       assigned_email: null,
     };
+    // Looks like spam: keep it on the desk under Spam, email no one (spam-screen.ts).
+    const screen = screenSubmission({ name, organization: data.organization, message: data.message });
+    if (screen.spam) {
+      try {
+        const sql = await getSql();
+        await sql`
+          insert into inquiries (
+            id, kind, kinds, name, email, phone, organization, city, address, message, details, status
+          ) values (
+            ${id}, ${kind}, ${kinds.join(", ")}, ${name}, ${email}, ${(data.phone ?? "").trim()},
+            ${(data.organization ?? "").trim()}, ${(data.city ?? "").trim()}, ${(data.address ?? "").trim()},
+            ${(data.message ?? "").trim()},
+            ${JSON.stringify({ ...JSON.parse(details), spamReasons: screen.reasons.join("; ") })},
+            ${"spam"}
+          )
+        `;
+      } catch (err) {
+        // Not saved and not emailed: let the sender try again rather than lose it.
+        console.error("[desk] held inquiry not saved", err);
+        return { ok: false as const, saved: false as const, emailed: false as const, error: INQUIRY_UNREACHABLE };
+      }
+      return { ok: true as const, id, saved: true, emailed: false };
+    }
     const settled = await settleInquirySubmit({
       inquiry: { ...inquiry, assigned_name: inquiry.assigned_name ?? undefined },
       write: async () => {
@@ -355,6 +380,8 @@ export const listInquiries = createServerFn({ method: "GET" })
           return false;
         }
         if (data.status && data.status !== "all" && row.status !== data.status) return false;
+        // Held spam shows only under its own filter, never in the everyday inbox.
+        if ((!data.status || data.status === "all") && row.status === "spam") return false;
         if (me.isSuper || me.staff?.role === "super" || me.staff?.role === "manager") return true;
         if (me.staff?.pickup && row.assigned_to === me.staff.id) return true;
         if (me.staff && coversKind(me.staff.kinds, row.kind)) return true;

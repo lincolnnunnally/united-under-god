@@ -13,12 +13,15 @@ import {
   markAreaEmailed,
   markAreaStarted,
   meetupEmail,
+  uniquePastors,
   type FellowshipArea,
 } from "@/lib/fellowship";
 import { viewerMiddleware } from "@/lib/membership-actions";
 import { isMissingTable } from "@/lib/membership-store";
 
 const interestInput = z.object({
+  kind: z.string().max(40).optional().default(""),
+  about: z.string().max(1000).optional().default(""),
   name: z.string().max(400),
   church: z.string().max(400).optional().default(""),
   email: z.string().max(400).optional().default(""),
@@ -31,7 +34,7 @@ const interestInput = z.object({
   hp: z.string().optional().default(""),
 });
 
-/** Public: a pastor says "I'm in." Members and non-members alike. */
+/** Public: someone says "I'm in" to a meetup (a pastor on /fellowship, anyone on /meetups). */
 export const submitFellowshipInterest = createServerFn({ method: "POST" })
   .middleware([viewerMiddleware])
   .validator(interestInput)
@@ -49,7 +52,7 @@ export const submitFellowshipInterest = createServerFn({ method: "POST" })
             subject: notice.subject,
             text: notice.text,
             apiKey: process.env.RESEND_API_KEY,
-            logKind: "fellowship",
+            logKind: clean.kind === "pastor-coffee" ? "fellowship" : `meetup-${clean.kind}`,
             logLabel: "routes",
           }),
       });
@@ -111,6 +114,12 @@ export const emailFellowshipGroup = createServerFn({ method: "POST" })
       return { ok: false as const, error: "Mark the group started with a place and time first." };
     }
     const pastors = await listAreaPastors(sql, area.key);
+    if (area.kind === "one-on-one" && uniquePastors(pastors).length > 2) {
+      return {
+        ok: false as const,
+        error: "This one-on-one has more than two people. Email each pair yourself, or ask us to split it.",
+      };
+    }
     const to = pastors.map((p) => p.email).filter((e) => e.includes("@"));
     if (!to.length) return { ok: false as const, error: "No one in this area left an email." };
     const mail = meetupEmail(area, data.note);

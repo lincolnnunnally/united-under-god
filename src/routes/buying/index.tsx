@@ -91,6 +91,21 @@ function BuyingPage() {
           </div>
           <div
             className="mt-8 flex max-w-3xl flex-col gap-4 rounded-xl bg-paper p-5 shadow-[var(--shadow-border)] sm:flex-row sm:items-center sm:justify-between"
+            data-price-check=""
+          >
+            <div>
+              <h2 className="font-display text-xl">Paying too much? Check for free.</h2>
+              <p className="mt-1 text-sm text-muted">
+                Tell us what you pay for paper, toner, a copier lease, or supplies. See line by line
+                where you could pay less, and how.
+              </p>
+            </div>
+            <Button asChild className="shrink-0">
+              <Link to="/buying/price-check">Check my prices</Link>
+            </Button>
+          </div>
+          <div
+            className="mt-4 flex max-w-3xl flex-col gap-4 rounded-xl bg-paper p-5 shadow-[var(--shadow-border)] sm:flex-row sm:items-center sm:justify-between"
             data-post-need=""
           >
             <div>
@@ -316,7 +331,8 @@ function CatalogDirectory() {
             </summary>
             <ul className="mt-4 grid gap-4 md:grid-cols-2">
               {SPEND_CATEGORIES.slice(FIRST_CATALOGS).map((category) => (
-                <li key={category.id}>
+                // Never orphan a card: with an odd count the last one spans the row.
+                <li key={category.id} className="md:odd:last:col-span-2">
                   <CatalogCard category={category} />
                 </li>
               ))}

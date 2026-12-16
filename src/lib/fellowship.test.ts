@@ -34,7 +34,9 @@ function toSql(pg: PGlite): Sql {
 async function fresh() {
   const pg = new PGlite();
   await pg.waitReady;
-  await pg.exec(readFileSync(new URL("../../migrations/0011_church_membership.sql", import.meta.url), "utf8"));
+  for (const file of ["0011_church_membership.sql", "0022_meetup_kinds.sql"]) {
+    await pg.exec(readFileSync(new URL(`../../migrations/${file}`, import.meta.url), "utf8"));
+  }
   return toSql(pg);
 }
 
@@ -80,12 +82,12 @@ test("an area or a way to reach the pastor is required", () => {
   assert.deepEqual(cleanFellowshipInput(pastor(1, { name: " " })), { error: "Please give your name." });
 });
 
-test("the threshold defaults to 5 and is configurable", () => {
+test("the threshold defaults to 2 (owner: even one-on-one) and is configurable", () => {
   assert.equal(fellowshipThreshold({}), DEFAULT_FELLOWSHIP_THRESHOLD);
-  assert.equal(DEFAULT_FELLOWSHIP_THRESHOLD, 5);
+  assert.equal(DEFAULT_FELLOWSHIP_THRESHOLD, 2);
   assert.equal(fellowshipThreshold({ FELLOWSHIP_THRESHOLD: "3" }), 3);
-  assert.equal(fellowshipThreshold({ FELLOWSHIP_THRESHOLD: "1" }), 5);
-  assert.equal(fellowshipThreshold({ FELLOWSHIP_THRESHOLD: "lots" }), 5);
+  assert.equal(fellowshipThreshold({ FELLOWSHIP_THRESHOLD: "1" }), 2);
+  assert.equal(fellowshipThreshold({ FELLOWSHIP_THRESHOLD: "lots" }), 2);
 });
 
 test("the owner is emailed once, when an area first reaches the threshold", async () => {
@@ -153,4 +155,112 @@ test("the owner marks a group started with a place and time, and the email says 
   assert.match(mail.text, /Where: Daily Grind, 101 Main St/);
   assert.match(mail.text, /When: Tuesdays at 7:30 a\.m\./);
   assert.match(mail.text, /Parking is behind the building\./);
+});
+
+test("each meetup gathers its own groups, and two people near each other start one", async () => {
+  const sql = await fresh();
+  const sent: ThresholdNotice[] = [];
+  const opts = {
+    userId: null,
+    isMember: false,
+    threshold: DEFAULT_FELLOWSHIP_THRESHOLD,
+    notifyOwner: async (notice: ThresholdNotice) => {
+      sent.push(notice);
+    },
+  };
+  assert.deepEqual(cleanFellowshipInput(pastor(1, { kind: "book-club" })), { error: "Choose a kind of meetup." });
+
+  // Pastor coffee keeps its plain area key; other meetups are keyed by kind.
+  const pastorCoffee = clean(pastor(1));
+  assert.equal(pastorCoffee.area.key, "zip3:304");
+  const coffee = clean(pastor(2, { kind: "coffee", about: "Fishing and the book of Acts" }));
+  assert.equal(coffee.area.key, "coffee|zip3:304");
+  assert.equal(coffee.area.label, "ZIP 304xx (Coffee & connect)");
+
+  await addFellowshipInterest(sql, pastorCoffee, opts);
+  await addFellowshipInterest(sql, coffee, opts);
+  // One pastor and one coffee sign-up are two different groups of one: nothing yet.
+  assert.equal(sent.length, 0);
+
+  const second = await addFellowshipInterest(
+    sql,
+    clean(pastor(3, { kind: "coffee", about: "Raising teenagers" })),
+    opts,
+  );
+  assert.equal(second.notified, true);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].subject, /^Coffee & connect: 2 people near ZIP 304xx/);
+  assert.match(sent[0].text, /Enjoys: Fishing and the book of Acts/);
+  assert.match(sent[0].text, /Enjoys: Raising teenagers/);
+
+  const areas = await listFellowshipAreas(sql, DEFAULT_FELLOWSHIP_THRESHOLD);
+  assert.equal(areas.find((a) => a.key === "coffee|zip3:304")?.kind, "coffee");
+  assert.equal(areas.find((a) => a.key === "zip3:304")?.kind, "pastor-coffee");
+});
+
+test("the group email names the meetup, and a one-on-one says it is the two of you", async () => {
+  const oneOnOne = meetupEmail(
+    { key: "one-on-one|zip3:304", label: "ZIP 304xx (One-on-one)", meetingPlace: "Daily Grind", meetingTime: "Tue 8am" },
+    "",
+  );
+  assert.equal(oneOnOne.subject, "One-on-one near ZIP 304xx: Tue 8am");
+  assert.match(oneOnOne.text, /set a time for the two of you/);
+  assert.match(oneOnOne.text, /\/meetups/);
+  assert.doesNotMatch(oneOnOne.text, /Pastor/);
+
+  const serve = meetupEmail(
+    { key: "serve|city:lyons-ga", label: "Lyons, GA (Serve day)", meetingPlace: "Lyons park", meetingTime: "Sat 9am" },
+    "Bring gloves.",
+  );
+  assert.match(serve.subject, /^Serve day near Lyons, GA/);
+  assert.match(serve.text, /serve day is on/);
+  assert.match(serve.text, /Bring gloves\./);
+
+  // Pastor coffee keeps its own email.
+  const pastorMail = meetupEmail({ key: "zip3:304", label: "ZIP 304xx", meetingPlace: "Cafe", meetingTime: "Tue" }, "");
+  assert.match(pastorMail.text, /^Pastor,/);
+});
+
+test("one-on-one sign-ups are paired off two at a time", async () => {
+  const sql = await fresh();
+  const sent: ThresholdNotice[] = [];
+  const opts = {
+    userId: null,
+    isMember: false,
+    threshold: DEFAULT_FELLOWSHIP_THRESHOLD,
+    notifyOwner: async (notice: ThresholdNotice) => {
+      sent.push(notice);
+    },
+  };
+  const keys: string[] = [];
+  for (let n = 1; n <= 5; n += 1) {
+    const out = await addFellowshipInterest(sql, clean(pastor(n, { kind: "one-on-one" })), opts);
+    keys.push(out.areaKey);
+  }
+  assert.deepEqual(keys, [
+    "one-on-one|zip3:304#1",
+    "one-on-one|zip3:304#1",
+    "one-on-one|zip3:304#2",
+    "one-on-one|zip3:304#2",
+    "one-on-one|zip3:304#3",
+  ]);
+  // Two full pairs, two notices; the fifth person waits for a partner.
+  assert.equal(sent.length, 2);
+  assert.match(sent[0].subject, /^One-on-one: 2 people near ZIP 304xx \(One-on-one #1\)/);
+
+  // Signing up again keeps a person in their own pair.
+  const again = await addFellowshipInterest(sql, clean(pastor(5, { kind: "one-on-one", name: "Pastor Five again" })), opts);
+  assert.equal(again.areaKey, "one-on-one|zip3:304#3");
+
+  // A sixth person completes pair #3; a started pair takes no one new.
+  await markAreaStarted(sql, "one-on-one|zip3:304#3", { place: "Cafe", time: "Tue" });
+  const seventh = await addFellowshipInterest(sql, clean(pastor(7, { kind: "one-on-one" })), opts);
+  assert.equal(seventh.areaKey, "one-on-one|zip3:304#4");
+
+  const areas = await listFellowshipAreas(sql, DEFAULT_FELLOWSHIP_THRESHOLD);
+  for (const area of areas.filter((a) => a.kind === "one-on-one")) {
+    assert.ok(area.count <= 2, `${area.key} has ${area.count}`);
+  }
+  const mail = meetupEmail({ ...areas.find((a) => a.key === "one-on-one|zip3:304#1")!, meetingPlace: "Cafe", meetingTime: "Tue" }, "");
+  assert.equal(mail.subject, "One-on-one near ZIP 304xx: Tue");
 });

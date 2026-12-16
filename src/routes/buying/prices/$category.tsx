@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSpendCategory } from "@/lib/church-spend";
+import { catalogControlsFn } from "@/lib/catalog-slot-actions";
+import { closedMessage, controlFor, describeStates, type CatalogControl } from "@/lib/catalog-slots";
 import { openCallCategories, openCallPath } from "@/lib/open-call-catalog";
 import { readOpenCallFn, submitOpenCallFn } from "@/lib/open-call-actions";
 import type { OpenCallView } from "@/lib/open-calls";
@@ -14,6 +16,7 @@ import { attestationText, type PriceContact } from "@/lib/price-contact";
 import { buildSheetCsv, matchSheet, parseCsv, type SheetLine } from "@/lib/price-sheet";
 import { pageHead } from "@/lib/seo";
 import { FEES } from "@/lib/vendor-terms";
+import { PUBLIC_PRICE_ASK } from "@/lib/vendor-vetting";
 
 /**
  * One catalog's open price call (owner, 2026-12-02). A signed-out vendor signs
@@ -25,7 +28,11 @@ export const Route = createFileRoute("/buying/prices/$category")({
   loader: async ({ params }) => {
     const category = getSpendCategory(params.category);
     if (!category || !openCallCategories().some((row) => row.id === category.id)) throw notFound();
-    return { categoryId: category.id, read: await readOpenCallFn({ data: { categoryId: category.id } }) };
+    const [read, controls] = await Promise.all([
+      readOpenCallFn({ data: { categoryId: category.id } }),
+      catalogControlsFn({ data: { categoryId: category.id } }),
+    ]);
+    return { categoryId: category.id, read, control: controlFor(controls, category.id) };
   },
   component: PriceCallPage,
   head: ({ loaderData }) => {
@@ -43,7 +50,7 @@ export const Route = createFileRoute("/buying/prices/$category")({
 });
 
 function PriceCallPage() {
-  const { categoryId, read } = Route.useLoaderData();
+  const { categoryId, read, control } = Route.useLoaderData();
   const category = getSpendCategory(categoryId)!;
   return (
     <SiteShell>
@@ -58,10 +65,32 @@ function PriceCallPage() {
           </nav>
           <h1 className="mt-5 max-w-3xl text-4xl">Your prices for {category.name.toLowerCase()}</h1>
           <p className="mt-4 max-w-2xl text-muted">
-            Every approved vendor’s prices are listed side by side, so there is no single winner.
+            {control.suppliers.length
+              ? "Every approved vendor’s prices are listed side by side in the states that have no program supplier."
+              : "Every approved vendor’s prices are listed side by side, so there is no single winner."}{" "}
             Your competitors are invited too: give your best price. Price what you carry and leave
             the rest blank.
           </p>
+          {control.suppliers.map((supplier) => (
+            <p key={supplier.id} className="mt-4 max-w-2xl rounded-xl bg-paper p-4 text-sm text-ink shadow-[var(--shadow-border)]">
+              <span className="font-medium">Program supplier.</span> In {describeStates(supplier.states, 8)},{" "}
+              {supplier.company} is the one vendor churches see for this catalog. Prices from other
+              vendors are listed for every other state.
+            </p>
+          ))}
+          {control.enrollment === "closed" ? (
+            <p className="mt-4 max-w-2xl rounded-xl bg-paper p-4 text-sm text-ink shadow-[var(--shadow-border)]" data-enrollment="closed">
+              {closedMessage(categoryId, control.note)} Vendors already in it can sign in and update
+              their prices.
+            </p>
+          ) : null}
+          {category.subcategories
+            .filter((sub) => sub.requires && sub.requires.kind !== "licensed")
+            .map((sub) => (
+              <p key={sub.id} className="mt-4 max-w-2xl rounded-xl bg-paper p-4 text-sm text-ink shadow-[var(--shadow-border)]">
+                <span className="font-medium">{sub.name}.</span> {sub.requires!.note}
+              </p>
+            ))}
           <FeeDisclosure className="mt-4" />
         </div>
       </section>
@@ -69,7 +98,15 @@ function PriceCallPage() {
         {read.state === "unavailable" ? (
           <p className="text-muted">This page could not load just now. Please try again shortly.</p>
         ) : read.state === "signed_out" ? (
-          <SignedOut categoryId={categoryId} />
+          <SignedOut categoryId={categoryId} control={control} />
+        ) : read.view.closed ? (
+          <p className="max-w-2xl text-muted" role="status">
+            {read.view.closed} The catalogs that are open are on{" "}
+            <Link to="/buying/prices" className="text-forest underline-offset-4 hover:underline">
+              the price calls page
+            </Link>
+            .
+          </p>
         ) : (
           <PriceForm initial={read.view} />
         )}
@@ -78,7 +115,7 @@ function PriceCallPage() {
   );
 }
 
-function SignedOut({ categoryId }: { categoryId: string }) {
+function SignedOut({ categoryId, control }: { categoryId: string; control: CatalogControl }) {
   const next = openCallPath(categoryId);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -106,15 +143,28 @@ function SignedOut({ categoryId }: { categoryId: string }) {
     <div className="grid gap-6 md:grid-cols-2">
       <div className="rounded-xl bg-cream p-6 shadow-[var(--shadow-border)]">
         <h2 className="font-display text-2xl">New to the program</h2>
-        <p className="mt-3 text-sm text-muted">
-          Sign up once: your company, what you supply, where you serve, and a few words about who
-          you are. Then we email you a link to come back and enter your prices.
-        </p>
-        <Button asChild className="mt-5">
-          <Link to="/buying/vendors" search={{ category: categoryId, next }}>
-            Sign up as a vendor
-          </Link>
-        </Button>
+        {control.enrollment === "closed" ? (
+          <p className="mt-3 text-sm text-muted">
+            This catalog is not taking new vendors right now.{control.note ? ` ${control.note}` : ""}{" "}
+            Other catalogs may be:{" "}
+            <Link to="/buying/prices" className="text-forest underline-offset-4 hover:underline">
+              see which are open
+            </Link>
+            .
+          </p>
+        ) : (
+          <>
+            <p className="mt-3 text-sm text-muted">
+              Sign up once: your company, what you supply, where you serve, and a few words about who
+              you are. Then we email you a link to come back and enter your prices.
+            </p>
+            <Button asChild className="mt-5">
+              <Link to="/buying/vendors" search={{ category: categoryId, next }}>
+                Sign up as a vendor
+              </Link>
+            </Button>
+          </>
+        )}
       </div>
       <form className="rounded-xl bg-cream p-6 shadow-[var(--shadow-border)]" onSubmit={(event) => void onSubmit(event)}>
         <h2 className="font-display text-2xl">Already signed up</h2>
@@ -209,7 +259,8 @@ function PriceForm({ initial }: { initial: OpenCallView }) {
       }
       setLines((map) => {
         const next = new Map(map);
-        for (const [id, line] of match.lines) next.set(id, line);
+        // A sheet carries no public price: keep the one already typed for that item.
+        for (const [id, line] of match.lines) next.set(id, { ...next.get(id), ...line });
         return next;
       });
       setAdded((rows) => [
@@ -276,18 +327,21 @@ function PriceForm({ initial }: { initial: OpenCallView }) {
           </Link>
           .
         </p>
+        <p className="mt-2 text-muted">
+          {PUBLIC_PRICE_ASK}
+        </p>
       </div>
 
       <div className="grid gap-3 rounded-xl bg-cream p-5 shadow-[var(--shadow-border)]">
         <h2 className="font-display text-xl">Prefer a spreadsheet?</h2>
         <p className="text-sm text-muted">
           Download this catalog, fill in your prices in Excel or Google Sheets, and upload it here
-          (.xlsx or .csv). Your own price sheet works too if it has a price column. Have a PDF price
-          list? Upload it in your{" "}
+          (.xlsx or .csv). Your own price sheet works too if it has a price column. Churches find
+          and compare only the prices entered here. A PDF price list can go in your{" "}
           <Link to="/buying/portal" search={{ t: "" }} hash="files" className="text-forest underline-offset-4 hover:underline">
             vendor portal
           </Link>{" "}
-          and we will enter it for you.
+          as a reference on your page, but it is not searched and its prices are not listed.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="secondary" onClick={download}>
@@ -407,7 +461,7 @@ function ItemRow({
 }) {
   const id = `item-${item.id}`;
   return (
-    <div className="grid gap-3 rounded-xl bg-paper p-4 shadow-[var(--shadow-border)] md:grid-cols-[1.4fr_1fr_0.6fr]">
+    <div className="grid gap-3 rounded-xl bg-paper p-4 shadow-[var(--shadow-border)] md:grid-cols-[1.4fr_1fr_0.6fr_0.6fr]">
       <div>
         <p className="font-medium">{item.name}</p>
         <p className="text-xs text-muted">
@@ -433,13 +487,26 @@ function ItemRow({
           onChange={(e) => onChange(item.id, "unitPrice", e.target.value)}
         />
       </div>
-      <details className="md:col-span-3">
+      <div className="grid gap-1">
+        <Label htmlFor={`${id}-public`} className="text-xs">
+          Your public price
+        </Label>
+        <Input
+          id={`${id}-public`}
+          inputMode="decimal"
+          placeholder="0.00"
+          value={line.publicPrice ?? ""}
+          onChange={(e) => onChange(item.id, "publicPrice", e.target.value)}
+        />
+      </div>
+      <details className="md:col-span-4">
         <summary className="flex min-h-11 cursor-pointer items-center text-sm text-forest">
-          Unit, item number, minimum, notes
+          Where your public price is posted, unit, item number, minimum, notes
         </summary>
         <div className="grid gap-3 pb-1 sm:grid-cols-2">
           {(
             [
+              ["publicSource", "Where your public price is posted (link)"],
               ["unit", `Your unit (if not per ${item.unit || "unit"})`],
               ["sku", "Your item #"],
               ["minOrder", "Minimum order"],
@@ -450,7 +517,7 @@ function ItemRow({
               <Label htmlFor={`${id}-${field}`} className="text-xs">
                 {label}
               </Label>
-              <Input id={`${id}-${field}`} value={line[field]} onChange={(e) => onChange(item.id, field, e.target.value)} />
+              <Input id={`${id}-${field}`} value={line[field] ?? ""} onChange={(e) => onChange(item.id, field, e.target.value)} />
             </div>
           ))}
         </div>
@@ -466,7 +533,7 @@ function AddedRow({ row, onChange, onRemove }: { row: Added; onChange: (row: Add
       <Label htmlFor={`${id}-${name}`} className="text-xs">
         {label}
       </Label>
-      <Input id={`${id}-${name}`} value={row[name]} onChange={(e) => onChange({ ...row, [name]: e.target.value })} {...props} />
+      <Input id={`${id}-${name}`} value={row[name] ?? ""} onChange={(e) => onChange({ ...row, [name]: e.target.value })} {...props} />
     </div>
   );
   return (
@@ -474,6 +541,8 @@ function AddedRow({ row, onChange, onRemove }: { row: Added; onChange: (row: Add
       {field("name", "Item")}
       {field("product", "Your product (brand, model)")}
       {field("unitPrice", "Price (USD)", { inputMode: "decimal", placeholder: "0.00" })}
+      {field("publicPrice", "Your public price", { inputMode: "decimal", placeholder: "0.00" })}
+      {field("publicSource", "Where it is posted (link)")}
       {field("unit", "Unit")}
       {field("sku", "Your item #")}
       {field("notes", "Notes for buyers")}

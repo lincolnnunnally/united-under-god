@@ -14,7 +14,7 @@ export const Route = createFileRoute("/food-donors")({
     pageHead({
       title: "Donate unsold food: you may deduct twice | United Under God",
       description: "Grocery stores, restaurants, and farms: donate unsold food instead of throwing it away. You may deduct up to twice the cost. Sign up once; receipts come from a 501(c)(3).",
-      path: "/food-donors", jsonLd: [serviceJsonLd({ name: "Food donor sign-up and tax receipts", description: "Grocery stores, restaurants, farms, and distributors sign up once to donate unsold food to the Plenty pantry in Vidalia and receive receipts from United Under God, Inc.", path: "/food-donors", audience: "Grocery stores, restaurants, farms, and distributors", areaServed: "Vidalia, Georgia" })],
+      path: "/food-donors", jsonLd: [serviceJsonLd({ name: "Food donor sign-up and tax receipts", description: "Grocery stores, restaurants, farms, and distributors sign up once to donate unsold food to food pantries on Plenty and receive receipts from United Under God, Inc.", path: "/food-donors", audience: "Grocery stores, restaurants, farms, and distributors", areaServed: "United States" })],
     }),
 });
 
@@ -32,8 +32,8 @@ function FoodDonorsPage() {
           </h1>
           <p className="mt-5 max-w-2xl text-paper/85">
             Sign up once with United Under God, Inc., a 501(c)(3) nonprofit,
-            and you get a tax receipt for every donation. Our Vidalia food
-            pantry, Plenty, picks up the food.
+            and you get a tax receipt for every donation. We arrange the
+            pickup with a food pantry on Plenty.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button asChild variant="invert">
@@ -98,7 +98,7 @@ function FoodDonorsPage() {
               </a>
               .{" "}
               <Link to="/pantry" className="text-forest underline-offset-4 hover:underline">
-                Learn about the Vidalia pantry
+                Learn about our food pantry work
               </Link>
               .
             </p>

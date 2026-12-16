@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
     pageHead({
       title: "United Under God | Christians united, loving, and active",
       description:
-        "A 501(c)(3) movement of Christians, churches, businesses, and charities in Vidalia, Georgia and beyond: take the seal, serve a neighbor, feed families, and give.",
+        "A 501(c)(3) movement of Christians, churches, businesses, and charities: take the seal, serve a neighbor, feed families, and give.",
       path: "/",
       jsonLd: [WEBSITE_JSON_LD],
     }),
@@ -257,7 +257,7 @@ function Home() {
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[0.9fr_1.1fr] md:items-center md:px-8 md:py-24">
         <div>
           <p className="text-xs font-semibold tracking-[0.18em] text-forest uppercase">
-            Vidalia food pantry
+            Food pantries
           </p>
           <h2 className="mt-3 text-3xl">
             <span className="block min-w-0 max-w-full">Throw it away, deduct the cost.</span>
@@ -266,7 +266,7 @@ function Home() {
           <p className="mt-5 text-muted">
             Grocery stores, restaurants, and farms: enter a typical week of
             unsold food and see how much more you could deduct by donating it.
-            Sign up once, and our Vidalia food pantry, Plenty, picks it up.
+            Sign up once, and we arrange the pickup with a food pantry on Plenty.
           </p>
           <p className="mt-4 text-muted">
             Your neighbors notice — and the people you help often come back
@@ -278,7 +278,7 @@ function Home() {
               <Link to="/food-donors">See what you are missing</Link>
             </Button>
             <Button asChild variant="secondary">
-              <Link to="/pantry">The Vidalia pantry</Link>
+              <Link to="/pantry">For food pantries</Link>
             </Button>
           </div>
         </div>

@@ -5,6 +5,7 @@ import { CovenantBadge, ReportProblemLink } from "@/components/report-problem";
 import { SiteShell } from "@/components/site-shell";
 import {
   PreferredBadge,
+  VettedBadge,
   RankingDisclosure,
   ReviewLine,
   ScoreLine,
@@ -13,6 +14,7 @@ import { readVendorProfileFn } from "@/lib/public-vendor-actions";
 import { pageHead } from "@/lib/seo";
 import { FILE_KIND_LABELS, fileSize, type FileKind } from "@/lib/vendor-files";
 import type { PublicReview } from "@/lib/review-store";
+import { savingSentence } from "@/lib/vendor-vetting";
 
 /** A program vendor's public profile: details, standing in each catalog, published reviews, files. */
 export const Route = createFileRoute("/buying/vendor/$id")({
@@ -110,6 +112,12 @@ function Header({ profile }: { profile: ViewerProfile }) {
         <ReviewLine count={profile.reviewCount} average={profile.reviewAverage} />
         {profile.covenant ? <CovenantBadge /> : null}
       </div>
+      {profile.vetting?.vetted ? (
+        <p className="mt-3 max-w-2xl text-sm text-ink" data-vetted-line="">
+          <VettedBadge vetting={profile.vetting} className="mr-2" />
+          {savingSentence(profile.vetting)}
+        </p>
+      ) : null}
       <VendorTraitTags traits={profile.traits ?? []} className="mt-4" />
       {profile.description ? <p className="mt-5 max-w-2xl text-ink">{profile.description}</p> : null}
       <p className="mt-4 text-sm text-muted">Area: {profile.area}</p>

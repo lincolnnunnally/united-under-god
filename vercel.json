@@ -14,6 +14,7 @@
     }
   ],
   "crons": [
-    { "path": "/api/cron/price-review", "schedule": "17 12 * * *" }
+    { "path": "/api/cron/price-review", "schedule": "17 12 * * *" },
+    { "path": "/api/cron/donation-receipts", "schedule": "23 * * * *" }
   ]
 }

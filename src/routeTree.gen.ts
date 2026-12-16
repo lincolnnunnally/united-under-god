@@ -17,6 +17,7 @@ import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as AvlRouteRouteImport } from './routes/avl/route'
 import { Route as BibleRouteRouteImport } from './routes/bible/route'
 import { Route as BuyingRouteRouteImport } from './routes/buying/route'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DoctrineRouteImport } from './routes/doctrine'
 import { Route as DonateRouteImport } from './routes/donate'
 import { Route as FellowshipRouteImport } from './routes/fellowship'
@@ -25,6 +26,7 @@ import { Route as GiveRouteImport } from './routes/give'
 import { Route as HappeningsRouteImport } from './routes/happenings'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MeetupsRouteImport } from './routes/meetups'
 import { Route as MissionRouteImport } from './routes/mission'
 import { Route as OrganizationsRouteImport } from './routes/organizations'
 import { Route as PantryRouteImport } from './routes/pantry'
@@ -70,13 +72,14 @@ import { Route as ChurchAvNewBuildingRouteImport } from './routes/church-av/new-
 import { Route as ChurchAvSoundRouteImport } from './routes/church-av/sound'
 import { Route as ChurchAvTraditionalRouteImport } from './routes/church-av/traditional'
 import { Route as ChurchAvVideoRouteImport } from './routes/church-av/video'
-import { Route as GiveThanksRouteImport } from './routes/give.thanks'
+import { Route as GiveThanksRouteImport } from './routes/give_.thanks'
 import { Route as MembershipIndexRouteImport } from './routes/membership/index'
 import { Route as MembershipWelcomeRouteImport } from './routes/membership/welcome'
 import { Route as VerseIndexRouteImport } from './routes/verse/index'
 import { Route as VerseSlugRouteImport } from './routes/verse/$slug'
 import { Route as ApiAdminStatsRouteImport } from './routes/api/admin/stats'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiCronDonationReceiptsRouteImport } from './routes/api/cron/donation-receipts'
 import { Route as ApiCronPriceReviewRouteImport } from './routes/api/cron/price-review'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe/webhook'
 import { Route as ApiVendorFilesIndexRouteImport } from './routes/api/vendor-files/index'
@@ -90,6 +93,8 @@ import { Route as BuyingCasesIdRouteImport } from './routes/buying/cases/$id'
 import { Route as BuyingMediateIdRouteImport } from './routes/buying/mediate/$id'
 import { Route as BuyingNeedIndexRouteImport } from './routes/buying/need/index'
 import { Route as BuyingNeedTokenRouteImport } from './routes/buying/need/$token'
+import { Route as BuyingPriceCheckIndexRouteImport } from './routes/buying/price-check/index'
+import { Route as BuyingPriceCheckTokenRouteImport } from './routes/buying/price-check/$token'
 import { Route as BuyingPricesIndexRouteImport } from './routes/buying/prices/index'
 import { Route as BuyingPricesCategoryRouteImport } from './routes/buying/prices/$category'
 import { Route as BuyingReviewIdRouteImport } from './routes/buying/review/$id'
@@ -141,6 +146,11 @@ const BuyingRouteRoute = BuyingRouteRouteImport.update({
   path: '/buying',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DoctrineRoute = DoctrineRouteImport.update({
   id: '/doctrine',
   path: '/doctrine',
@@ -179,6 +189,11 @@ const JoinRoute = JoinRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeetupsRoute = MeetupsRouteImport.update({
+  id: '/meetups',
+  path: '/meetups',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MissionRoute = MissionRouteImport.update({
@@ -409,9 +424,9 @@ const ChurchAvVideoRoute = ChurchAvVideoRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const GiveThanksRoute = GiveThanksRouteImport.update({
-  id: '/thanks',
-  path: '/thanks',
-  getParentRoute: () => GiveRoute,
+  id: '/give_/thanks',
+  path: '/give/thanks',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const MembershipIndexRoute = MembershipIndexRouteImport.update({
   id: '/membership/',
@@ -441,6 +456,11 @@ const ApiAdminStatsRoute = ApiAdminStatsRouteImport.update({
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCronDonationReceiptsRoute = ApiCronDonationReceiptsRouteImport.update({
+  id: '/api/cron/donation-receipts',
+  path: '/api/cron/donation-receipts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCronPriceReviewRoute = ApiCronPriceReviewRouteImport.update({
@@ -508,6 +528,16 @@ const BuyingNeedTokenRoute = BuyingNeedTokenRouteImport.update({
   path: '/need/$token',
   getParentRoute: () => BuyingRouteRoute,
 } as any)
+const BuyingPriceCheckIndexRoute = BuyingPriceCheckIndexRouteImport.update({
+  id: '/price-check/',
+  path: '/price-check/',
+  getParentRoute: () => BuyingRouteRoute,
+} as any)
+const BuyingPriceCheckTokenRoute = BuyingPriceCheckTokenRouteImport.update({
+  id: '/price-check/$token',
+  path: '/price-check/$token',
+  getParentRoute: () => BuyingRouteRoute,
+} as any)
 const BuyingPricesIndexRoute = BuyingPricesIndexRouteImport.update({
   id: '/prices/',
   path: '/prices/',
@@ -568,14 +598,16 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/apps': typeof AppsRoute
   '/assessment': typeof AssessmentRoute
+  '/contact': typeof ContactRoute
   '/doctrine': typeof DoctrineRoute
   '/donate': typeof DonateRoute
   '/fellowship': typeof FellowshipRoute
   '/food-donors': typeof FoodDonorsRoute
-  '/give': typeof GiveRouteWithChildren
+  '/give': typeof GiveRoute
   '/happenings': typeof HappeningsRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/meetups': typeof MeetupsRoute
   '/mission': typeof MissionRoute
   '/organizations': typeof OrganizationsRoute
   '/pantry': typeof PantryRoute
@@ -628,6 +660,7 @@ export interface FileRoutesByFullPath {
   '/verse/': typeof VerseIndexRoute
   '/api/admin/stats': typeof ApiAdminStatsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/donation-receipts': typeof ApiCronDonationReceiptsRoute
   '/api/cron/price-review': typeof ApiCronPriceReviewRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/vendor-files/$id': typeof ApiVendorFilesIdRoute
@@ -638,6 +671,7 @@ export interface FileRoutesByFullPath {
   '/buying/cases/$id': typeof BuyingCasesIdRoute
   '/buying/mediate/$id': typeof BuyingMediateIdRoute
   '/buying/need/$token': typeof BuyingNeedTokenRoute
+  '/buying/price-check/$token': typeof BuyingPriceCheckTokenRoute
   '/buying/prices/$category': typeof BuyingPricesCategoryRoute
   '/buying/review/$id': typeof BuyingReviewIdRoute
   '/buying/vendor/$id': typeof BuyingVendorIdRoute
@@ -647,6 +681,7 @@ export interface FileRoutesByFullPath {
   '/api/vendor-files/': typeof ApiVendorFilesIndexRoute
   '/avl/guides/': typeof AvlGuidesIndexRoute
   '/buying/need/': typeof BuyingNeedIndexRoute
+  '/buying/price-check/': typeof BuyingPriceCheckIndexRoute
   '/buying/prices/': typeof BuyingPricesIndexRoute
   '/church-av/$state/': typeof ChurchAvStateIndexRoute
   '/church-av/help/': typeof ChurchAvHelpIndexRoute
@@ -657,14 +692,16 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/apps': typeof AppsRoute
   '/assessment': typeof AssessmentRoute
+  '/contact': typeof ContactRoute
   '/doctrine': typeof DoctrineRoute
   '/donate': typeof DonateRoute
   '/fellowship': typeof FellowshipRoute
   '/food-donors': typeof FoodDonorsRoute
-  '/give': typeof GiveRouteWithChildren
+  '/give': typeof GiveRoute
   '/happenings': typeof HappeningsRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/meetups': typeof MeetupsRoute
   '/mission': typeof MissionRoute
   '/organizations': typeof OrganizationsRoute
   '/pantry': typeof PantryRoute
@@ -717,6 +754,7 @@ export interface FileRoutesByTo {
   '/verse': typeof VerseIndexRoute
   '/api/admin/stats': typeof ApiAdminStatsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/donation-receipts': typeof ApiCronDonationReceiptsRoute
   '/api/cron/price-review': typeof ApiCronPriceReviewRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/vendor-files/$id': typeof ApiVendorFilesIdRoute
@@ -727,6 +765,7 @@ export interface FileRoutesByTo {
   '/buying/cases/$id': typeof BuyingCasesIdRoute
   '/buying/mediate/$id': typeof BuyingMediateIdRoute
   '/buying/need/$token': typeof BuyingNeedTokenRoute
+  '/buying/price-check/$token': typeof BuyingPriceCheckTokenRoute
   '/buying/prices/$category': typeof BuyingPricesCategoryRoute
   '/buying/review/$id': typeof BuyingReviewIdRoute
   '/buying/vendor/$id': typeof BuyingVendorIdRoute
@@ -736,6 +775,7 @@ export interface FileRoutesByTo {
   '/api/vendor-files': typeof ApiVendorFilesIndexRoute
   '/avl/guides': typeof AvlGuidesIndexRoute
   '/buying/need': typeof BuyingNeedIndexRoute
+  '/buying/price-check': typeof BuyingPriceCheckIndexRoute
   '/buying/prices': typeof BuyingPricesIndexRoute
   '/church-av/$state': typeof ChurchAvStateIndexRoute
   '/church-av/help': typeof ChurchAvHelpIndexRoute
@@ -751,14 +791,16 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/apps': typeof AppsRoute
   '/assessment': typeof AssessmentRoute
+  '/contact': typeof ContactRoute
   '/doctrine': typeof DoctrineRoute
   '/donate': typeof DonateRoute
   '/fellowship': typeof FellowshipRoute
   '/food-donors': typeof FoodDonorsRoute
-  '/give': typeof GiveRouteWithChildren
+  '/give': typeof GiveRoute
   '/happenings': typeof HappeningsRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/meetups': typeof MeetupsRoute
   '/mission': typeof MissionRoute
   '/organizations': typeof OrganizationsRoute
   '/pantry': typeof PantryRoute
@@ -798,7 +840,7 @@ export interface FileRoutesById {
   '/church-av/sound': typeof ChurchAvSoundRoute
   '/church-av/traditional': typeof ChurchAvTraditionalRoute
   '/church-av/video': typeof ChurchAvVideoRoute
-  '/give/thanks': typeof GiveThanksRoute
+  '/give_/thanks': typeof GiveThanksRoute
   '/membership/welcome': typeof MembershipWelcomeRoute
   '/verse/$slug': typeof VerseSlugRoute
   '/admin/': typeof AdminIndexRoute
@@ -811,6 +853,7 @@ export interface FileRoutesById {
   '/verse/': typeof VerseIndexRoute
   '/api/admin/stats': typeof ApiAdminStatsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/donation-receipts': typeof ApiCronDonationReceiptsRoute
   '/api/cron/price-review': typeof ApiCronPriceReviewRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/vendor-files/$id': typeof ApiVendorFilesIdRoute
@@ -821,6 +864,7 @@ export interface FileRoutesById {
   '/buying/cases/$id': typeof BuyingCasesIdRoute
   '/buying/mediate/$id': typeof BuyingMediateIdRoute
   '/buying/need/$token': typeof BuyingNeedTokenRoute
+  '/buying/price-check/$token': typeof BuyingPriceCheckTokenRoute
   '/buying/prices/$category': typeof BuyingPricesCategoryRoute
   '/buying/review/$id': typeof BuyingReviewIdRoute
   '/buying/vendor/$id': typeof BuyingVendorIdRoute
@@ -830,6 +874,7 @@ export interface FileRoutesById {
   '/api/vendor-files/': typeof ApiVendorFilesIndexRoute
   '/avl/guides/': typeof AvlGuidesIndexRoute
   '/buying/need/': typeof BuyingNeedIndexRoute
+  '/buying/price-check/': typeof BuyingPriceCheckIndexRoute
   '/buying/prices/': typeof BuyingPricesIndexRoute
   '/church-av/$state/': typeof ChurchAvStateIndexRoute
   '/church-av/help/': typeof ChurchAvHelpIndexRoute
@@ -846,6 +891,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/apps'
     | '/assessment'
+    | '/contact'
     | '/doctrine'
     | '/donate'
     | '/fellowship'
@@ -854,6 +900,7 @@ export interface FileRouteTypes {
     | '/happenings'
     | '/join'
     | '/login'
+    | '/meetups'
     | '/mission'
     | '/organizations'
     | '/pantry'
@@ -906,6 +953,7 @@ export interface FileRouteTypes {
     | '/verse/'
     | '/api/admin/stats'
     | '/api/auth/$'
+    | '/api/cron/donation-receipts'
     | '/api/cron/price-review'
     | '/api/stripe/webhook'
     | '/api/vendor-files/$id'
@@ -916,6 +964,7 @@ export interface FileRouteTypes {
     | '/buying/cases/$id'
     | '/buying/mediate/$id'
     | '/buying/need/$token'
+    | '/buying/price-check/$token'
     | '/buying/prices/$category'
     | '/buying/review/$id'
     | '/buying/vendor/$id'
@@ -925,6 +974,7 @@ export interface FileRouteTypes {
     | '/api/vendor-files/'
     | '/avl/guides/'
     | '/buying/need/'
+    | '/buying/price-check/'
     | '/buying/prices/'
     | '/church-av/$state/'
     | '/church-av/help/'
@@ -935,6 +985,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/apps'
     | '/assessment'
+    | '/contact'
     | '/doctrine'
     | '/donate'
     | '/fellowship'
@@ -943,6 +994,7 @@ export interface FileRouteTypes {
     | '/happenings'
     | '/join'
     | '/login'
+    | '/meetups'
     | '/mission'
     | '/organizations'
     | '/pantry'
@@ -995,6 +1047,7 @@ export interface FileRouteTypes {
     | '/verse'
     | '/api/admin/stats'
     | '/api/auth/$'
+    | '/api/cron/donation-receipts'
     | '/api/cron/price-review'
     | '/api/stripe/webhook'
     | '/api/vendor-files/$id'
@@ -1005,6 +1058,7 @@ export interface FileRouteTypes {
     | '/buying/cases/$id'
     | '/buying/mediate/$id'
     | '/buying/need/$token'
+    | '/buying/price-check/$token'
     | '/buying/prices/$category'
     | '/buying/review/$id'
     | '/buying/vendor/$id'
@@ -1014,6 +1068,7 @@ export interface FileRouteTypes {
     | '/api/vendor-files'
     | '/avl/guides'
     | '/buying/need'
+    | '/buying/price-check'
     | '/buying/prices'
     | '/church-av/$state'
     | '/church-av/help'
@@ -1028,6 +1083,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/apps'
     | '/assessment'
+    | '/contact'
     | '/doctrine'
     | '/donate'
     | '/fellowship'
@@ -1036,6 +1092,7 @@ export interface FileRouteTypes {
     | '/happenings'
     | '/join'
     | '/login'
+    | '/meetups'
     | '/mission'
     | '/organizations'
     | '/pantry'
@@ -1075,7 +1132,7 @@ export interface FileRouteTypes {
     | '/church-av/sound'
     | '/church-av/traditional'
     | '/church-av/video'
-    | '/give/thanks'
+    | '/give_/thanks'
     | '/membership/welcome'
     | '/verse/$slug'
     | '/admin/'
@@ -1088,6 +1145,7 @@ export interface FileRouteTypes {
     | '/verse/'
     | '/api/admin/stats'
     | '/api/auth/$'
+    | '/api/cron/donation-receipts'
     | '/api/cron/price-review'
     | '/api/stripe/webhook'
     | '/api/vendor-files/$id'
@@ -1098,6 +1156,7 @@ export interface FileRouteTypes {
     | '/buying/cases/$id'
     | '/buying/mediate/$id'
     | '/buying/need/$token'
+    | '/buying/price-check/$token'
     | '/buying/prices/$category'
     | '/buying/review/$id'
     | '/buying/vendor/$id'
@@ -1107,6 +1166,7 @@ export interface FileRouteTypes {
     | '/api/vendor-files/'
     | '/avl/guides/'
     | '/buying/need/'
+    | '/buying/price-check/'
     | '/buying/prices/'
     | '/church-av/$state/'
     | '/church-av/help/'
@@ -1122,14 +1182,16 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AppsRoute: typeof AppsRoute
   AssessmentRoute: typeof AssessmentRoute
+  ContactRoute: typeof ContactRoute
   DoctrineRoute: typeof DoctrineRoute
   DonateRoute: typeof DonateRoute
   FellowshipRoute: typeof FellowshipRoute
   FoodDonorsRoute: typeof FoodDonorsRoute
-  GiveRoute: typeof GiveRouteWithChildren
+  GiveRoute: typeof GiveRoute
   HappeningsRoute: typeof HappeningsRoute
   JoinRoute: typeof JoinRoute
   LoginRoute: typeof LoginRoute
+  MeetupsRoute: typeof MeetupsRoute
   MissionRoute: typeof MissionRoute
   OrganizationsRoute: typeof OrganizationsRoute
   PantryRoute: typeof PantryRoute
@@ -1151,6 +1213,7 @@ export interface RootRouteChildren {
   ChurchAvSoundRoute: typeof ChurchAvSoundRoute
   ChurchAvTraditionalRoute: typeof ChurchAvTraditionalRoute
   ChurchAvVideoRoute: typeof ChurchAvVideoRoute
+  GiveThanksRoute: typeof GiveThanksRoute
   MembershipWelcomeRoute: typeof MembershipWelcomeRoute
   VerseSlugRoute: typeof VerseSlugRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
@@ -1159,6 +1222,7 @@ export interface RootRouteChildren {
   VerseIndexRoute: typeof VerseIndexRoute
   ApiAdminStatsRoute: typeof ApiAdminStatsRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiCronDonationReceiptsRoute: typeof ApiCronDonationReceiptsRoute
   ApiCronPriceReviewRoute: typeof ApiCronPriceReviewRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   ApiVendorFilesIdRoute: typeof ApiVendorFilesIdRoute
@@ -1229,6 +1293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BuyingRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/doctrine': {
       id: '/doctrine'
       path: '/doctrine'
@@ -1283,6 +1354,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meetups': {
+      id: '/meetups'
+      path: '/meetups'
+      fullPath: '/meetups'
+      preLoaderRoute: typeof MeetupsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mission': {
@@ -1600,12 +1678,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChurchAvVideoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/give/thanks': {
-      id: '/give/thanks'
-      path: '/thanks'
+    '/give_/thanks': {
+      id: '/give_/thanks'
+      path: '/give/thanks'
       fullPath: '/give/thanks'
       preLoaderRoute: typeof GiveThanksRouteImport
-      parentRoute: typeof GiveRoute
+      parentRoute: typeof rootRouteImport
     }
     '/membership/': {
       id: '/membership/'
@@ -1647,6 +1725,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cron/donation-receipts': {
+      id: '/api/cron/donation-receipts'
+      path: '/api/cron/donation-receipts'
+      fullPath: '/api/cron/donation-receipts'
+      preLoaderRoute: typeof ApiCronDonationReceiptsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/cron/price-review': {
@@ -1738,6 +1823,20 @@ declare module '@tanstack/react-router' {
       path: '/need/$token'
       fullPath: '/buying/need/$token'
       preLoaderRoute: typeof BuyingNeedTokenRouteImport
+      parentRoute: typeof BuyingRouteRoute
+    }
+    '/buying/price-check/': {
+      id: '/buying/price-check/'
+      path: '/price-check'
+      fullPath: '/buying/price-check/'
+      preLoaderRoute: typeof BuyingPriceCheckIndexRouteImport
+      parentRoute: typeof BuyingRouteRoute
+    }
+    '/buying/price-check/$token': {
+      id: '/buying/price-check/$token'
+      path: '/price-check/$token'
+      fullPath: '/buying/price-check/$token'
+      preLoaderRoute: typeof BuyingPriceCheckTokenRouteImport
       parentRoute: typeof BuyingRouteRoute
     }
     '/buying/prices/': {
@@ -1890,10 +1989,12 @@ interface BuyingRouteRouteChildren {
   BuyingCasesIdRoute: typeof BuyingCasesIdRoute
   BuyingMediateIdRoute: typeof BuyingMediateIdRoute
   BuyingNeedTokenRoute: typeof BuyingNeedTokenRoute
+  BuyingPriceCheckTokenRoute: typeof BuyingPriceCheckTokenRoute
   BuyingPricesCategoryRoute: typeof BuyingPricesCategoryRoute
   BuyingReviewIdRoute: typeof BuyingReviewIdRoute
   BuyingVendorIdRoute: typeof BuyingVendorIdRoute
   BuyingNeedIndexRoute: typeof BuyingNeedIndexRoute
+  BuyingPriceCheckIndexRoute: typeof BuyingPriceCheckIndexRoute
   BuyingPricesIndexRoute: typeof BuyingPricesIndexRoute
 }
 
@@ -1912,26 +2013,18 @@ const BuyingRouteRouteChildren: BuyingRouteRouteChildren = {
   BuyingCasesIdRoute: BuyingCasesIdRoute,
   BuyingMediateIdRoute: BuyingMediateIdRoute,
   BuyingNeedTokenRoute: BuyingNeedTokenRoute,
+  BuyingPriceCheckTokenRoute: BuyingPriceCheckTokenRoute,
   BuyingPricesCategoryRoute: BuyingPricesCategoryRoute,
   BuyingReviewIdRoute: BuyingReviewIdRoute,
   BuyingVendorIdRoute: BuyingVendorIdRoute,
   BuyingNeedIndexRoute: BuyingNeedIndexRoute,
+  BuyingPriceCheckIndexRoute: BuyingPriceCheckIndexRoute,
   BuyingPricesIndexRoute: BuyingPricesIndexRoute,
 }
 
 const BuyingRouteRouteWithChildren = BuyingRouteRoute._addFileChildren(
   BuyingRouteRouteChildren,
 )
-
-interface GiveRouteChildren {
-  GiveThanksRoute: typeof GiveThanksRoute
-}
-
-const GiveRouteChildren: GiveRouteChildren = {
-  GiveThanksRoute: GiveThanksRoute,
-}
-
-const GiveRouteWithChildren = GiveRoute._addFileChildren(GiveRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -1942,14 +2035,16 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AppsRoute: AppsRoute,
   AssessmentRoute: AssessmentRoute,
+  ContactRoute: ContactRoute,
   DoctrineRoute: DoctrineRoute,
   DonateRoute: DonateRoute,
   FellowshipRoute: FellowshipRoute,
   FoodDonorsRoute: FoodDonorsRoute,
-  GiveRoute: GiveRouteWithChildren,
+  GiveRoute: GiveRoute,
   HappeningsRoute: HappeningsRoute,
   JoinRoute: JoinRoute,
   LoginRoute: LoginRoute,
+  MeetupsRoute: MeetupsRoute,
   MissionRoute: MissionRoute,
   OrganizationsRoute: OrganizationsRoute,
   PantryRoute: PantryRoute,
@@ -1971,6 +2066,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChurchAvSoundRoute: ChurchAvSoundRoute,
   ChurchAvTraditionalRoute: ChurchAvTraditionalRoute,
   ChurchAvVideoRoute: ChurchAvVideoRoute,
+  GiveThanksRoute: GiveThanksRoute,
   MembershipWelcomeRoute: MembershipWelcomeRoute,
   VerseSlugRoute: VerseSlugRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,
@@ -1979,6 +2075,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerseIndexRoute: VerseIndexRoute,
   ApiAdminStatsRoute: ApiAdminStatsRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiCronDonationReceiptsRoute: ApiCronDonationReceiptsRoute,
   ApiCronPriceReviewRoute: ApiCronPriceReviewRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   ApiVendorFilesIdRoute: ApiVendorFilesIdRoute,

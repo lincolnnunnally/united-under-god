@@ -340,3 +340,32 @@ export function fileSize(bytes: number) {
 export function fileCatalogName(categoryId: string) {
   return categoryId ? (getSpendCategory(categoryId)?.name ?? "") : "";
 }
+
+/**
+ * The email to the owner when a vendor's upload finishes (owner, 2026-12-03), so new files are
+ * seen. A PDF price sheet is a reference on the vendor's page only: entering prices is the
+ * vendor's job (owner, 2026-12-04), and only entered prices are listed and searched.
+ */
+export function vendorFileNotice(
+  vendor: { company: string; status: string },
+  file: { id: string; kind: FileKind; title: string; filename: string; size: number; category: string },
+) {
+  const label = FILE_KIND_LABELS[file.kind] ?? "File";
+  const priceSheet = file.kind === "price_sheet";
+  return {
+    subject: `${label} uploaded: ${vendor.company}`,
+    text: [
+      `${vendor.company} uploaded a ${label.toLowerCase()}${file.category ? ` for ${fileCatalogName(file.category)}` : ""}.`,
+      `File: ${file.title || file.filename} (${file.filename}, ${fileSize(file.size)})`,
+      `Open it (signed in as staff): https://www.unitedundergod.org/api/vendor-files/${file.id}`,
+      priceSheet
+        ? "A PDF price list is a reference on their page only. If they have not entered prices yet, remind them that only entered prices are listed and searched."
+        : "",
+      vendor.status === "approved" ? "" : `The company is ${vendor.status || "not yet approved"}; approve it before anything is listed.`,
+      "",
+      "Desk: https://www.unitedundergod.org/buying/desk",
+    ]
+      .filter((line, index, all) => line !== "" || all[index - 1] !== "")
+      .join("\n"),
+  };
+}

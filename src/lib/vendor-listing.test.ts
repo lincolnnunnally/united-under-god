@@ -149,6 +149,7 @@ test("profile: signed out sees the story, traits, catalogs, and reviews; signed 
     "reviewCount",
     "reviews",
     "traits",
+    "vetting",
   ]);
   assert.equal(locked!.catalogs[0]!.preferred, true);
   assert.equal(locked!.reviews.length, 3);
