@@ -94,6 +94,11 @@ export function SiteFooter() {
                 What’s on
               </Link>
             </li>
+            <li>
+              <Link to="/contact" className="text-muted hover:text-ink">
+                Contact us
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -141,6 +146,10 @@ export function SiteFooter() {
           {" · "}
           <Link to="/terms" className="underline-offset-4 hover:underline">
             Terms
+          </Link>
+          {" · "}
+          <Link to="/contact" className="underline-offset-4 hover:underline">
+            Contact
           </Link>
           {" · "}
           <Link to="/admin" className="underline-offset-4 hover:underline">
