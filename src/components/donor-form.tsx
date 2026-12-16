@@ -187,7 +187,7 @@ export function DonorForm({ initialKind, lockKind = false, className }: Props) {
             id="donor-city"
             name="city"
             autoComplete="address-level2"
-            placeholder="Vidalia"
+            placeholder="Your city"
           />
         </Field>
         <Field

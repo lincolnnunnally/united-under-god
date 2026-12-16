@@ -103,11 +103,11 @@ export function SiteFooter() {
         </div>
         <div>
           <p className="text-xs font-semibold tracking-[0.16em] text-subtle uppercase">
-            Vidalia & beyond
+            How we help
           </p>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            Based in Vidalia, Georgia, serving churches and neighbors across
-            the region. Food help through Plenty, donated goods through
+            Serving churches and neighbors wherever they are. Food help
+            through Plenty, donated goods through
             Operate, and church tools through ChurchConnect.
           </p>
           <p className="mt-4 text-sm text-muted">

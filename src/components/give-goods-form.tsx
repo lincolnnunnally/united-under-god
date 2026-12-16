@@ -246,7 +246,7 @@ export function GiveGoodsForm({ className }: { className?: string }) {
             id="goods-city"
             name="city"
             autoComplete="address-level2"
-            placeholder="Vidalia"
+            placeholder="Your city"
           />
         </Field>
         <Field

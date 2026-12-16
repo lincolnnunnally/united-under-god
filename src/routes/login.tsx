@@ -254,7 +254,7 @@ function LoginPage() {
         </button>
 
         <p className="mt-6 text-sm text-muted">
-          Need food from the Vidalia pantry, or to volunteer there? Sign in on{" "}
+          Need food from a pantry, or to volunteer at one? Sign in on{" "}
           <a
             href={PLENTY_URL}
             className="text-forest underline-offset-4 hover:underline"

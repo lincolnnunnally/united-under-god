@@ -40,7 +40,7 @@ export const ORGANIZATION_JSON_LD: JsonLd = {
   logo: `${SITE_URL}/images/seal.svg`,
   image: OG_IMAGE,
   description:
-    "United Under God, Inc. is a 501(c)(3) nonprofit: a movement of Christians, churches, businesses, and charities working together. Based in Vidalia, Georgia.",
+    "United Under God, Inc. is a 501(c)(3) nonprofit: a movement of Christians, churches, businesses, and charities working together.",
   nonprofitStatus: "Nonprofit501c3",
   taxID: LEGAL.ein,
   location: {
