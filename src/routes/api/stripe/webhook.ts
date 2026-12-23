@@ -58,7 +58,7 @@ export const Route = createFileRoute("/api/stripe/webhook")({
             : null;
         if (gift) {
           const sent = await sendReceiptOnce(sql, gift, (mail) =>
-            sendResendText({ ...mail, apiKey: process.env.RESEND_API_KEY }),
+            sendResendText({ ...mail, apiKey: process.env.RESEND_API_KEY, mustArrive: true }),
           ).catch(() => "failed" as const);
           if (sent === "failed") {
             // 500 makes Stripe retry; the hourly sweep is the second net.
