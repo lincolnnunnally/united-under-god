@@ -1,5 +1,5 @@
 import { getSql } from "@/lib/db";
-import { sendResendText } from "@/lib/desk-mail";
+import { deskFromAddress, sendResendText, sharedKeyFor } from "@/lib/desk-mail";
 
 type SendArgs = {
   inquiryId: string;
@@ -11,8 +11,9 @@ type SendArgs = {
 async function sendOne(to: string, subject: string, text: string): Promise<{ status: string; error: string }> {
   const key = process.env.RESEND_API_KEY?.trim();
 
-  if (key) {
-    const result = await sendResendText({ to, subject, text, apiKey: key });
+  if (key || sharedKeyFor(deskFromAddress())) {
+    // Someone asked the desk for help: a second copy is better than none.
+    const result = await sendResendText({ to, subject, text, apiKey: key, mustArrive: true });
     return result.ok
       ? { status: "sent", error: "" }
       : { status: "failed", error: result.error };

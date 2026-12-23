@@ -26,7 +26,7 @@ export const Route = createFileRoute("/api/cron/donation-receipts")({
         const counts: Record<ReceiptResult, number> = { sent: 0, "already-sent": 0, failed: 0 };
         for (const gift of gifts) {
           const result = await sendReceiptOnce(sql, gift, (mail) =>
-            sendResendText({ ...mail, apiKey: process.env.RESEND_API_KEY }),
+            sendResendText({ ...mail, apiKey: process.env.RESEND_API_KEY, mustArrive: true }),
           );
           counts[result] += 1;
         }

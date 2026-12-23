@@ -1,11 +1,25 @@
 import { OWNER_EMAIL } from "./desk.ts";
+import { sendShared } from "./shared-mail.ts";
 
 /** Verified Resend sending domain for this account: emails.unitedundergod.org */
 export const DEFAULT_DESK_FROM =
   "United Under God <no-reply@emails.unitedundergod.org>";
 
+/** The desk's verified sender, under the Sanctuary AVL name. */
+export const SANCTUARY_AVL_FROM = DEFAULT_DESK_FROM.replace(/^[^<]*</, "Sanctuary AVL <");
+
 /** Replies land in Lincoln's inbox. The From address stays on the verified subdomain. */
 export const DESK_REPLY_TO = OWNER_EMAIL;
+
+/** The shared email service's key for this sender name, or "" when that name has none and we send it ourselves. */
+export function sharedKeyFor(
+  from: string,
+  env: { SHARED_EMAIL_KEY?: string; SHARED_EMAIL_KEY_AVL?: string } = process.env,
+): string {
+  if (from === DEFAULT_DESK_FROM) return env.SHARED_EMAIL_KEY?.trim() ?? "";
+  if (from === SANCTUARY_AVL_FROM) return env.SHARED_EMAIL_KEY_AVL?.trim() ?? "";
+  return "";
+}
 
 /** email_log stores the provider body, clipped so a Cloudflare HTML page cannot fill the row. */
 export const RESEND_ERROR_LIMIT = 500;
@@ -40,6 +54,7 @@ export function resendMessage(args: {
 }
 
 /**
+ * The shared email service first (shared-mail.ts), our own Resend sender as the backup.
  * The inquiry row is already saved. A mail failure must not reject the submit.
  * The log line names the inquiry id and kind only — no addresses, no body.
  */
@@ -51,7 +66,22 @@ export async function sendResendText(args: {
   from?: string;
   attachments?: { filename: string; content: string }[];
   fetchImpl?: typeof fetch;
+  /** A missed one is worse than a second copy: our own sender steps in whenever the shared service doesn't confirm. */
+  mustArrive?: boolean;
+  /** Skip the shared service. It needs the database this app uses, so an email about that database can't use it. */
+  ownSenderOnly?: boolean;
 }): Promise<{ ok: boolean; error: string }> {
+  const shared = args.ownSenderOnly ? "" : sharedKeyFor(args.from?.trim() || deskFromAddress());
+  if (shared) {
+    const result = await sendShared({ ...args, replyTo: DESK_REPLY_TO }, shared, {
+      fetchImpl: args.fetchImpl,
+      timeoutMs: args.mustArrive ? 8_000 : undefined,
+    });
+    if (result === "sent") return { ok: true, error: "" };
+    if (result === "unsure" && !args.mustArrive) {
+      return { ok: false, error: "shared email did not confirm; it may have gone out" };
+    }
+  }
   const key = args.apiKey?.trim();
   if (!key) return { ok: false, error: "" };
   try {
@@ -101,6 +131,7 @@ export async function sendHardcodedOwnerEmail(args: {
     apiKey: args.apiKey,
     from: args.from ?? deskFromAddress(),
     fetchImpl: args.fetchImpl,
+    ownSenderOnly: true,
   });
   if (!result.ok) {
     console.error(

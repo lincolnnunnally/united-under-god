@@ -1,4 +1,4 @@
-import { DEFAULT_DESK_FROM, sendResendText } from "./desk-mail.ts";
+import { SANCTUARY_AVL_FROM, sendResendText } from "./desk-mail.ts";
 
 /**
  * The instant reply to a church that just sent the sound and video request
@@ -39,7 +39,7 @@ export const AV_CONFIRM_SUBJECT = "We received your church sound and video reque
  */
 const AVL_ORIGIN = "https://sanctuaryavl.unitedundergod.org";
 /** The desk's verified sender, under the Sanctuary AVL name. */
-export const AVL_CONFIRM_FROM = DEFAULT_DESK_FROM.replace(/^[^<]*</, "Sanctuary AVL <");
+export const AVL_CONFIRM_FROM = SANCTUARY_AVL_FROM;
 
 export function fromSanctuaryAvl(message: string) {
   return /^Sent from: Sanctuary AVL\b/m.test(message);
