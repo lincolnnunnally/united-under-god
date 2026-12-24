@@ -1,0 +1,14 @@
+name: Reuse check
+
+# Is this rebuilding something already shared, or editing a copy instead of its home? The check lives once, in
+# AppEngine (.github/workflows/reuse-check.yml); how to answer it is in AppEngine scripts/check-reuse.mjs.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  reuse:
+    uses: lincolnnunnally/AppEngine/.github/workflows/reuse-check.yml@main
